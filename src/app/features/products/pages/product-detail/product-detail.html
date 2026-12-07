@@ -1,0 +1,301 @@
+
+@if (loading()) {
+  <section class="detail-loading">
+    <div class="loading-spinner"></div>
+    <p>Loading product details...</p>
+  </section>
+}
+
+@if (!loading() && errorMessage()) {
+  <section class="detail-error">
+    <div class="error-icon">!</div>
+    <h2>Product unavailable</h2>
+    <p>{{ errorMessage() }}</p>
+    <a routerLink="/products" class="primary-button">
+      Browse Products
+    </a>
+  </section>
+}
+
+@if (!loading() && product(); as item) {
+
+  <!-- Breadcrumb -->
+  <nav class="breadcrumb">
+    <a routerLink="/">Home</a>
+    <span>/</span>
+    <a routerLink="/products">Products</a>
+    <span>/</span>
+    <span>{{ item.category }}</span>
+    <span>/</span>
+    <strong>{{ item.name }}</strong>
+  </nav>
+
+  <!-- Product Detail -->
+  <section class="product-detail-layout">
+
+    <!-- Product Image -->
+    <div class="product-gallery">
+
+      <div class="product-image-container">
+
+        @if (item.stockQuantity > 0 && item.isActive) {
+          <span class="image-badge">Available now</span>
+        } @else {
+          <span class="image-badge unavailable-badge">Out of stock</span>
+        }
+
+        <img
+          [src]="item.imageUrl"
+          [alt]="item.name"
+          (error)="onImageError($event)" />
+
+      </div>
+
+      <div class="image-caption">
+        <span>SHOPSPHERE COLLECTION</span>
+        <span>Product ID: {{ item.id }}</span>
+      </div>
+
+    </div>
+
+    <!-- Product Information -->
+    <div class="product-information">
+
+      <span class="product-category">
+        {{ item.category }}
+      </span>
+
+      <h1>{{ item.name }}</h1>
+
+      <div class="product-meta">
+        <span class="new-product-label">ShopSphere selection</span>
+        <span class="meta-divider"></span>
+        <span>Quality shopping experience</span>
+      </div>
+
+      <div class="product-price">
+        {{ item.price | currency:'CAD':'symbol-narrow':'1.2-2' }}
+      </div>
+
+      <div class="price-caption">
+        Price displayed in Canadian dollars
+      </div>
+
+      <div class="stock-information">
+
+        @if (item.isActive && item.stockQuantity > 0) {
+
+          <span class="stock-indicator"></span>
+
+          @if (item.stockQuantity <= 5) {
+            <strong>Only {{ item.stockQuantity }} left in stock</strong>
+          } @else {
+            <strong>In Stock</strong>
+          }
+
+        } @else {
+          <span class="out-stock-indicator"></span>
+          <strong>Currently unavailable</strong>
+        }
+
+      </div>
+
+      <div class="product-description">
+        <h3>Product Overview</h3>
+        <p>{{ item.description }}</p>
+      </div>
+
+      <div class="quantity-section">
+
+        <label>Quantity</label>
+
+        <div class="quantity-control">
+
+          <button
+            type="button"
+            aria-label="Decrease quantity"
+            [disabled]="quantity() <= 1"
+            (click)="decreaseQuantity()">
+            −
+          </button>
+
+          <span>{{ quantity() }}</span>
+
+          <button
+            type="button"
+            aria-label="Increase quantity"
+            [disabled]="quantity() >= item.stockQuantity"
+            (click)="increaseQuantity()">
+            +
+          </button>
+
+        </div>
+
+        <span class="quantity-hint">
+          Maximum {{ item.stockQuantity }} available
+        </span>
+
+      </div>
+
+      <div class="purchase-actions">
+
+        <button
+          type="button"
+          class="add-cart-button"
+          [disabled]="!item.isActive || item.stockQuantity <= 0"
+          (click)="addToCart()">
+
+          <span>🛒</span>
+          Add to Cart
+
+        </button>
+
+        <button
+          type="button"
+          class="buy-now-button"
+          [disabled]="!item.isActive || item.stockQuantity <= 0"
+          (click)="buyNow()">
+
+          Buy Now
+          <span>→</span>
+
+        </button>
+
+      </div>
+
+      <!-- Shopping Benefits -->
+      <div class="shopping-benefits">
+
+        <div class="benefit-item">
+          <span class="benefit-icon">♧</span>
+          <div>
+            <strong>Secure Checkout</strong>
+            <small>Protected payment experience</small>
+          </div>
+        </div>
+
+        <div class="benefit-item">
+          <span class="benefit-icon">↗</span>
+          <div>
+            <strong>Order Tracking</strong>
+            <small>Track purchases from your account</small>
+          </div>
+        </div>
+
+        <div class="benefit-item">
+          <span class="benefit-icon">♡</span>
+          <div>
+            <strong>Shopping Support</strong>
+            <small>We're here to help</small>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- Product Description -->
+  <section class="product-details-section">
+
+    <div class="section-heading">
+      <span>PRODUCT INFORMATION</span>
+      <h2>More About This Product</h2>
+      <p>Everything you need to know before adding it to your cart.</p>
+    </div>
+
+    <div class="details-card">
+
+      <div class="details-row">
+        <span>Product Name</span>
+        <strong>{{ item.name }}</strong>
+      </div>
+
+      <div class="details-row">
+        <span>Category</span>
+        <strong>{{ item.category }}</strong>
+      </div>
+
+      <div class="details-row">
+        <span>Availability</span>
+        <strong>
+          {{ item.stockQuantity > 0 && item.isActive ? 'Available' : 'Unavailable' }}
+        </strong>
+      </div>
+
+      <div class="details-row">
+        <span>Available Quantity</span>
+        <strong>{{ item.stockQuantity }}</strong>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- Related Products -->
+  @if (relatedProducts().length > 0) {
+
+    <section class="related-products-section">
+
+      <div class="section-heading">
+        <span>YOU MAY ALSO LIKE</span>
+        <h2>Explore More Products</h2>
+        <p>Discover more from the {{ item.category }} collection.</p>
+      </div>
+
+      <div class="related-products-grid">
+
+        @for (related of relatedProducts(); track related.id) {
+
+          <a
+            class="related-product-card"
+            [routerLink]="['/products', related.id]">
+
+            <div class="related-image">
+              <img
+                [src]="related.imageUrl"
+                [alt]="related.name"
+                (error)="onImageError($event)" />
+            </div>
+
+            <div class="related-info">
+              <span>{{ related.category }}</span>
+              <h3>{{ related.name }}</h3>
+              <strong>
+                {{ related.price | currency:'CAD':'symbol-narrow':'1.2-2' }}
+              </strong>
+            </div>
+
+          </a>
+
+        }
+
+      </div>
+
+    </section>
+
+  }
+
+}
+
+<!-- Cart Notification -->
+@if (notification()) {
+
+  <div class="cart-notification">
+
+    <div class="notification-content">
+      <span class="notification-check">✓</span>
+      <span>{{ notification() }}</span>
+    </div>
+
+    <button
+      type="button"
+      aria-label="Dismiss notification"
+      (click)="dismissNotification()">
+      ×
+    </button>
+
+  </div>
+
+}

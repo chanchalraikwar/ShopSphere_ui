@@ -1,0 +1,73 @@
+
+<div class="confirmation-container">
+
+  <div class="confirmation-card">
+
+    <div class="success-icon">
+      ✓
+    </div>
+
+    <h1>Order Created Successfully!</h1>
+
+    <p class="subtitle">
+      Your order has been created.
+      Complete payment to start processing.
+    </p>
+
+    <div class="order-details">
+
+      <div class="detail-row">
+        <span>Order ID</span>
+        <strong>#{{ orderId() }}</strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Order Status</span>
+        <strong class="pending">Pending Payment</strong>
+      </div>
+
+      <div class="detail-row">
+        <span>Payment Status</span>
+        <strong class="pending">Pending</strong>
+      </div>
+
+    </div>
+
+    @if (paymentCancelled()) {
+      <div class="warning-message">
+        Payment was cancelled. Your order is still pending.
+        You can try again.
+      </div>
+    }
+
+    @if (paymentError()) {
+      <div class="error-message">
+        <strong>Payment initialization error:</strong>
+        <p>{{ paymentError() }}</p>
+      </div>
+    }
+
+    <button
+      class="pay-button"
+      [disabled]="loading()"
+      (click)="payNow()">
+
+      @if (loading()) {
+        Initializing Payment...
+      } @else {
+        Pay Now
+      }
+
+    </button>
+
+    <button
+      class="orders-button"
+      (click)="goToOrders()">
+
+      View My Orders
+
+    </button>
+
+  </div>
+
+</div>

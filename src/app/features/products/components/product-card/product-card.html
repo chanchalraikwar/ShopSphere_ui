@@ -1,0 +1,70 @@
+
+<article class="product-card">
+
+  <!-- Product Image -->
+  <a
+    class="image-container"
+    [routerLink]="['/products', product.id]"
+    [attr.aria-label]="'View ' + product.name">
+
+    <img
+      [src]="product.imageUrl || fallbackImage"
+      [alt]="product.name"
+      loading="lazy"
+      (error)="onImageError($event)"
+    />
+
+  </a>
+
+  <!-- Product Information -->
+  <div class="product-info">
+
+    <span class="category">
+      {{ product.category }}
+    </span>
+
+    <a
+      class="product-name"
+      [routerLink]="['/products', product.id]">
+      {{ product.name }}
+    </a>
+
+    <p class="description">
+      {{ product.description }}
+    </p>
+
+    <!-- Price -->
+    <div class="price">
+      {{ product.price | currency:'CAD':'symbol':'1.2-2' }}
+    </div>
+
+    <!-- Stock Status -->
+    <span
+      class="stock"
+      [class.out-of-stock]="product.stockQuantity <= 0">
+
+      {{ product.stockQuantity > 0 ? 'In Stock' : 'Out of Stock' }}
+
+    </span>
+
+    <!-- View Details -->
+    <a
+      class="details-button"
+      [routerLink]="['/products', product.id]">
+      View Details
+    </a>
+
+    <!-- Add to Cart -->
+    <button
+      type="button"
+      class="add-to-cart-button"
+      [disabled]="!product.isActive || product.stockQuantity <= 0"
+      (click)="addToCart()">
+
+      {{ product.stockQuantity > 0 ? 'Add to Cart' : 'Out of Stock' }}
+
+    </button>
+
+  </div>
+
+</article>

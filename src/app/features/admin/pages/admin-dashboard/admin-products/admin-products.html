@@ -1,0 +1,97 @@
+<div class="admin-page">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">CATALOGUE MANAGEMENT</span>
+      <h1>Manage Products</h1>
+      <p>View and maintain your ShopSphere product catalogue.</p>
+    </div>
+
+    <a routerLink="/admin/products/new" class="primary-button">
+      + Add Product
+    </a>
+  </div>
+
+  @if (loading) {
+    <div class="message">Loading products...</div>
+  }
+
+  @if (errorMessage) {
+    <div class="error-message">{{ errorMessage }}</div>
+  }
+
+  @if (!loading && products.length === 0) {
+    <div class="empty-state">
+      <div>📦</div>
+      <h2>No products found</h2>
+      <p>Add your first product to get started.</p>
+      <a routerLink="/admin/products/new" class="primary-button">
+        Add Your First Product
+      </a>
+    </div>
+  }
+
+  @if (!loading && products.length > 0) {
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th>Created</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (product of products; track product.id) {
+            <tr>
+              <td>
+                <div class="product-cell">
+                  <img
+                    [src]="product.imageUrl || 'https://placehold.co/100x100'"
+                    [alt]="product.name"
+                    (error)="onImageError($event)"
+                  />
+                  <strong>{{ product.name }}</strong>
+                </div>
+              </td>
+
+              <td>{{ product.category }}</td>
+              <td>{{ product.price | currency:'CAD' }}</td>
+              <td>
+                <span
+                  class="stock"
+                  [class.low-stock]="product.stockQuantity < 5"
+                >
+                  {{ product.stockQuantity }}
+                </span>
+              </td>
+              <td>{{ product.createdAt | date:'mediumDate' }}</td>
+
+              <td>
+                <div class="actions">
+                  <a
+                    [routerLink]="['/admin/products', product.id, 'edit']"
+                    class="edit-button"
+                  >
+                    Edit
+                  </a>
+
+                  <button
+                    type="button"
+                    class="delete-button"
+                    (click)="deleteProduct(product)"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

@@ -1,0 +1,157 @@
+
+<div class="orders-container">
+
+  <div class="page-header">
+    <h2>My Orders</h2>
+    <p>View and track your purchases.</p>
+  </div>
+
+  @if (loading) {
+    <div class="loading">
+      Loading your orders...
+    </div>
+  }
+
+  @if (!loading && errorMessage) {
+    <div class="error-message">
+      {{ errorMessage }}
+
+      <button (click)="loadOrders()">
+        Retry
+      </button>
+    </div>
+  }
+
+  @if (!loading && !errorMessage && orders.length === 0) {
+    <div class="empty-orders">
+      <h3>No orders yet</h3>
+      <p>You haven't placed any orders.</p>
+
+      <a routerLink="/products" class="shop-button">
+        Start Shopping
+      </a>
+    </div>
+  }
+
+  @if (!loading && !errorMessage && orders.length > 0) {
+
+    <div class="orders-summary">
+      Showing {{ orders.length }} of {{ totalCount }} orders
+    </div>
+
+    @if (paymentError) {
+      <div class="error-message">
+        {{ paymentError }}
+      </div>
+    }
+
+    <div class="orders-list">
+
+      @for (order of orders; track order.id) {
+
+        <div class="order-card">
+
+          <div class="order-header">
+
+            <div>
+              <span class="label">Order ID</span>
+              <strong>#{{ order.id }}</strong>
+            </div>
+
+            <div>
+              <span class="label">Order Date</span>
+              <strong>
+                {{ order.createdAtUtc | date:'mediumDate' }}
+              </strong>
+            </div>
+
+            <div>
+              <span class="label">Total</span>
+              <strong>
+                {{ order.total | currency:'CAD' }}
+              </strong>
+            </div>
+
+          </div>
+
+          <div class="order-footer">
+
+            <div class="statuses">
+
+              <span
+                class="status"
+                [ngClass]="getStatusClass(order.status)">
+                {{ order.status }}
+              </span>
+
+              <span class="payment-status">
+                Payment: {{ order.paymentStatus }}
+              </span>
+
+            </div>
+
+            <div class="order-actions">
+
+              @if (order.paymentStatus === 'Pending') {
+
+                <button
+                  type="button"
+                  class="pay-button"
+                  [disabled]="payingOrderId !== null"
+                  (click)="payNow(order)">
+
+                  @if (payingOrderId === order.id) {
+                    Redirecting...
+                  } @else {
+                    Pay Now
+                  }
+
+                </button>
+
+              } @else if (order.paymentStatus === 'Paid') {
+
+                <span class="paid-label">
+                  ✓ Paid
+                </span>
+
+              }
+
+              <a
+                [routerLink]="['/orders', order.id]"
+                class="details-button">
+                View Details →
+              </a>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      }
+
+    </div>
+
+    <div class="pagination">
+
+      <button
+        (click)="previousPage()"
+        [disabled]="page <= 1 || loading">
+        Previous
+      </button>
+
+      <span>
+        Page {{ page }} of {{ totalPages }}
+      </span>
+
+      <button
+        (click)="nextPage()"
+        [disabled]="page >= totalPages || loading">
+        Next
+      </button>
+
+    </div>
+
+  }
+
+</div>

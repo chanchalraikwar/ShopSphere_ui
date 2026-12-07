@@ -1,0 +1,221 @@
+
+<div class="admin-page">
+
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">SHOPSPHERE ADMIN</span>
+      <h1>Manage Products</h1>
+      <p>Manage your product catalogue, pricing and inventory.</p>
+    </div>
+
+    <button type="button" class="primary-button" (click)="addProduct()">
+      <span>+</span>
+      Add New Product
+    </button>
+  </div>
+
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="summary-icon blue">▦</div>
+      <div>
+        <span>Total Products</span>
+        <strong>{{ totalItems }}</strong>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon purple">▤</div>
+      <div>
+        <span>Products Displayed</span>
+        <strong>{{ products.length }}</strong>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon green">↗</div>
+      <div>
+        <span>Current Page</span>
+        <strong>{{ currentPage }} / {{ displayedPageCount }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert success-alert" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <div class="alert error-alert" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <section class="products-panel">
+
+    <div class="panel-heading">
+      <div>
+        <h2>Product Catalogue</h2>
+        <p>Search, filter and manage your products.</p>
+      </div>
+
+      <span class="loading-indicator" *ngIf="loading">
+        Updating...
+      </span>
+    </div>
+
+    <div class="filter-bar">
+
+      <div class="search-box">
+        <span class="search-icon">⌕</span>
+        <input
+          type="text"
+          placeholder="Search products by name..."
+          [(ngModel)]="searchTerm"
+          (keyup.enter)="applySearch()">
+      </div>
+
+      <select
+        class="category-select"
+        [(ngModel)]="selectedCategory"
+        (ngModelChange)="onCategoryChange()">
+
+        <option value="">All Categories</option>
+        <option *ngFor="let category of categories" [value]="category">
+          {{ category }}
+        </option>
+      </select>
+
+      <button type="button" class="search-button" (click)="applySearch()">
+        Search
+      </button>
+
+      <button type="button" class="clear-button" (click)="clearFilters()">
+        Clear
+      </button>
+    </div>
+
+    <!-- Initial loading only -->
+    <div class="loading-state" *ngIf="loading && products.length === 0">
+      <div class="spinner"></div>
+      <p>Loading products...</p>
+    </div>
+
+    <!-- Keep existing rows visible while refreshing -->
+    <div class="table-container" *ngIf="products.length > 0">
+
+      <table>
+        <thead>
+          <tr>
+            <th>PRODUCT</th>
+            <th>CATEGORY</th>
+            <th>PRICE</th>
+            <th>INVENTORY</th>
+            <th>STATUS</th>
+            <th>ACTIONS</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let product of products;">
+
+            <td>
+              <div class="product-info">
+                <img
+                  class="product-image"
+                  [src]="getImageUrl(product.imageUrl)"
+                  [alt]="product.name"
+                  loading="lazy"
+                  decoding="async"
+                  (error)="onImageError($event)">
+
+                <div class="product-details">
+                  <strong>{{ product.name }}</strong>
+                </div>
+              </div>
+            </td>
+
+            <td>
+              <span class="category-badge">{{ product.category }}</span>
+            </td>
+
+            <td class="price">
+              {{ product.price | currency:'CAD':'symbol':'1.2-2' }}
+            </td>
+
+            <td>
+              <span class="stock-number">{{ product.stockQuantity }}</span>
+              <span class="stock-label">units</span>
+            </td>
+
+            <td>
+              <span
+                class="status-badge"
+                [ngClass]="getStockClass(product.stockQuantity)">
+                {{ getStockStatus(product.stockQuantity) }}
+              </span>
+
+              <span class="inactive-label" *ngIf="!product.isActive">
+                Inactive
+              </span>
+            </td>
+
+            <td>
+              <div class="action-buttons">
+                <button
+                  type="button"
+                  class="edit-button"
+                  (click)="editProduct(product)">
+                  Edit
+                </button>
+
+                <button
+                  type="button"
+                  class="delete-button"
+                  [disabled]="deletingProductId === product.id"
+                  (click)="deleteProduct(product)">
+                  {{ deletingProductId === product.id ? 'Deleting...' : 'Delete' }}
+                </button>
+              </div>
+            </td>
+
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="empty-state" *ngIf="!loading && products.length === 0">
+      <div class="empty-icon">▦</div>
+      <h3>No products found</h3>
+      <p>Try changing your search or category filter, or add a new product.</p>
+
+      <button type="button" class="primary-button" (click)="addProduct()">
+        Add Your First Product
+      </button>
+    </div>
+
+    <div class="pagination" *ngIf="totalItems > 0">
+      <span>
+        Showing {{ products.length }} products on page
+        {{ currentPage }} of {{ displayedPageCount }}
+        ({{ totalItems }} total)
+      </span>
+
+      <div class="pagination-actions">
+        <button
+          type="button"
+          [disabled]="loading || currentPage <= 1"
+          (click)="previousPage()">
+          Previous
+        </button>
+
+        <span class="page-number">{{ currentPage }}</span>
+
+        <button
+          type="button"
+          [disabled]="loading || currentPage >= totalPages"
+          (click)="nextPage()">
+          Next
+        </button>
+      </div>
+    </div>
+
+  </section>
+</div>

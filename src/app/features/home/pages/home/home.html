@@ -1,0 +1,511 @@
+
+<div class="home-page">
+
+  <!-- Announcement -->
+  <div class="announcement-bar">
+    <span class="announcement-sparkle">✦</span>
+    Discover something you'll love at ShopSphere
+    <span class="announcement-sparkle">✦</span>
+  </div>
+
+  <!-- Hero -->
+  <section class="hero-section">
+
+    <div class="hero-content">
+      <div class="hero-kicker">
+        <span class="kicker-dot"></span>
+        YOUR EVERYDAY MARKETPLACE
+      </div>
+
+      <h1>
+        Everything you need.
+        <span>All in one place.</span>
+      </h1>
+
+      <p>
+        Discover quality products, explore exciting categories
+        and enjoy a simpler shopping experience with ShopSphere.
+      </p>
+
+      <div class="hero-actions">
+        <a routerLink="/products" class="primary-button">
+          Explore Products <span>→</span>
+        </a>
+
+        <a routerLink="/products" class="secondary-link">
+          Discover more <span>↗</span>
+        </a>
+      </div>
+
+      <div class="hero-trust">
+        <span><b>✓</b> Quality products</span>
+        <span><b>✓</b> Easy shopping</span>
+        <span><b>✓</b> Secure checkout</span>
+      </div>
+
+      <div class="hero-social-proof">
+        <div class="proof-icon">S</div>
+        <div>
+          <strong>Welcome to ShopSphere</strong>
+          <small>Your marketplace for everyday essentials</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-glow"></div>
+      <div class="hero-orbit hero-orbit-one"></div>
+      <div class="hero-orbit hero-orbit-two"></div>
+
+      <a
+        *ngIf="heroProducts().length > 0"
+        class="hero-product hero-product-main"
+        [routerLink]="['/products', heroProducts()[0].id]">
+        <img
+          [src]="heroProducts()[0].imageUrl || 'https://placehold.co/500x500/png?text=ShopSphere'"
+          [alt]="heroProducts()[0].name">
+      </a>
+
+      <a
+        *ngIf="heroProducts().length > 1"
+        class="hero-product hero-product-top"
+        [routerLink]="['/products', heroProducts()[1].id]">
+        <img
+          [src]="heroProducts()[1].imageUrl || 'https://placehold.co/500x500/png?text=ShopSphere'"
+          [alt]="heroProducts()[1].name">
+      </a>
+
+      <a
+        *ngIf="heroProducts().length > 2"
+        class="hero-product hero-product-bottom"
+        [routerLink]="['/products', heroProducts()[2].id]">
+        <img
+          [src]="heroProducts()[2].imageUrl || 'https://placehold.co/500x500/png?text=ShopSphere'"
+          [alt]="heroProducts()[2].name">
+      </a>
+
+      <div *ngIf="heroProducts().length === 0" class="hero-placeholder">
+        <strong>S</strong>
+        <span>✦</span>
+        <small>SHOPSPHERE</small>
+      </div>
+
+      <div class="hero-mini-badge">
+        <span>✦</span>
+        Find your next favourite
+      </div>
+
+      <div class="hero-floating-label">
+        <div class="floating-icon">🛍</div>
+        <div>
+          <strong>Discover more</strong>
+          <small>Shop your way</small>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Benefits -->
+  <section class="benefits-strip">
+
+    <div class="benefit-item">
+      <div class="benefit-icon">✦</div>
+      <div>
+        <strong>Quality Selection</strong>
+        <small>Products worth exploring</small>
+      </div>
+    </div>
+
+    <div class="benefit-item">
+      <div class="benefit-icon">↗</div>
+      <div>
+        <strong>Easy Shopping</strong>
+        <small>Simple browsing experience</small>
+      </div>
+    </div>
+
+    <div class="benefit-item">
+      <div class="benefit-icon">✓</div>
+      <div>
+        <strong>Secure Checkout</strong>
+        <small>Protected payment process</small>
+      </div>
+    </div>
+
+    <div class="benefit-item">
+      <div class="benefit-icon">♡</div>
+      <div>
+        <strong>Made for You</strong>
+        <small>Everyday shopping essentials</small>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Categories -->
+  <section class="section">
+
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">EXPLORE OUR STORE</span>
+        <h2>Shop by category</h2>
+        <p>Find exactly what you're looking for.</p>
+      </div>
+
+      <a routerLink="/products" class="text-link">
+        View all products →
+      </a>
+    </div>
+
+    <div class="category-grid" *ngIf="categories().length > 0">
+
+      <button
+        *ngFor="let category of categories(); let i = index"
+        type="button"
+        class="category-card"
+        [ngClass]="[
+          'category-' + ['one', 'two', 'three', 'four'][i % 4]
+        ]"
+        (click)="selectCategory(category)">
+
+        <span class="category-icon">
+          {{ getCategoryIcon(category) }}
+        </span>
+
+        <span class="category-card-content">
+          <strong>{{ category }}</strong>
+          <small>Explore collection</small>
+        </span>
+
+        <span class="category-arrow">↗</span>
+      </button>
+
+    </div>
+
+    <p class="no-categories" *ngIf="!loading() && categories().length === 0">
+      Categories will appear when products are available.
+    </p>
+
+  </section>
+
+  <!-- Featured Products -->
+  <section class="section">
+
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">HANDPICKED FOR YOU</span>
+        <h2>Featured products</h2>
+        <p>Explore some of the products available at ShopSphere.</p>
+      </div>
+
+      <a routerLink="/products" class="text-link">
+        View all products →
+      </a>
+    </div>
+
+    <div class="product-grid" *ngIf="!loading() && featuredProducts().length > 0">
+
+      <article
+        class="product-card"
+        *ngFor="let product of featuredProducts()">
+
+        <a
+          class="product-image"
+          [routerLink]="['/products', product.id]">
+
+          <span
+            class="stock-badge"
+            [ngClass]="{
+              'sold-out': product.stockQuantity <= 0,
+              'low-stock': product.stockQuantity > 0 && product.stockQuantity <= 5
+            }">
+            {{
+              product.stockQuantity <= 0
+                ? 'Sold Out'
+                : product.stockQuantity <= 5
+                  ? 'Low Stock'
+                  : 'Available'
+            }}
+          </span>
+
+          <img
+            [src]="product.imageUrl || 'https://placehold.co/500x500/png?text=ShopSphere'"
+            [alt]="product.name"
+            loading="lazy"
+            (error)="onImageError($event)">
+
+          <span class="image-view-label">View Product</span>
+        </a>
+
+        <div class="product-info">
+
+          <span class="product-category">
+            {{ product.category }}
+          </span>
+
+          <a
+            class="product-name"
+            [routerLink]="['/products', product.id]">
+            {{ product.name }}
+          </a>
+
+          <p class="product-description">
+            {{ product.description }}
+          </p>
+
+          <div class="product-card-footer">
+
+            <div class="price-block">
+              <small>PRICE</small>
+              <strong class="product-price">
+                {{ product.price | currency:'CAD':'symbol':'1.2-2' }}
+              </strong>
+            </div>
+
+            <button
+              type="button"
+              class="add-button"
+              [disabled]="!product.isActive || product.stockQuantity <= 0"
+              (click)="addToCart(product)"
+              aria-label="Add product to cart">
+              <span>＋</span>
+              <span class="add-button-text">Add</span>
+            </button>
+
+          </div>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-state" *ngIf="loading()">
+      <div class="spinner"></div>
+      <p>Discovering products...</p>
+    </div>
+
+    <!-- Error -->
+    <div class="empty-state" *ngIf="!loading() && errorMessage()">
+      <span>!</span>
+      <h3>Unable to load products</h3>
+      <p>{{ errorMessage() }}</p>
+      <button type="button" (click)="loadProducts()">
+        Try Again
+      </button>
+    </div>
+
+    <!-- Empty -->
+    <div
+      class="empty-state"
+      *ngIf="!loading() && !errorMessage() && products().length === 0">
+
+      <span>⌕</span>
+      <h3>No products available</h3>
+      <p>Please check again later.</p>
+
+      <button type="button" (click)="resetProducts()">
+        Refresh Products
+      </button>
+    </div>
+
+  </section>
+
+  <!-- Marketplace Search -->
+  <section class="section">
+
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">FIND YOUR FAVOURITES</span>
+        <h2>Explore our marketplace</h2>
+        <p>Search products or browse by category.</p>
+      </div>
+    </div>
+
+    <form class="marketplace-search" (ngSubmit)="searchProducts($event)">
+
+      <span class="search-icon">⌕</span>
+
+      <input
+        type="search"
+        placeholder="Search products..."
+        [ngModel]="searchTerm()"
+        (ngModelChange)="searchTerm.set($event)"
+        name="searchTerm">
+
+      <button type="submit">
+        Search <span>→</span>
+      </button>
+
+    </form>
+
+    <div class="category-filters">
+
+      <button
+        type="button"
+        [class.active]="selectedCategory() === 'All'"
+        (click)="selectCategory('All')">
+        All Products
+      </button>
+
+      <button
+        *ngFor="let category of categories()"
+        type="button"
+        [class.active]="selectedCategory() === category"
+        (click)="selectCategory(category)">
+        {{ category }}
+      </button>
+
+    </div>
+
+    <div class="product-grid" *ngIf="!loading() && visibleProducts().length > 0">
+
+      <article class="product-card" *ngFor="let product of visibleProducts()">
+
+        <a
+          class="product-image"
+          [routerLink]="['/products', product.id]">
+
+          <span
+            class="stock-badge"
+            [class.sold-out]="product.stockQuantity <= 0">
+            {{ product.stockQuantity > 0 ? 'Available' : 'Sold Out' }}
+          </span>
+
+          <img
+            [src]="product.imageUrl || 'https://placehold.co/500x500/png?text=ShopSphere'"
+            [alt]="product.name"
+            loading="lazy"
+            (error)="onImageError($event)">
+
+          <span class="image-view-label">View Product</span>
+        </a>
+
+        <div class="product-info">
+
+          <span class="product-category">
+            {{ product.category }}
+          </span>
+
+          <a
+            class="product-name"
+            [routerLink]="['/products', product.id]">
+            {{ product.name }}
+          </a>
+
+          <p class="product-description">
+            {{ product.description }}
+          </p>
+
+          <div class="product-card-footer">
+
+            <div class="price-block">
+              <small>PRICE</small>
+              <strong class="product-price">
+                {{ product.price | currency:'CAD':'symbol':'1.2-2' }}
+              </strong>
+            </div>
+
+            <button
+              type="button"
+              class="add-button"
+              [disabled]="!product.isActive || product.stockQuantity <= 0"
+              (click)="addToCart(product)">
+              ＋
+              <span class="add-button-text">Add</span>
+            </button>
+
+          </div>
+
+        </div>
+      </article>
+
+    </div>
+
+    <div
+      class="empty-state"
+      *ngIf="!loading() && !errorMessage() && visibleProducts().length === 0">
+
+      <span>⌕</span>
+      <h3>No matching products</h3>
+      <p>Try another category or search term.</p>
+
+      <button type="button" (click)="resetProducts()">
+        Clear Filters
+      </button>
+
+    </div>
+
+  </section>
+
+  <!-- Promotional Banner -->
+  <section class="promo-section">
+
+    <div class="promo-decoration promo-decoration-one"></div>
+    <div class="promo-decoration promo-decoration-two"></div>
+
+    <div class="promo-content">
+      <span class="eyebrow">THE SHOPSPHERE EXPERIENCE</span>
+
+      <h2>
+        Shopping made
+        <span>simple and enjoyable.</span>
+      </h2>
+
+      <p>
+        From everyday essentials to exciting finds,
+        discover products in one convenient marketplace.
+      </p>
+
+      <a routerLink="/products" class="promo-button">
+        Start Exploring <span>→</span>
+      </a>
+    </div>
+
+    <div class="promo-art">
+      <div class="promo-circle">
+        <strong>S</strong>
+        <span>✦</span>
+        <small>SHOPSPHERE</small>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Final CTA -->
+  <section class="newsletter-section">
+
+    <div>
+      <span class="eyebrow">YOUR NEXT DISCOVERY STARTS HERE</span>
+      <h2>Ready to explore something new?</h2>
+      <p>Browse our marketplace and find something you'll love.</p>
+    </div>
+
+    <a routerLink="/products" class="newsletter-button">
+      Browse Marketplace <span>→</span>
+    </a>
+
+  </section>
+
+  <!-- Cart Notification -->
+  <div
+    class="cart-notification"
+    *ngIf="notification()">
+
+    <span class="notification-check">✓</span>
+
+    <p>{{ notification() }}</p>
+
+    <a routerLink="/cart">View Cart</a>
+
+    <button
+      type="button"
+      (click)="dismissNotification()"
+      aria-label="Dismiss notification">
+      ×
+    </button>
+    
+
+  </div>
+
+</div>

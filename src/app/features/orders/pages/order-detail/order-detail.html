@@ -1,0 +1,212 @@
+
+<div class="order-detail-container">
+
+  <a routerLink="/orders" class="back-link">
+    ← Back to My Orders
+  </a>
+
+  <div class="page-header">
+    <h2>Order Details</h2>
+    <p>Review your purchase and track its progress.</p>
+  </div>
+
+  @if (loading) {
+    <div class="loading">
+      Loading order details...
+    </div>
+  }
+
+  @if (!loading && errorMessage) {
+    <div class="error-message">
+      {{ errorMessage }}
+      <button (click)="retryLoadOrder()">Retry</button>
+    </div>
+  }
+
+  @if (!loading && order; as currentOrder) {
+
+    <div class="order-card">
+
+      <!-- Order Header -->
+      <div class="order-header">
+        <div>
+          <span class="label">Order Number</span>
+          <h3>#{{ currentOrder.id }}</h3>
+
+          <p>
+            Placed on
+            {{ currentOrder.createdAtUtc | date:'medium' }}
+          </p>
+        </div>
+
+        <div class="order-status">
+          <span class="label">Order Status</span>
+
+          <span
+            class="status"
+            [ngClass]="getStatusClass(currentOrder.status)">
+            {{ currentOrder.status }}
+          </span>
+        </div>
+      </div>
+
+      <hr>
+
+      <!-- Order Tracking -->
+      <section class="tracking-section">
+
+        <h3>Order Tracking</h3>
+
+        @if (isCancelled()) {
+          <p class="cancelled-message">
+            This order has been cancelled.
+          </p>
+        } @else {
+
+          <div class="status-timeline">
+
+            @for (status of orderStatuses; track status; let i = $index) {
+
+              <div
+                class="timeline-step"
+                [class.completed]="isStatusCompleted(i)"
+                [class.current]="isStatusCurrent(i)">
+
+                <div class="timeline-marker">
+                  @if (isStatusCompleted(i)) {
+                    ✓
+                  } @else {
+                    {{ i + 1 }}
+                  }
+                </div>
+
+                <span>{{ status }}</span>
+
+              </div>
+
+            }
+
+          </div>
+
+          @if (!isPaymentConfirmed()) {
+            <p class="payment-pending-message">
+              Payment has not yet been confirmed.
+              Order processing will begin after successful payment.
+            </p>
+          }
+
+        }
+
+      </section>
+
+      <hr>
+
+      <!-- Products -->
+      <section class="products-section">
+
+        <h3>Products ({{ currentOrder.items.length }})</h3>
+
+        @for (item of currentOrder.items; track item.productId) {
+
+          <div class="product-row">
+
+            <div class="product-info">
+              <strong>{{ item.productName }}</strong>
+
+              <p>
+                {{ item.unitPrice | currency:'CAD' }}
+                × {{ item.quantity }}
+              </p>
+            </div>
+
+            <strong>
+              {{ item.lineTotal | currency:'CAD' }}
+            </strong>
+
+          </div>
+
+        }
+
+      </section>
+
+      <hr>
+
+      <!-- Shipping Address -->
+      <section class="shipping-section">
+
+        <h3>Shipping Address</h3>
+
+        <div class="shipping-address">
+
+          <strong>
+            {{ currentOrder.shippingAddress.fullName }}
+          </strong>
+
+          <p>{{ currentOrder.shippingAddress.address }}</p>
+
+          <p>
+            {{ currentOrder.shippingAddress.city }},
+            {{ currentOrder.shippingAddress.province }}
+          </p>
+
+          <p>
+            {{ currentOrder.shippingAddress.postalCode }},
+            {{ currentOrder.shippingAddress.country }}
+          </p>
+
+          <p>Phone: {{ currentOrder.shippingAddress.phone }}</p>
+          <p>Email: {{ currentOrder.email }}</p>
+
+        </div>
+
+      </section>
+
+      <hr>
+
+      <!-- Payment Summary -->
+      <section class="payment-section">
+
+        <h3>Payment Summary</h3>
+
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span>{{ currentOrder.subtotal | currency:'CAD' }}</span>
+        </div>
+
+        <div class="summary-row">
+          <span>Shipping</span>
+          <span>{{ currentOrder.shippingCost | currency:'CAD' }}</span>
+        </div>
+
+        <div class="summary-row">
+          <span>Tax</span>
+          <span>{{ currentOrder.tax | currency:'CAD' }}</span>
+        </div>
+
+        <div class="summary-row total">
+          <strong>Grand Total</strong>
+          <strong>{{ currentOrder.total | currency:'CAD' }}</strong>
+        </div>
+
+        <div class="payment-status">
+          Payment Status:
+
+          <strong
+            [class.payment-success]="isPaymentConfirmed()">
+            {{ currentOrder.paymentStatus }}
+          </strong>
+        </div>
+
+      </section>
+
+    </div>
+
+    <div class="bottom-actions">
+      <a routerLink="/orders" class="back-button">
+        Back to My Orders
+      </a>
+    </div>
+
+  }
+
+</div>

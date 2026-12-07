@@ -1,0 +1,48 @@
+
+<section class="profile-container">
+
+  <div class="profile-card">
+
+    <div class="profile-avatar">
+      {{ authService.currentUser()?.displayName?.charAt(0)?.toUpperCase() || 'U' }}
+    </div>
+
+    <h1>My Account</h1>
+    <p class="subtitle">Manage your ShopSphere account</p>
+
+    @if (authService.currentUser(); as user) {
+
+      <div class="profile-details">
+
+        <div class="detail-row">
+          <span>Full Name</span>
+          <strong>{{ user.displayName }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Email Address</span>
+          <strong>{{ user.email }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Account Role</span>
+          <strong>{{ user.role }}</strong>
+        </div>
+
+      </div>
+
+      <button class="logout-button" (click)="logout()">
+        Sign Out
+      </button>
+
+    } @else {
+
+      <p>No user information available.</p>
+
+      <a routerLink="/login">Sign In</a>
+
+    }
+
+  </div>
+
+</section>

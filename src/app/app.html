@@ -1,0 +1,281 @@
+
+<!-- Marketplace Header -->
+<header class="site-header">
+
+  <!-- Top announcement -->
+  <div class="header-announcement">
+    <span>✦</span>
+    Discover more. Shop smarter. Welcome to ShopSphere.
+    <span>✦</span>
+  </div>
+
+  <div class="header-main">
+
+    <!-- Brand -->
+    <a routerLink="/" class="brand">
+      <span class="brand-icon">S</span>
+
+      <span class="brand-name">
+        Shop<span>Sphere</span>
+        <small>YOUR MARKETPLACE</small>
+      </span>
+    </a>
+
+    <!-- Search -->
+    <form
+      class="header-search"
+      (ngSubmit)="searchProducts(headerSearch.value)">
+
+      <span class="search-icon">⌕</span>
+
+      <input
+        #headerSearch
+        type="search"
+        placeholder="Search products, categories and more..."
+        aria-label="Search products" />
+
+      <button type="submit">
+        Search
+      </button>
+
+    </form>
+
+    <!-- Header Actions -->
+    <div class="header-actions">
+
+      @if (authService.isAuthenticated()) {
+
+        <a routerLink="/profile" class="header-action account-action">
+          <span class="action-icon">♙</span>
+
+          <span class="action-copy">
+            <small>Hello,</small>
+            <strong>{{ authService.currentUser()?.displayName }}</strong>
+          </span>
+        </a>
+
+      } @else {
+
+        <a routerLink="/login" class="header-action account-action">
+          <span class="action-icon">♙</span>
+
+          <span class="action-copy">
+            <small>Welcome</small>
+            <strong>Sign in</strong>
+          </span>
+        </a>
+
+      }
+
+      <a routerLink="/cart" class="header-action cart-action">
+        <span class="cart-icon">🛒</span>
+
+        <span class="action-copy">
+          <small>Your</small>
+          <strong>Cart</strong>
+        </span>
+
+        @if (cartService.itemCount() > 0) {
+          <span class="cart-count">
+            {{ cartService.itemCount() }}
+          </span>
+        }
+
+      </a>
+
+    </div>
+
+  </div>
+
+  <!-- Navigation -->
+  <nav class="main-navigation">
+
+    <div class="navigation-inner">
+
+      <div class="nav-links">
+
+        <a
+          routerLink="/"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }">
+          Home
+        </a>
+
+        <a
+          routerLink="/products"
+          routerLinkActive="active">
+          All Products
+        </a>
+
+        <a
+          routerLink="/products"
+          [queryParams]="{ category: 'Electronics' }">
+          Electronics
+        </a>
+
+        <a
+          routerLink="/products"
+          [queryParams]="{ category: 'Fashion' }">
+          Fashion
+        </a>
+<a routerLink="/admin" class="admin-link">
+  Admin
+</a>
+        <a
+          routerLink="/products"
+          [queryParams]="{ category: 'Home' }">
+          Home & Living
+        </a>
+
+        <a
+          routerLink="/products"
+          [queryParams]="{ category: 'Sports' }">
+          Sports
+        </a>
+
+        @if (authService.isAuthenticated()) {
+          <a routerLink="/orders">My Orders</a>
+        }
+
+        @if (authService.currentUser()?.role === 'Admin') {
+          <a routerLink="/admin">Admin</a>
+        }
+
+      </div>
+
+      <div class="nav-account">
+
+        @if (authService.isAuthenticated()) {
+          <button
+            type="button"
+            class="logout-button"
+            (click)="logout()">
+            Logout
+          </button>
+        } @else {
+          <a routerLink="/register" class="register-link">
+            Create Account →
+          </a>
+        }
+
+      </div>
+
+    </div>
+
+  </nav>
+
+</header>
+
+<!-- Main Application Content -->
+<main class="app-main">
+
+  <div class="system-status">
+
+    <span class="status-item">
+      <span
+        class="status-dot"
+        [class.status-good]="apiStatus() === 'Healthy'">
+      </span>
+
+      API: {{ apiStatus() }}
+    </span>
+
+    <span class="status-divider"></span>
+
+    <span class="status-item">
+      <span
+        class="status-dot"
+        [class.status-good]="databaseStatus() === 'Connected'">
+      </span>
+
+      Database: {{ databaseStatus() }}
+    </span>
+
+  </div>
+
+  <router-outlet></router-outlet>
+
+</main>
+
+<!-- Professional Footer -->
+<footer class="site-footer">
+
+  <div class="footer-main">
+
+    <!-- Brand Column -->
+    <div class="footer-brand-column">
+
+      <a routerLink="/" class="footer-brand">
+        <span class="brand-icon">S</span>
+
+        <span class="brand-name">
+          Shop<span>Sphere</span>
+          <small>YOUR MARKETPLACE</small>
+        </span>
+      </a>
+
+      <p>
+        Discover quality products, explore new favourites
+        and enjoy a smarter shopping experience.
+      </p>
+
+      <div class="social-links">
+        <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">ig</a>
+        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">f</a>
+        <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">in</a>
+      </div>
+
+    </div>
+
+    <!-- Shop -->
+    <div class="footer-column">
+      <h3>Shop</h3>
+
+      <a routerLink="/products">All Products</a>
+      <a routerLink="/products" [queryParams]="{ category: 'Electronics' }">Electronics</a>
+      <a routerLink="/products" [queryParams]="{ category: 'Fashion' }">Fashion</a>
+      <a routerLink="/products" [queryParams]="{ category: 'Home' }">Home & Living</a>
+      <a routerLink="/products" [queryParams]="{ category: 'Sports' }">Sports</a>
+    </div>
+
+    <!-- Account -->
+    <div class="footer-column">
+      <h3>Your Account</h3>
+
+      <a routerLink="/login">Sign In</a>
+      <a routerLink="/register">Create Account</a>
+      <a routerLink="/profile">My Profile</a>
+      <a routerLink="/orders">My Orders</a>
+      <a routerLink="/cart">Shopping Cart</a>
+    </div>
+
+    <!-- Support -->
+    <div class="footer-column">
+      <h3>Customer Care</h3>
+
+      <a routerLink="/products">Help & Support</a>
+      <a routerLink="/products">Shipping Information</a>
+      <a routerLink="/products">Returns & Refunds</a>
+      <a routerLink="/products">Frequently Asked Questions</a>
+    </div>
+
+  </div>
+
+  <div class="footer-bottom">
+
+    <p>
+      © {{ 2026 }} ShopSphere. All rights reserved.
+    </p>
+
+    <div class="footer-legal">
+      <a routerLink="/products">Privacy Policy</a>
+      <a routerLink="/products">Terms & Conditions</a>
+    </div>
+
+    <span class="payment-note">
+      Secure shopping · Protected checkout
+    </span>
+
+  </div>
+
+</footer>
