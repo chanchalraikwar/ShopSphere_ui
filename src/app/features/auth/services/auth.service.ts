@@ -9,6 +9,7 @@ import {
   LoginRequest,
   RegisterRequest
 } from '../models/auth-response.model';
+import { API_BASE_URL } from '../../../core/config/api.config';
 
 @Injectable({
   providedIn: 'root'
@@ -18,8 +19,8 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
 
-  private readonly apiUrl = '/api/auth';
-
+  // private readonly apiUrl = '/api/auth';
+  private readonly apiUrl = `${API_BASE_URL}/auth`;
   private readonly tokenKey = 'shopsphere-access-token';
   private readonly userKey = 'shopsphere-user';
 
