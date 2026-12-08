@@ -10,7 +10,7 @@ import {
 
 import { CartService } from './features/cart/services/cart.service';
 import { AuthService } from './features/auth/services/auth.service';
-
+import { API_BASE_URL } from './core/config/api.config';
 interface HealthResponse {
   status: string;
   application: string;
@@ -41,7 +41,7 @@ export class App implements OnInit {
   readonly databaseStatus = signal('Checking...');
 
   ngOnInit(): void {
-    this.http.get<HealthResponse>('/api/health').subscribe({
+    this.http.get<HealthResponse>(`${API_BASE_URL}/health`).subscribe({
       next: response => {
         this.apiStatus.set(response.status);
         this.databaseStatus.set(response.database);

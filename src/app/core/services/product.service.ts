@@ -2,7 +2,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-
+import { API_BASE_URL } from '../config/api.config';
 import {
   Product,
   ProductQuery,
@@ -15,7 +15,8 @@ import {
 export class ProductService {
 
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = '/api/products';
+  //private readonly apiUrl = '/api/products';
+  private readonly apiUrl = `${API_BASE_URL}/products`;
 
   getProducts(query: ProductQuery = {}): Observable<ProductResponse> {
     let params = new HttpParams();

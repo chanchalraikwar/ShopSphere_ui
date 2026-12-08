@@ -3,7 +3,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-
+import { API_BASE_URL } from '../../../../core/config/api.config';
 interface CheckoutSessionResponse {
   sessionId: string;
   url: string;
@@ -22,7 +22,8 @@ export class OrderConfirmation implements OnInit {
   private router = inject(Router);
   private http = inject(HttpClient);
 
-  private apiUrl = 'http://localhost:5080/api/payments';
+  //private apiUrl = 'http://localhost:5080/api/payments';
+  private apiUrl = `${API_BASE_URL}/payments`;
 
   orderId = signal<string>('');
 

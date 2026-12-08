@@ -3,7 +3,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-
+import { API_ORIGIN } from '../../../../core/config/api.config';
 import {
   Product,
   ProductResponse
@@ -27,7 +27,7 @@ export class ManageProducts implements OnInit {
   private readonly productService = inject(ProductService);
   private readonly router = inject(Router);
 
-  private readonly apiBaseUrl = 'http://localhost:5080';
+  private readonly apiBaseUrl = API_ORIGIN;
 
   private readonly fallbackImage =
     'https://placehold.co/120x120/png?text=Product';
