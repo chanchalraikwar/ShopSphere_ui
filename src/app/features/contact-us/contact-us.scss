@@ -1,0 +1,299 @@
+:host {
+  display: block;
+  background: #f8fafc;
+  min-height: 100vh;
+  color: #172554;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.contact-page {
+  padding-bottom: 75px;
+}
+
+/* Hero */
+
+.contact-hero {
+  background: linear-gradient(120deg, #123b83, #2563eb);
+  color: white;
+  padding: 70px 24px 95px;
+  text-align: center;
+}
+
+.hero-content {
+  max-width: 760px;
+  margin: auto;
+}
+
+.hero-label,
+.eyebrow {
+  display: inline-block;
+  color: #60a5fa;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 1.8px;
+  margin-bottom: 12px;
+}
+
+.hero-label {
+  color: #bfdbfe;
+}
+
+.contact-hero h1 {
+  font-size: clamp(32px, 5vw, 46px);
+  font-weight: 800;
+  margin: 8px 0 15px;
+}
+
+.contact-hero p {
+  color: #dbeafe;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+/* Main */
+
+.contact-container {
+  max-width: 1100px;
+  margin: -35px auto 0;
+  padding: 0 24px;
+  position: relative;
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: 0.85fr 1.4fr;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 12px 35px rgba(15, 23, 42, 0.06);
+}
+
+/* Information */
+
+.contact-info {
+  background: #eff6ff;
+  padding: 38px 30px;
+}
+
+.contact-info h2,
+.form-heading h2 {
+  color: #172554;
+  font-size: 29px;
+  margin: 8px 0 12px;
+}
+
+.info-description {
+  color: #64748b;
+  line-height: 1.8;
+  font-size: 14px;
+  margin-bottom: 35px;
+}
+
+.info-item {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 27px;
+}
+
+.info-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  background: white;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+}
+
+.info-item strong {
+  color: #1e3a8a;
+  font-size: 14px;
+}
+
+.info-item p {
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 5px 0 0;
+}
+
+.support-note {
+  border-top: 1px solid #bfdbfe;
+  padding-top: 24px;
+  margin-top: 35px;
+}
+
+.support-note strong {
+  color: #1e40af;
+}
+
+.support-note p {
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* Form */
+
+.contact-form-panel {
+  padding: 40px;
+}
+
+.form-heading {
+  margin-bottom: 30px;
+}
+
+.form-heading p {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.form-group {
+  margin-bottom: 21px;
+}
+
+.form-group label {
+  display: block;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 9px;
+}
+
+.form-group input,
+.form-group textarea {
+  display: block;
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  padding: 13px 14px;
+  font-family: inherit;
+  font-size: 14px;
+  background: #fff;
+  color: #0f172a;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group textarea {
+  resize: vertical;
+  min-height: 130px;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+  color: #94a3b8;
+}
+
+.field-error {
+  display: block;
+  color: #dc2626;
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.message-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.character-count {
+  color: #94a3b8;
+  font-size: 11px;
+  margin-top: 6px;
+}
+
+.submit-button {
+  width: 100%;
+  border: none;
+  border-radius: 9px;
+  padding: 15px;
+  background: #2563eb;
+  color: white;
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.submit-button:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.submit-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 15px;
+  margin-bottom: 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.success-alert {
+  color: #166534;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+}
+
+.error-alert {
+  color: #991b1b;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+.privacy-note {
+  color: #94a3b8;
+  font-size: 11px;
+  line-height: 1.6;
+  text-align: center;
+  margin-top: 18px;
+}
+
+/* Responsive */
+
+@media (max-width: 800px) {
+  .contact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-info {
+    padding: 30px 25px;
+  }
+
+  .contact-form-panel {
+    padding: 30px 25px;
+  }
+}
+
+@media (max-width: 500px) {
+  .contact-container {
+    padding: 0 14px;
+  }
+
+  .contact-hero {
+    padding: 50px 18px 75px;
+  }
+
+  .contact-form-panel {
+    padding: 25px 18px;
+  }
+}

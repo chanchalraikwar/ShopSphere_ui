@@ -1,9 +1,11 @@
+
 <div class="admin-page">
+
   <div class="page-heading">
     <div>
       <span class="eyebrow">SHOPSPHERE MANAGEMENT</span>
       <h1>Admin Dashboard</h1>
-      <p>Manage your marketplace products and inventory.</p>
+      <p>Monitor sales, orders, customers and inventory.</p>
     </div>
 
     <a routerLink="/admin/products/new" class="primary-button">
@@ -11,19 +13,347 @@
     </a>
   </div>
 
-  <div class="dashboard-grid">
-    <a routerLink="/admin/products" class="dashboard-card">
-      <div class="card-icon">📦</div>
-      <h2>Products</h2>
-      <p>View, edit and manage your products.</p>
-      <span>Manage products →</span>
-    </a>
+  <!-- Date Filter -->
+  <section class="filter-panel">
+    <div>
+      <label for="fromDate">From</label>
+      <input
+        id="fromDate"
+        type="date"
+        [value]="fromDate"
+        (change)="fromDate = $any($event.target).value"
+      />
+    </div>
 
-    <a routerLink="/admin/products/new" class="dashboard-card">
-      <div class="card-icon">➕</div>
-      <h2>Add Product</h2>
-      <p>Add a new item to your ShopSphere catalogue.</p>
-      <span>Create product →</span>
-    </a>
-  </div>
+    <div>
+      <label for="toDate">To</label>
+      <input
+        id="toDate"
+        type="date"
+        [value]="toDate"
+        (change)="toDate = $any($event.target).value"
+      />
+    </div>
+
+    <button
+      type="button"
+      class="primary-button"
+      [disabled]="loading"
+      (click)="loadAnalytics()"
+    >
+      {{ loading ? 'Loading...' : 'Apply Filter' }}
+    </button>
+  </section>
+
+  @if (errorMessage) {
+    <div class="error-message">
+      <span>{{ errorMessage }}</span>
+      <button type="button" (click)="loadAnalytics()">Retry</button>
+    </div>
+  }
+
+  @if (loading && !analytics) {
+    <div class="loading-panel">
+      <div class="loader"></div>
+      <p>Loading ShopSphere analytics...</p>
+    </div>
+  }
+
+  @if (analytics; as data) {
+
+    <!-- KPI Cards -->
+    <section class="stats-grid">
+
+      <article class="stat-card revenue-card">
+        <div class="stat-top">
+          <span>Total Revenue</span>
+          <span class="stat-icon">💰</span>
+        </div>
+        <h2>{{ data.totalRevenue | currency:'CAD':'symbol-narrow':'1.2-2' }}</h2>
+        <p>Paid orders in selected period</p>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-top">
+          <span>Paid Orders</span>
+          <span class="stat-icon">🛍️</span>
+        </div>
+        <h2>{{ data.paidOrderCount | number }}</h2>
+        <p>Successfully paid orders</p>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-top">
+          <span>Customers</span>
+          <span class="stat-icon">👥</span>
+        </div>
+        <h2>{{ data.customerCount | number }}</h2>
+        <p>Customers with orders in this period</p>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-top">
+          <span>Active Products</span>
+          <span class="stat-icon">📦</span>
+        </div>
+        <h2>{{ data.activeProductCount | number }}</h2>
+        <p>Currently active products</p>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-top">
+          <span>Low Stock</span>
+          <span class="stat-icon">⚠️</span>
+        </div>
+        <h2>{{ data.lowStockCount | number }}</h2>
+        <p>Products with 5 or fewer units</p>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-top">
+          <span>Inventory Value</span>
+          <span class="stat-icon">🏷️</span>
+        </div>
+        <h2>{{ data.inventoryValue | currency:'CAD':'symbol-narrow':'1.2-2' }}</h2>
+        <p>Active stock at current product prices</p>
+      </article>
+
+    </section>
+
+    <!-- Charts -->
+    <section class="charts-grid">
+
+      <article class="analytics-card">
+        <div class="section-heading">
+          <div>
+            <h2>Revenue Overview</h2>
+            <p>Monthly paid revenue</p>
+          </div>
+        </div>
+
+        @if (data.monthlyRevenue.length > 0) {
+          <div class="revenue-chart">
+            @for (item of data.monthlyRevenue; track item.month) {
+              <div class="revenue-column">
+                <span class="bar-value">
+                  {{ item.revenue | currency:'CAD':'symbol-narrow':'1.0-0' }}
+                </span>
+
+                <div class="bar-area">
+                  <div
+                    class="revenue-bar"
+                    [style.height.%]="revenueBarHeight(item.revenue)"
+                    [title]="item.revenue | currency:'CAD'"
+                  ></div>
+                </div>
+
+                <span class="bar-label">{{ formatMonth(item.month) }}</span>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-state">No revenue data for this period.</div>
+        }
+      </article>
+
+      <article class="analytics-card">
+        <div class="section-heading">
+          <div>
+            <h2>Orders by Status</h2>
+            <p>Orders created in selected period</p>
+          </div>
+        </div>
+
+        @if (data.ordersByStatus.length > 0) {
+          <div class="status-list">
+            @for (item of data.ordersByStatus; track item.status) {
+              <div class="status-item">
+                <div class="status-label">
+                  <span>{{ item.status }}</span>
+                  <strong>{{ item.count }}</strong>
+                </div>
+
+                <div class="status-track">
+                  <div
+                    class="status-fill"
+                    [style.width.%]="statusBarWidth(item)"
+                  ></div>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-state">No orders found for this period.</div>
+        }
+      </article>
+
+    </section>
+
+    <!-- Best Selling Products -->
+    <section class="analytics-card table-card">
+      <div class="section-heading">
+        <div>
+          <h2>Best-Selling Products</h2>
+          <p>Ranked by units sold from paid orders</p>
+        </div>
+        <a routerLink="/admin/products" class="text-link">Manage products →</a>
+      </div>
+
+      @if (data.bestSellingProducts.length > 0) {
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Product ID</th>
+                <th>Units Sold</th>
+                <th>Revenue</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (product of data.bestSellingProducts; track product.productId) {
+                <tr>
+                  <td class="product-name">{{ product.productName }}</td>
+                  <td class="muted-cell">{{ product.productId }}</td>
+                  <td>{{ product.quantitySold }}</td>
+                  <td class="money-cell">
+                    {{ product.revenue | currency:'CAD':'symbol-narrow':'1.2-2' }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="empty-state">No paid product sales found for this period.</div>
+      }
+    </section>
+
+    <!-- Recent Orders -->
+    <section class="analytics-card table-card">
+      <div class="section-heading">
+        <div>
+          <h2>Recent Orders</h2>
+          <p>Latest orders created in selected period</p>
+        </div>
+      </div>
+
+      @if (data.recentOrders.length > 0) {
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Date</th>
+                <th>Payment</th>
+                <th>Status</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (order of data.recentOrders; track order.id) {
+                <tr>
+                  <td class="muted-cell">#{{ order.id }}</td>
+                  <td>
+                    <strong>{{ order.customerName }}</strong>
+                    <small class="customer-email">{{ order.email }}</small>
+                  </td>
+                  <td>{{ order.createdAtUtc | date:'MMM d, y' }}</td>
+                  <td>
+                    <span class="status-pill"
+                      [class.paid]="order.paymentStatus.toLowerCase() === 'paid'">
+                      {{ order.paymentStatus }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="status-pill">
+                      {{ order.status }}
+                    </span>
+                  </td>
+                  <td class="money-cell">
+                    {{ order.total | currency:'CAD':'symbol-narrow':'1.2-2' }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="empty-state">No orders found for this period.</div>
+      }
+    </section>
+
+    <!-- Low Stock -->
+    <section class="analytics-card table-card">
+      <div class="section-heading">
+        <div>
+          <h2>Inventory Alerts</h2>
+          <p>Active products with 5 or fewer units remaining</p>
+        </div>
+        <a routerLink="/admin/products" class="text-link">Manage inventory →</a>
+      </div>
+
+      @if (data.lowStockProducts.length > 0) {
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Available Stock</th>
+                <th>Unit Price</th>
+                <th>Inventory Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (product of data.lowStockProducts; track product.id) {
+                <tr>
+                  <td class="product-name">{{ product.name }}</td>
+                  <td>{{ product.stockQuantity }}</td>
+                  <td>{{ product.price | currency:'CAD':'symbol-narrow':'1.2-2' }}</td>
+                  <td>
+                    <span class="stock-warning">
+                      {{ product.stockQuantity === 0 ? 'Out of stock' : 'Low stock' }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="empty-state success-state">
+          All active products have more than 5 units in stock.
+        </div>
+      }
+    </section>
+
+  }
+
+  <!-- Existing Admin Navigation -->
+  <section class="management-section">
+    <div class="section-heading">
+      <div>
+        <h2>Marketplace Management</h2>
+        <p>Manage your ShopSphere catalogue.</p>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+      <a routerLink="/admin/products" class="dashboard-card">
+        <div class="card-icon">📦</div>
+        <h2>Products</h2>
+        <p>View, edit and manage your products.</p>
+        <span>Manage products →</span>
+      </a>
+
+      <a routerLink="/admin/products/new" class="dashboard-card">
+        <div class="card-icon">➕</div>
+        <h2>Add Product</h2>
+        <p>Add a new item to your ShopSphere catalogue.</p>
+        <span>Create product →</span>
+      </a>
+    </div>
+  </section>
+
 </div>

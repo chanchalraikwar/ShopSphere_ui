@@ -17,7 +17,7 @@ import { authGuard } from './features/auth/guards/auth.guard';
 import { adminGuard } from './features/auth/guards/admin.guard';
 
 import { Checkout } from './features/checkout/pages/checkout/checkout';
-
+import { ContactUsComponent } from './features/contact-us/contact-us';
 import { OrderHistory } from './features/orders/pages/order-history/order-history';
 import { OrderDetail } from './features/orders/pages/order-detail/order-detail';
 import { OrderConfirmation } from './features/orders/pages/order-confirmation/order-confirmation';
@@ -26,7 +26,7 @@ import { AdminDashboard } from './features/admin/pages/admin-dashboard/admin-das
 import { AdminProductForm } from './features/admin/pages/admin-dashboard/admin-product-form/admin-product-form';
 
 import { ManageProducts } from './features/admin/pages/manage-products/manage-products';
-
+import { HelpSupportComponent } from './features/help-support/help-support';
 export const routes: Routes = [
 
   // HOME
@@ -44,7 +44,10 @@ export const routes: Routes = [
     path: 'products/:id',
     component: ProductDetail
   },
-
+{
+  path: 'contact-us',
+  component: ContactUsComponent
+},
   // CART
   {
     path: 'cart',
@@ -112,7 +115,10 @@ export const routes: Routes = [
     component: AdminProductForm,
     canActivate: [adminGuard]
   },
-
+{
+  path: 'help-support',
+  component: HelpSupportComponent
+},
   // EDIT PRODUCT
   {
     path: 'admin/products/:id/edit',
