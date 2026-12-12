@@ -1,7 +1,8 @@
-
+ 
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { API_BASE_URL } from '../../../core/config/api.config';
 
 export interface MonthlyRevenue {
   month: string;
@@ -59,14 +60,13 @@ export interface AdminAnalytics {
 export class AdminAnalyticsService {
   private readonly http = inject(HttpClient);
 
+  private readonly apiUrl = `${API_BASE_URL}/admin/analytics`;
+
   getDashboard(from: string, to: string): Observable<AdminAnalytics> {
     const params = new HttpParams()
       .set('from', from)
       .set('to', to);
 
-    return this.http.get<AdminAnalytics>(
-      '/api/admin/analytics',
-      { params }
-    );
+    return this.http.get<AdminAnalytics>(this.apiUrl, { params });
   }
 }
