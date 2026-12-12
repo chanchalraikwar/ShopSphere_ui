@@ -1,0 +1,212 @@
+
+<div class="admin-orders-page">
+
+  <div class="page-header">
+    <div>
+      <h2>Order Management</h2>
+      <p>View, track and manage customer orders.</p>
+    </div>
+
+    <a routerLink="/admin" class="back-link">
+      <span>←</span> Dashboard
+    </a>
+  </div>
+
+  <section class="orders-card">
+
+    <div class="toolbar">
+      <div class="search-box">
+        <input
+          type="text"
+          [(ngModel)]="searchTerm"
+          (keyup.enter)="search()"
+          placeholder="Search by order ID or customer email"
+          aria-label="Search orders">
+
+        <button type="button" (click)="search()">Search</button>
+
+        <button
+          type="button"
+          class="clear-button"
+          (click)="clearSearch()">
+          Clear
+        </button>
+      </div>
+
+      <div class="total-count">
+        <span>Total Orders</span>
+        <strong>{{ totalCount }}</strong>
+      </div>
+    </div>
+
+    @if (successMessage) {
+      <div class="success-message" role="status">
+        {{ successMessage }}
+      </div>
+    }
+
+    @if (loading) {
+      <div class="message">Loading orders...</div>
+    }
+
+    @if (!loading && errorMessage) {
+      <div class="error-message" role="alert">
+        {{ errorMessage }}
+        <button type="button" (click)="loadOrders()">Retry</button>
+      </div>
+    }
+
+    @if (!loading && !errorMessage && orders.length === 0) {
+      <div class="empty-state">
+        <h3>No orders found</h3>
+        <p>Try another order ID or customer email.</p>
+      </div>
+    }
+
+    @if (!loading && !errorMessage && orders.length > 0) {
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Customer</th>
+              <th>Date</th>
+              <th>Total</th>
+              <th>Payment</th>
+              <th>Order Status</th>
+              <th class="actions-heading">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (order of orders; track order.id) {
+              <tr>
+                <td>
+                  <span class="order-id">#{{ order.id }}</span>
+                </td>
+
+                <td class="customer-cell">
+                  <strong>{{ order.customerName }}</strong>
+                  <span>{{ order.email }}</span>
+                </td>
+
+                <td class="date-cell">
+                  {{ order.createdAtUtc | date:'mediumDate' }}
+                </td>
+
+                <td class="amount">
+                  {{ order.total | currency:'CAD' }}
+                </td>
+
+                <td>
+                  <span
+                    class="status-badge"
+                    [ngClass]="getStatusClass(order.paymentStatus)">
+                    {{ order.paymentStatus }}
+                  </span>
+                </td>
+
+                <td>
+                  <span
+                    class="status-badge"
+                    [ngClass]="getStatusClass(order.status)">
+                    {{ order.status }}
+                  </span>
+
+                  @if (isCancellationPending(order)) {
+                    <span class="refund-note">
+                      Refund pending
+                    </span>
+                  }
+                </td>
+
+                <td class="actions-cell">
+                  <div class="action-buttons">
+
+                    <a
+                      [routerLink]="['/admin/orders', order.id]"
+                      class="view-button">
+                      View Order
+                    </a>
+
+                    @if (canCancelWithoutRefund(order)) {
+                      <button
+                        type="button"
+                        class="action-button cancel-button"
+                        [disabled]="busyOrderId !== null"
+                        (click)="cancelUnpaidOrder(order)">
+                        {{ isOrderBusy(order) ? 'Cancelling...' : 'Cancel Order' }}
+                      </button>
+                    }
+
+                    @if (canMarkAsShipped(order)) {
+                      <button
+                        type="button"
+                        class="action-button ship-button"
+                        [disabled]="busyOrderId !== null"
+                        (click)="markAsShipped(order)">
+                        {{ isOrderBusy(order) ? 'Updating...' : 'Mark as Shipped' }}
+                      </button>
+                    }
+
+                    @if (canCancelAndRefund(order)) {
+                      <button
+                        type="button"
+                        class="action-button refund-button"
+                        [disabled]="busyOrderId !== null"
+                        (click)="cancelPaidOrder(order)">
+                        {{ isOrderBusy(order) ? 'Processing...' : 'Cancel & Refund' }}
+                      </button>
+                    }
+
+                    @if (canMarkAsDelivered(order)) {
+                      <button
+                        type="button"
+                        class="action-button deliver-button"
+                        [disabled]="busyOrderId !== null"
+                        (click)="markAsDelivered(order)">
+                        {{ isOrderBusy(order) ? 'Updating...' : 'Mark as Delivered' }}
+                      </button>
+                    }
+
+                    @if (
+                      !canCancelWithoutRefund(order) &&
+                      !canMarkAsShipped(order) &&
+                      !canCancelAndRefund(order) &&
+                      !canMarkAsDelivered(order) &&
+                      !isCancellationPending(order)
+                    ) {
+                      <span class="no-action">No actions available</span>
+                    }
+
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination">
+        <span>Page {{ page }} of {{ totalPages }}</span>
+
+        <div>
+          <button
+            type="button"
+            (click)="previousPage()"
+            [disabled]="page <= 1 || loading || busyOrderId !== null">
+            Previous
+          </button>
+
+          <button
+            type="button"
+            (click)="nextPage()"
+            [disabled]="page >= totalPages || loading || busyOrderId !== null">
+            Next
+          </button>
+        </div>
+      </div>
+    }
+
+  </section>
+</div>

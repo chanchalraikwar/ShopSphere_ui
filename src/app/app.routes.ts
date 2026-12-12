@@ -27,6 +27,7 @@ import { AdminProductForm } from './features/admin/pages/admin-dashboard/admin-p
 
 import { ManageProducts } from './features/admin/pages/manage-products/manage-products';
 import { HelpSupportComponent } from './features/help-support/help-support';
+import { AdminOrders } from './features/admin/pages/admin-orders/admin-orders';
 export const routes: Routes = [
 
   // HOME
@@ -59,6 +60,7 @@ export const routes: Routes = [
     path: 'login',
     component: Login
   },
+  
   {
     path: 'register',
     component: Register
@@ -94,7 +96,11 @@ export const routes: Routes = [
     component: OrderConfirmation,
     canActivate: [authGuard]
   },
-
+{
+  path: 'admin/orders',
+  component: AdminOrders,
+  canActivate: [adminGuard]
+},
   // ADMIN DASHBOARD
   {
     path: 'admin',
