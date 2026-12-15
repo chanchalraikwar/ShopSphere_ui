@@ -1,0 +1,160 @@
+
+<div class="seller-dashboard">
+
+  <div class="dashboard-header">
+    <div>
+      <span class="eyebrow">SHOPSPHERE SELLER CENTER</span>
+      <h1>Seller Dashboard</h1>
+      <p>Manage your marketplace business from one place.</p>
+    </div>
+
+    <div class="header-actions">
+      <span class="approved-badge">
+        <span class="status-dot"></span>
+        Approved Seller
+      </span>
+
+      <button class="logout-button" (click)="logout()">
+        Log out
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-card">
+    Loading your seller dashboard...
+  </div>
+
+  <div *ngIf="errorMessage" class="error-card">
+    {{ errorMessage }}
+    <button (click)="loadSellerDashboard()">Try Again</button>
+  </div>
+
+  <ng-container *ngIf="!loading && application">
+
+    <!-- Welcome -->
+    <section class="welcome-card">
+      <div>
+        <span>WELCOME BACK</span>
+        <h2>{{ businessName }}</h2>
+        <p>
+          Your seller account is active. Start building your business
+          on ShopSphere.
+        </p>
+      </div>
+
+      <div class="welcome-icon">🏪</div>
+    </section>
+
+    <!-- Overview -->
+    <section class="section">
+      <div class="section-heading">
+        <div>
+          <h2>Business Overview</h2>
+          <p>Your store management at a glance.</p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+
+        <article class="stat-card">
+          <div class="stat-icon blue">📦</div>
+          <span>Total Products</span>
+          <strong>—</strong>
+          <small>Seller product API pending</small>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-icon purple">🛒</div>
+          <span>Total Orders</span>
+          <strong>—</strong>
+          <small>Seller order API pending</small>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-icon green">💰</div>
+          <span>Total Revenue</span>
+          <strong>—</strong>
+          <small>Sales analytics API pending</small>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-icon orange">⭐</div>
+          <span>Store Rating</span>
+          <strong>—</strong>
+          <small>Reviews feature pending</small>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- Store Management -->
+    <section class="section">
+      <div class="section-heading">
+        <div>
+          <h2>Store Management</h2>
+          <p>Tools to manage your ShopSphere business.</p>
+        </div>
+      </div>
+
+      <div class="management-grid">
+
+        <article class="management-card">
+          <div class="management-icon">📦</div>
+          <h3>Manage Products</h3>
+          <p>
+            Add products, update descriptions, prices, images
+            and inventory.
+          </p>
+          <span class="coming-soon">Seller product management coming next</span>
+        </article>
+
+        <article class="management-card">
+          <div class="management-icon">🛍️</div>
+          <h3>Manage Orders</h3>
+          <p>
+            View customer purchases and manage order fulfilment.
+          </p>
+          <span class="coming-soon">Seller order management coming next</span>
+        </article>
+
+        <article class="management-card">
+          <div class="management-icon">📊</div>
+          <h3>Sales Analytics</h3>
+          <p>
+            Monitor sales performance, revenue and business growth.
+          </p>
+          <span class="coming-soon">Seller analytics coming next</span>
+        </article>
+
+        <article class="management-card">
+          <div class="management-icon">🏪</div>
+          <h3>Business Profile</h3>
+          <p>
+            Review your registered business information.
+          </p>
+
+          <div class="business-details">
+            <strong>{{ application.businessName }}</strong>
+            <span>{{ application.businessEmail }}</span>
+            <span>{{ application.city }}, {{ application.province }}</span>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- Account status -->
+    <section class="account-card">
+      <div>
+        <h3>Seller Account</h3>
+        <p>Your ShopSphere seller application has been approved.</p>
+      </div>
+
+      <span class="approved-badge">
+        <span class="status-dot"></span>
+        {{ application.status }}
+      </span>
+    </section>
+
+  </ng-container>
+</div>

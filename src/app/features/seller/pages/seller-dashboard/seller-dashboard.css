@@ -1,0 +1,296 @@
+
+.seller-dashboard {
+  min-height: 100vh;
+  padding: 35px;
+  background: #f5f7fb;
+  color: #172554;
+}
+
+.dashboard-header {
+  max-width: 1250px;
+  margin: 0 auto 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.eyebrow {
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.dashboard-header h1 {
+  margin: 8px 0;
+  font-size: 32px;
+}
+
+.dashboard-header p,
+.section-heading p {
+  color: #64748b;
+  margin: 0;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.approved-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #dcfce7;
+  color: #15803d;
+  padding: 9px 14px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  background: #16a34a;
+  border-radius: 50%;
+}
+
+.logout-button {
+  background: white;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+
+.welcome-card {
+  max-width: 1250px;
+  margin: 0 auto 35px;
+  padding: 35px;
+  border-radius: 14px;
+  background: linear-gradient(110deg, #1e40af, #2563eb);
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.welcome-card span {
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+.welcome-card h2 {
+  font-size: 28px;
+  margin: 10px 0;
+}
+
+.welcome-card p {
+  max-width: 500px;
+  line-height: 1.6;
+  color: #dbeafe;
+}
+
+.welcome-icon {
+  font-size: 65px;
+}
+
+.section {
+  max-width: 1250px;
+  margin: 0 auto 35px;
+}
+
+.section-heading {
+  margin-bottom: 20px;
+}
+
+.section-heading h2 {
+  margin: 0 0 7px;
+  font-size: 21px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.stat-card {
+  background: white;
+  padding: 23px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stat-card > span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.stat-card strong {
+  font-size: 29px;
+}
+
+.stat-card small {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.stat-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+}
+
+.stat-icon.blue {
+  background: #dbeafe;
+}
+
+.stat-icon.purple {
+  background: #ede9fe;
+}
+
+.stat-icon.green {
+  background: #dcfce7;
+}
+
+.stat-icon.orange {
+  background: #ffedd5;
+}
+
+.management-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.management-card {
+  background: white;
+  padding: 25px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.management-icon {
+  font-size: 28px;
+}
+
+.management-card h3 {
+  margin: 15px 0 8px;
+}
+
+.management-card p {
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.coming-soon {
+  display: inline-block;
+  margin-top: 10px;
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.business-details {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 15px;
+  font-size: 13px;
+}
+
+.business-details span {
+  color: #64748b;
+}
+
+.account-card {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 22px 25px;
+  border-radius: 12px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.account-card h3 {
+  margin: 0 0 7px;
+}
+
+.account-card p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.loading-card,
+.error-card {
+  max-width: 1250px;
+  margin: 20px auto;
+  padding: 25px;
+  background: white;
+  border-radius: 10px;
+}
+
+.error-card {
+  color: #dc2626;
+}
+
+.error-card button {
+  margin-left: 15px;
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .seller-dashboard {
+    padding: 20px 14px;
+  }
+
+  .dashboard-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .header-actions {
+    flex-wrap: wrap;
+  }
+
+  .welcome-card {
+    padding: 24px;
+  }
+
+  .welcome-icon {
+    display: none;
+  }
+
+  .stats-grid,
+  .management-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .account-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

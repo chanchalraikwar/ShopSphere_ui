@@ -1,34 +1,29 @@
-
 import { Routes } from '@angular/router';
-
 import { Home } from './features/home/pages/home/home';
-
 import { ProductList } from './features/products/pages/product-list/product-list';
 import { ProductDetail } from './features/products/pages/product-detail/product-detail';
-
 import { CartPage } from './features/cart/pages/cart-page/cart-page';
-
 import { Login } from './features/auth/pages/login/login';
 import { Register } from './features/auth/pages/register/register';
-
-import { Profile } from './features/account/pages/profile/profile';
-
 import { authGuard } from './features/auth/guards/auth.guard';
 import { adminGuard } from './features/auth/guards/admin.guard';
-
+import { Profile } from './features/account/pages/profile/profile';
 import { Checkout } from './features/checkout/pages/checkout/checkout';
 import { ContactUsComponent } from './features/contact-us/contact-us';
+import { HelpSupportComponent } from './features/help-support/help-support';
 import { OrderHistory } from './features/orders/pages/order-history/order-history';
 import { OrderDetail } from './features/orders/pages/order-detail/order-detail';
 import { OrderConfirmation } from './features/orders/pages/order-confirmation/order-confirmation';
-
 import { AdminDashboard } from './features/admin/pages/admin-dashboard/admin-dashboard/admin-dashboard';
 import { AdminProductForm } from './features/admin/pages/admin-dashboard/admin-product-form/admin-product-form';
-
 import { ManageProducts } from './features/admin/pages/manage-products/manage-products';
-import { HelpSupportComponent } from './features/help-support/help-support';
 import { AdminOrders } from './features/admin/pages/admin-orders/admin-orders';
 import { AdminOrderDetail } from './features/admin/pages/admin-order-detail/admin-order-detail';
+import { AdminSellers } from './features/admin/pages/admin-sellers/admin-sellers';
+import { SellerApplication } from './features/seller/pages/seller-application/seller-application';
+import { SellerDashboard } from './features/seller/pages/seller-dashboard/seller-dashboard';
+import { ManageUsers } from './features/admin/pages/manage-users/manage-users';
+
 export const routes: Routes = [
 
   // HOME
@@ -46,10 +41,13 @@ export const routes: Routes = [
     path: 'products/:id',
     component: ProductDetail
   },
-{
-  path: 'contact-us',
-  component: ContactUsComponent
-},
+
+  // CONTACT
+  {
+    path: 'contact-us',
+    component: ContactUsComponent
+  },
+
   // CART
   {
     path: 'cart',
@@ -61,7 +59,6 @@ export const routes: Routes = [
     path: 'login',
     component: Login
   },
-  
   {
     path: 'register',
     component: Register
@@ -73,8 +70,6 @@ export const routes: Routes = [
     component: Profile,
     canActivate: [authGuard]
   },
-
-  // CHECKOUT
   {
     path: 'checkout',
     component: Checkout,
@@ -97,11 +92,7 @@ export const routes: Routes = [
     component: OrderConfirmation,
     canActivate: [authGuard]
   },
-{
-  path: 'admin/orders',
-  component: AdminOrders,
-  canActivate: [adminGuard]
-},
+
   // ADMIN DASHBOARD
   {
     path: 'admin',
@@ -109,38 +100,62 @@ export const routes: Routes = [
     canActivate: [adminGuard]
   },
 
-  // ADMIN PRODUCT MANAGEMENT
+  // ADMIN PRODUCTS
   {
     path: 'admin/products',
     component: ManageProducts,
     canActivate: [adminGuard]
   },
-
-  // ADD NEW PRODUCT
   {
     path: 'admin/products/new',
     component: AdminProductForm,
     canActivate: [adminGuard]
   },
   {
-  path: 'admin/orders',
-  component: AdminOrders,
-  canActivate: [adminGuard]
-},
-{
-  path: 'admin/orders/:id',
-  component: AdminOrderDetail,
-  canActivate: [adminGuard]
-},
-{
-  path: 'help-support',
-  component: HelpSupportComponent
-},
-  // EDIT PRODUCT
-  {
     path: 'admin/products/:id/edit',
     component: AdminProductForm,
     canActivate: [adminGuard]
+  },
+
+  // ADMIN SELLERS
+  {
+    path: 'admin/sellers',
+    component: AdminSellers,
+    canActivate: [adminGuard]
+  },
+
+  // ADMIN ORDERS
+  {
+    path: 'admin/orders',
+    component: AdminOrders,
+    canActivate: [adminGuard]
+  },
+  {
+    path: 'admin/orders/:id',
+    component: AdminOrderDetail,
+    canActivate: [adminGuard]
+  },
+{
+  path: 'admin/users',
+  component: ManageUsers,
+  canActivate: [authGuard, adminGuard]
+},
+  // SELLER
+  {
+    path: 'seller/apply',
+    component: SellerApplication,
+    canActivate: [authGuard]
+  },
+  {
+    path: 'seller/dashboard',
+    component: SellerDashboard,
+    canActivate: [authGuard]
+  },
+
+  // HELP AND SUPPORT
+  {
+    path: 'help-support',
+    component: HelpSupportComponent
   },
 
   // FALLBACK

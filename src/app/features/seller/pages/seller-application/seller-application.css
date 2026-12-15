@@ -1,0 +1,208 @@
+
+.seller-page {
+  min-height: 75vh;
+  padding: 48px 20px;
+  background: #f5f8fc;
+}
+
+.seller-container {
+  max-width: 900px;
+  margin: auto;
+}
+
+.page-heading {
+  margin-bottom: 28px;
+}
+
+.eyebrow {
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.page-heading h1 {
+  margin: 10px 0;
+  color: #14213d;
+  font-size: 34px;
+}
+
+.page-heading p,
+.form-heading p {
+  color: #64748b;
+}
+
+.form-card,
+.status-card,
+.message-card {
+  padding: 30px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, .04);
+}
+
+.form-heading {
+  margin-bottom: 26px;
+}
+
+.form-heading h2,
+.status-heading h2 {
+  margin: 0 0 8px;
+  color: #14213d;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+.form-field label {
+  color: #334155;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.form-field input,
+.form-field select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: white;
+  color: #172033;
+  font: inherit;
+}
+
+.form-field input:focus,
+.form-field select:focus {
+  outline: 2px solid #bfdbfe;
+  border-color: #2563eb;
+}
+
+.form-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.form-footer p {
+  color: #64748b;
+  font-size: 13px;
+}
+
+button {
+  border: 0;
+  border-radius: 8px;
+  padding: 13px 22px;
+  background: #2563eb;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.alert {
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  border-radius: 8px;
+}
+
+.error {
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+.success {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.status-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.status-heading p,
+.status-details {
+  color: #64748b;
+}
+
+.status-badge {
+  padding: 7px 13px;
+  border-radius: 30px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.status-badge.approved {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-badge.rejected {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.rejection-note {
+  margin-top: 15px;
+  padding: 12px;
+  background: #fff1f2;
+  border-radius: 8px;
+  color: #9f1239;
+}
+
+@media (max-width: 650px) {
+  .seller-page {
+    padding: 28px 14px;
+  }
+
+  .form-card,
+  .status-card {
+    padding: 20px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .full-width {
+    grid-column: auto;
+  }
+
+  .form-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .form-footer button {
+    width: 100%;
+  }
+
+  .status-heading {
+    flex-direction: column;
+  }
+}

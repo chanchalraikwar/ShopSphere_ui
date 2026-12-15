@@ -1,0 +1,178 @@
+
+<div class="seller-page">
+  <div class="seller-container">
+
+    <div class="page-heading">
+      <span class="eyebrow">SHOPSPHERE MARKETPLACE</span>
+      <h1>Become a Seller</h1>
+      <p>Grow your business and reach more customers with ShopSphere.</p>
+    </div>
+
+    <div *ngIf="loading" class="message-card">
+      Loading your seller application...
+    </div>
+
+    <div *ngIf="errorMessage" class="alert error">
+      {{ errorMessage }}
+    </div>
+
+    <div *ngIf="successMessage" class="alert success">
+      {{ successMessage }}
+    </div>
+
+    <ng-container *ngIf="!loading">
+
+      <section *ngIf="application as app" class="status-card">
+        <div class="status-heading">
+          <div>
+            <span class="eyebrow">YOUR APPLICATION</span>
+            <h2>{{ app.businessName }}</h2>
+            <p>{{ app.businessEmail }}</p>
+          </div>
+
+          <span class="status-badge" [ngClass]="statusClass">
+            {{ app.status }}
+          </span>
+        </div>
+
+        <div class="status-details">
+          <p><strong>Submitted:</strong>
+            {{ app.createdAtUtc | date:'mediumDate' }}</p>
+
+          <p *ngIf="app.reviewedAtUtc">
+            <strong>Reviewed:</strong>
+            {{ app.reviewedAtUtc | date:'mediumDate' }}
+          </p>
+
+          <div *ngIf="app.rejectionReason" class="rejection-note">
+            <strong>Reason:</strong> {{ app.rejectionReason }}
+          </div>
+        </div>
+
+        <p *ngIf="app.status === 'Pending'">
+          Your application is waiting for admin review.
+        </p>
+
+        <p *ngIf="app.status === 'Approved'">
+          Congratulations! Your seller application has been approved.
+          Please log in again to refresh your account permissions.
+        </p>
+
+        <p *ngIf="app.status === 'Rejected'">
+          Your application was not approved. Please contact ShopSphere
+          support if you need assistance.
+        </p>
+      </section>
+
+      <section *ngIf="!application" class="form-card">
+        <div class="form-heading">
+          <h2>Business information</h2>
+          <p>Enter your business details to apply for a seller account.</p>
+        </div>
+
+        <form #sellerForm="ngForm" (ngSubmit)="submitApplication()">
+
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="businessName">Business name *</label>
+              <input
+                id="businessName"
+                name="businessName"
+                [(ngModel)]="form.businessName"
+                required
+                maxlength="150"
+                placeholder="Your business name">
+            </div>
+
+            <div class="form-field">
+              <label for="businessEmail">Business email *</label>
+              <input
+                id="businessEmail"
+                name="businessEmail"
+                type="email"
+                [(ngModel)]="form.businessEmail"
+                required
+                email
+                placeholder="business@example.com">
+            </div>
+
+            <div class="form-field">
+              <label for="phoneNumber">Phone number *</label>
+              <input
+                id="phoneNumber"
+                name="phoneNumber"
+                type="tel"
+                [(ngModel)]="form.phoneNumber"
+                required
+                placeholder="4161234567">
+            </div>
+
+            <div class="form-field full-width">
+              <label for="address">Business address *</label>
+              <input
+                id="address"
+                name="address"
+                [(ngModel)]="form.address"
+                required
+                placeholder="Street address">
+            </div>
+
+            <div class="form-field">
+              <label for="city">City *</label>
+              <input
+                id="city"
+                name="city"
+                [(ngModel)]="form.city"
+                required
+                placeholder="Mississauga">
+            </div>
+
+            <div class="form-field">
+              <label for="province">Province *</label>
+              <input
+                id="province"
+                name="province"
+                [(ngModel)]="form.province"
+                required
+                placeholder="Ontario">
+            </div>
+
+            <div class="form-field">
+              <label for="postalCode">Postal code *</label>
+              <input
+                id="postalCode"
+                name="postalCode"
+                [(ngModel)]="form.postalCode"
+                required
+                placeholder="L5B 1M1">
+            </div>
+
+            <div class="form-field">
+              <label for="country">Country *</label>
+              <select
+                id="country"
+                name="country"
+                [(ngModel)]="form.country"
+                required>
+                <option value="Canada">Canada</option>
+                <option value="United States">United States</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-footer">
+            <p>Your application will be reviewed by a ShopSphere administrator.</p>
+
+            <button
+              type="submit"
+              [disabled]="submitting || sellerForm.invalid">
+              {{ submitting ? 'Submitting...' : 'Submit Application' }}
+            </button>
+          </div>
+
+        </form>
+      </section>
+
+    </ng-container>
+  </div>
+</div>
