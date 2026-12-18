@@ -1,160 +1,772 @@
-
 <div class="seller-dashboard">
 
+  <!-- DASHBOARD HEADER -->
+
   <div class="dashboard-header">
+
     <div>
-      <span class="eyebrow">SHOPSPHERE SELLER CENTER</span>
+      <span class="eyebrow">
+        SHOPSPHERE SELLER CENTER
+      </span>
+
       <h1>Seller Dashboard</h1>
-      <p>Manage your marketplace business from one place.</p>
+
+      <p>
+        Manage your marketplace business from one place.
+      </p>
     </div>
 
     <div class="header-actions">
-      <span class="approved-badge">
-        <span class="status-dot"></span>
-        Approved Seller
-      </span>
 
-      <button class="logout-button" (click)="logout()">
-        Log out
+      @if (application()?.status === 'Approved') {
+
+        <span class="approved-badge">
+          <span class="status-dot"></span>
+          Approved Seller
+        </span>
+
+      }
+
+      <button
+        type="button"
+        class="refresh-button"
+        [disabled]="loading() || productsLoading()"
+        (click)="refreshDashboard()">
+
+        ↻ Refresh
+
       </button>
+
+      <button
+        type="button"
+        class="logout-button"
+        (click)="logout()">
+
+        Log out
+
+      </button>
+
     </div>
+
   </div>
 
-  <div *ngIf="loading" class="loading-card">
-    Loading your seller dashboard...
-  </div>
+  <!-- DASHBOARD LOADING -->
 
-  <div *ngIf="errorMessage" class="error-card">
-    {{ errorMessage }}
-    <button (click)="loadSellerDashboard()">Try Again</button>
-  </div>
+  @if (loading()) {
 
-  <ng-container *ngIf="!loading && application">
+    <div class="loading-card">
 
-    <!-- Welcome -->
-    <section class="welcome-card">
-      <div>
-        <span>WELCOME BACK</span>
-        <h2>{{ businessName }}</h2>
-        <p>
-          Your seller account is active. Start building your business
-          on ShopSphere.
-        </p>
-      </div>
+      <div class="spinner"></div>
 
-      <div class="welcome-icon">🏪</div>
-    </section>
-
-    <!-- Overview -->
-    <section class="section">
-      <div class="section-heading">
-        <div>
-          <h2>Business Overview</h2>
-          <p>Your store management at a glance.</p>
-        </div>
-      </div>
-
-      <div class="stats-grid">
-
-        <article class="stat-card">
-          <div class="stat-icon blue">📦</div>
-          <span>Total Products</span>
-          <strong>—</strong>
-          <small>Seller product API pending</small>
-        </article>
-
-        <article class="stat-card">
-          <div class="stat-icon purple">🛒</div>
-          <span>Total Orders</span>
-          <strong>—</strong>
-          <small>Seller order API pending</small>
-        </article>
-
-        <article class="stat-card">
-          <div class="stat-icon green">💰</div>
-          <span>Total Revenue</span>
-          <strong>—</strong>
-          <small>Sales analytics API pending</small>
-        </article>
-
-        <article class="stat-card">
-          <div class="stat-icon orange">⭐</div>
-          <span>Store Rating</span>
-          <strong>—</strong>
-          <small>Reviews feature pending</small>
-        </article>
-
-      </div>
-    </section>
-
-    <!-- Store Management -->
-    <section class="section">
-      <div class="section-heading">
-        <div>
-          <h2>Store Management</h2>
-          <p>Tools to manage your ShopSphere business.</p>
-        </div>
-      </div>
-
-      <div class="management-grid">
-
-        <article class="management-card">
-          <div class="management-icon">📦</div>
-          <h3>Manage Products</h3>
-          <p>
-            Add products, update descriptions, prices, images
-            and inventory.
-          </p>
-          <span class="coming-soon">Seller product management coming next</span>
-        </article>
-
-        <article class="management-card">
-          <div class="management-icon">🛍️</div>
-          <h3>Manage Orders</h3>
-          <p>
-            View customer purchases and manage order fulfilment.
-          </p>
-          <span class="coming-soon">Seller order management coming next</span>
-        </article>
-
-        <article class="management-card">
-          <div class="management-icon">📊</div>
-          <h3>Sales Analytics</h3>
-          <p>
-            Monitor sales performance, revenue and business growth.
-          </p>
-          <span class="coming-soon">Seller analytics coming next</span>
-        </article>
-
-        <article class="management-card">
-          <div class="management-icon">🏪</div>
-          <h3>Business Profile</h3>
-          <p>
-            Review your registered business information.
-          </p>
-
-          <div class="business-details">
-            <strong>{{ application.businessName }}</strong>
-            <span>{{ application.businessEmail }}</span>
-            <span>{{ application.city }}, {{ application.province }}</span>
-          </div>
-        </article>
-
-      </div>
-    </section>
-
-    <!-- Account status -->
-    <section class="account-card">
-      <div>
-        <h3>Seller Account</h3>
-        <p>Your ShopSphere seller application has been approved.</p>
-      </div>
-
-      <span class="approved-badge">
-        <span class="status-dot"></span>
-        {{ application.status }}
+      <span>
+        Loading your seller dashboard...
       </span>
-    </section>
 
-  </ng-container>
+    </div>
+
+  }
+
+  <!-- DASHBOARD ERROR -->
+
+  @if (errorMessage()) {
+
+    <div class="error-card">
+
+      <span>{{ errorMessage() }}</span>
+
+      <button
+        type="button"
+        class="secondary-button"
+        (click)="loadSellerDashboard()">
+
+        Try Again
+
+      </button>
+
+    </div>
+
+  }
+
+  @if (!loading()) {
+
+    @if (application(); as seller) {
+
+      <!-- WELCOME CARD -->
+
+      <section class="welcome-card">
+
+        <div>
+
+          <span class="welcome-label">
+            WELCOME BACK
+          </span>
+
+          <h2>{{ businessName }}</h2>
+
+          <p>
+            Your seller account is active.
+            Manage your products and grow your business
+            on ShopSphere.
+          </p>
+
+          <div class="welcome-actions">
+
+            <button
+              type="button"
+              class="welcome-button"
+              (click)="addProduct()">
+
+              + Add New Product
+
+            </button>
+
+            <button
+              type="button"
+              class="welcome-outline-button"
+              (click)="manageProducts()">
+
+              Manage Products
+
+            </button>
+
+          </div>
+
+        </div>
+
+        <div class="welcome-icon">🏪</div>
+
+      </section>
+
+      <!-- PRODUCT OVERVIEW -->
+
+      <section class="section">
+
+        <div class="section-heading">
+
+          <div>
+
+            <h2>Product Overview</h2>
+
+            <p>
+              Monitor your products and approval status.
+            </p>
+
+          </div>
+
+        </div>
+
+        @if (productsLoading()) {
+
+          <div class="loading-card">
+
+            <div class="spinner"></div>
+
+            Loading product statistics...
+
+          </div>
+
+        }
+
+        @if (productErrorMessage()) {
+
+          <div class="error-card">
+
+            <span>{{ productErrorMessage() }}</span>
+
+            <button
+              type="button"
+              class="secondary-button"
+              (click)="loadProductOverview()">
+
+              Try Again
+
+            </button>
+
+          </div>
+
+        }
+
+        <div class="stats-grid">
+
+          <!-- TOTAL PRODUCTS -->
+
+          <button
+            type="button"
+            class="stat-card clickable"
+            (click)="manageProducts()">
+
+            <div class="stat-icon blue">📦</div>
+
+            <span>Total Products</span>
+
+            <strong>
+              {{ statistics()?.totalProducts ?? '—' }}
+            </strong>
+
+            <small>All product listings</small>
+
+          </button>
+
+          <!-- APPROVED PRODUCTS -->
+
+          <button
+            type="button"
+            class="stat-card clickable"
+            (click)="viewProductsByStatus('Approved')">
+
+            <div class="stat-icon green">✓</div>
+
+            <span>Approved Products</span>
+
+            <strong class="green-text">
+              {{ statistics()?.approvedProducts ?? '—' }}
+            </strong>
+
+            <small>Approved by administrator</small>
+
+          </button>
+
+          <!-- PENDING PRODUCTS -->
+
+          <button
+            type="button"
+            class="stat-card clickable"
+            (click)="viewProductsByStatus('Pending')">
+
+            <div class="stat-icon orange">⏳</div>
+
+            <span>Pending Approval</span>
+
+            <strong class="orange-text">
+              {{ statistics()?.pendingProducts ?? '—' }}
+            </strong>
+
+            <small>Awaiting admin review</small>
+
+          </button>
+
+          <!-- REJECTED PRODUCTS -->
+
+          <button
+            type="button"
+            class="stat-card clickable"
+            (click)="viewProductsByStatus('Rejected')">
+
+            <div class="stat-icon red">✕</div>
+
+            <span>Rejected Products</span>
+
+            <strong class="red-text">
+              {{ statistics()?.rejectedProducts ?? '—' }}
+            </strong>
+
+            <small>Require corrections</small>
+
+          </button>
+
+          <!-- WITHDRAWN PRODUCTS -->
+
+          <button
+            type="button"
+            class="stat-card clickable"
+            (click)="viewProductsByStatus('Withdrawn')">
+
+            <div class="stat-icon gray">📁</div>
+
+            <span>Withdrawn Products</span>
+
+            <strong>
+              {{ statistics()?.withdrawnProducts ?? '—' }}
+            </strong>
+
+            <small>Removed from marketplace</small>
+
+          </button>
+
+        </div>
+
+      </section>
+
+      <!-- RECENT PRODUCTS -->
+
+      <section class="section">
+
+        <div class="section-heading heading-with-actions">
+
+          <div>
+
+            <h2>Recent Products</h2>
+
+            <p>
+              Your latest product listings.
+            </p>
+
+          </div>
+
+          <button
+            type="button"
+            class="primary-button"
+            (click)="addProduct()">
+
+            + Add Product
+
+          </button>
+
+        </div>
+
+        @if (!productsLoading() && !productErrorMessage()) {
+
+          @if (recentProducts().length === 0) {
+
+            <div class="empty-card">
+
+              <div class="empty-icon">📦</div>
+
+              <h3>No products yet</h3>
+
+              <p>
+                Create your first product and submit it
+                for administrator approval.
+              </p>
+
+              <button
+                type="button"
+                class="primary-button"
+                (click)="addProduct()">
+
+                Create Your First Product
+
+              </button>
+
+            </div>
+
+          } @else {
+
+            <div class="table-card">
+
+              <div class="table-responsive">
+
+                <table class="products-table">
+
+                  <thead>
+
+                    <tr>
+
+                      <th>Product</th>
+                      <th>Category</th>
+                      <th>Price</th>
+                      <th>Stock</th>
+                      <th>Approval Status</th>
+                      <th>Visibility</th>
+                      <th>Action</th>
+
+                    </tr>
+
+                  </thead>
+
+                  <tbody>
+
+                    @for (
+                      product of recentProducts();
+                      track product.id
+                    ) {
+
+                      <tr>
+
+                        <td>
+
+                          <div class="product-info">
+
+                            <div class="product-placeholder">
+                              📦
+                            </div>
+
+                            <div>
+
+                              <strong>
+                                {{ product.name }}
+                              </strong>
+
+                              <small>
+                                {{ product.createdAt | date:'mediumDate' }}
+                              </small>
+
+                            </div>
+
+                          </div>
+
+                        </td>
+
+                        <td>
+                          {{ product.category }}
+                        </td>
+
+                        <td class="price-cell">
+
+                          {{ product.price | currency:'CAD':'symbol':'1.2-2' }}
+
+                        </td>
+
+                        <td>
+
+                          <span
+                            class="stock-value"
+                            [class.low-stock]="product.stockQuantity <= 5">
+
+                            {{ product.stockQuantity }}
+
+                          </span>
+
+                        </td>
+
+                        <td>
+
+                          <span
+                            class="status-badge"
+                            [ngClass]="getStatusClass(product.approvalStatus)">
+
+                            {{ product.approvalStatus || 'Unknown' }}
+
+                          </span>
+
+                        </td>
+
+                        <td>
+
+                          @if (
+                            product.isActive &&
+                            product.approvalStatus === 'Approved'
+                          ) {
+
+                            <span class="visibility-active">
+                              ● Published
+                            </span>
+
+                          } @else {
+
+                            <span class="visibility-hidden">
+                              ● Hidden
+                            </span>
+
+                          }
+
+                        </td>
+
+                        <td>
+
+                          <button
+                            type="button"
+                            class="edit-button"
+                            (click)="editProduct(product.id)">
+
+                            Edit
+
+                          </button>
+
+                        </td>
+
+                      </tr>
+
+                    }
+
+                  </tbody>
+
+                </table>
+
+              </div>
+
+              <div class="table-footer">
+
+                <button
+                  type="button"
+                  class="secondary-button"
+                  (click)="manageProducts()">
+
+                  View All Products →
+
+                </button>
+
+              </div>
+
+            </div>
+
+          }
+
+        }
+
+      </section>
+
+      <!-- BUSINESS PERFORMANCE -->
+
+      <section class="section">
+
+        <div class="section-heading">
+
+          <h2>Business Performance</h2>
+
+          <p>
+            Sales and customer engagement overview.
+          </p>
+
+        </div>
+
+        <div class="performance-grid">
+
+          <article class="stat-card">
+
+            <div class="stat-icon purple">🛒</div>
+
+            <span>Total Orders</span>
+
+            <strong>—</strong>
+
+            <small>Seller order API pending</small>
+
+          </article>
+
+          <article class="stat-card">
+
+            <div class="stat-icon green">💰</div>
+
+            <span>Total Revenue</span>
+
+            <strong>—</strong>
+
+            <small>Seller revenue API pending</small>
+
+          </article>
+
+          <article class="stat-card">
+
+            <div class="stat-icon blue">💳</div>
+
+            <span>Available Earnings</span>
+
+            <strong>—</strong>
+
+            <small>Stripe Connect pending</small>
+
+          </article>
+
+          <article class="stat-card">
+
+            <div class="stat-icon orange">⭐</div>
+
+            <span>Store Rating</span>
+
+            <strong>—</strong>
+
+            <small>Customer reviews pending</small>
+
+          </article>
+
+        </div>
+
+      </section>
+
+      <!-- STORE MANAGEMENT -->
+
+      <section class="section">
+
+        <div class="section-heading">
+
+          <h2>Store Management</h2>
+
+          <p>
+            Tools to manage your ShopSphere business.
+          </p>
+
+        </div>
+
+        <div class="management-grid">
+
+          <!-- MANAGE PRODUCTS -->
+
+          <article class="management-card">
+
+            <div class="management-icon blue">
+              📦
+            </div>
+
+            <h3>Manage Products</h3>
+
+            <p>
+              Add products, update descriptions, prices,
+              images and inventory.
+            </p>
+
+            <button
+              type="button"
+              class="primary-button"
+              (click)="manageProducts()">
+
+              Manage Products →
+
+            </button>
+
+          </article>
+
+          <!-- PRODUCT APPROVALS -->
+
+          <article class="management-card">
+
+            <div class="management-icon orange">
+              📋
+            </div>
+
+            <h3>Product Approvals</h3>
+
+            <p>
+              Track pending products and monitor
+              administrator approval decisions.
+            </p>
+
+            <button
+              type="button"
+              class="secondary-button"
+              (click)="viewProductsByStatus('Pending')">
+
+              View Pending Products →
+
+            </button>
+
+          </article>
+
+          <!-- MANAGE ORDERS -->
+
+          <article class="management-card">
+
+            <div class="management-icon purple">
+              🛍️
+            </div>
+
+            <h3>Manage Orders</h3>
+
+            <p>
+              View customer purchases and manage
+              order fulfilment.
+            </p>
+
+            <span class="coming-soon">
+              Coming Soon
+            </span>
+
+          </article>
+
+          <!-- SALES ANALYTICS -->
+
+          <article class="management-card">
+
+            <div class="management-icon green">
+              📊
+            </div>
+
+            <h3>Sales Analytics</h3>
+
+            <p>
+              Monitor sales performance, revenue
+              and business growth.
+            </p>
+
+            <span class="coming-soon">
+              Coming Soon
+            </span>
+
+          </article>
+
+          <!-- SELLER EARNINGS -->
+
+          <article class="management-card">
+
+            <div class="management-icon green">
+              💰
+            </div>
+
+            <h3>Seller Earnings</h3>
+
+            <p>
+              Track commissions, payments,
+              earnings and seller payouts.
+            </p>
+
+            <span class="coming-soon">
+              Stripe Connect Coming Soon
+            </span>
+
+          </article>
+
+          <!-- BUSINESS PROFILE -->
+
+          <article class="management-card">
+
+            <div class="management-icon blue">
+              🏪
+            </div>
+
+            <h3>Business Profile</h3>
+
+            <p>
+              Your registered business information.
+            </p>
+
+            <div class="business-details">
+
+              <strong>
+                {{ seller.businessName }}
+              </strong>
+
+              <span>
+                {{ seller.businessEmail }}
+              </span>
+
+              <span>
+                {{ seller.phoneNumber }}
+              </span>
+
+              <span>
+                {{ seller.city }},
+                {{ seller.province }}
+              </span>
+
+              <span>
+                {{ seller.country }}
+              </span>
+
+            </div>
+
+          </article>
+
+        </div>
+
+      </section>
+
+      <!-- ACCOUNT STATUS -->
+
+      <section class="account-card">
+
+        <div>
+
+          <h3>Seller Account</h3>
+
+          <p>
+            Your ShopSphere seller application
+            has been approved.
+          </p>
+
+        </div>
+
+        <span class="approved-badge">
+
+          <span class="status-dot"></span>
+
+          {{ seller.status }}
+
+        </span>
+
+      </section>
+
+    }
+
+  }
+
 </div>

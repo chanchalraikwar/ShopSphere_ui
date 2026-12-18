@@ -36,10 +36,11 @@
     <div>
       <label for="statusFilter">Filter applications</label>
 
-      <select
-        id="statusFilter"
-        [value]="selectedStatus"
-        (change)="onStatusChange($any($event.target).value)">
+     <select
+  id="statusFilter"
+  [value]="selectedStatus"
+  [disabled]="loading || processing"
+  (change)="onStatusChange($any($event.target).value)">
 
         <option *ngFor="let status of statuses" [value]="status">
           {{ status }}
@@ -87,7 +88,7 @@
 
         <div class="seller-info">
           <div class="seller-avatar">
-            {{ seller.businessName.charAt(0).toUpperCase() }}
+        {{ (seller.businessName || 'S').charAt(0).toUpperCase() }}
           </div>
 
           <div>
@@ -160,7 +161,7 @@
       <!-- Actions -->
       <div
         class="seller-actions"
-        *ngIf="seller.status.toLowerCase() === 'pending'">
+        *ngIf="(seller.status || '').toLowerCase() === 'pending'">
 
         <button
           type="button"

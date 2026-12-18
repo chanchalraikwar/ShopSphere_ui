@@ -1,27 +1,34 @@
-
 <!-- Marketplace Header -->
+
 <header class="site-header">
 
-  <!-- Top announcement -->
+  <!-- Announcement -->
+
   <div class="header-announcement">
     <span>✦</span>
     Discover more. Shop smarter. Welcome to ShopSphere.
     <span>✦</span>
   </div>
 
+  <!-- Main Header -->
+
   <div class="header-main">
 
     <!-- Brand -->
+
     <a routerLink="/" class="brand">
+
       <span class="brand-icon">S</span>
 
       <span class="brand-name">
         Shop<span>Sphere</span>
         <small>YOUR MARKETPLACE</small>
       </span>
+
     </a>
 
     <!-- Search -->
+
     <form
       class="header-search"
       (ngSubmit)="searchProducts(headerSearch.value)">
@@ -41,33 +48,50 @@
     </form>
 
     <!-- Header Actions -->
+
     <div class="header-actions">
 
       @if (authService.isAuthenticated()) {
 
-        <a routerLink="/profile" class="header-action account-action">
+        <a
+          routerLink="/profile"
+          class="header-action account-action">
+
           <span class="action-icon">♙</span>
 
           <span class="action-copy">
-            <small>Hello,</small>
-            <strong>{{ authService.currentUser()?.displayName }}</strong>
+
+            <small>{{ roleLabel() }}</small>
+
+            <strong>
+              {{ authService.currentUser()?.displayName }}
+            </strong>
+
           </span>
+
         </a>
 
       } @else {
 
-        <a routerLink="/login" class="header-action account-action">
+        <a
+          routerLink="/login"
+          class="header-action account-action">
+
           <span class="action-icon">♙</span>
 
           <span class="action-copy">
             <small>Welcome</small>
             <strong>Sign in</strong>
           </span>
+
         </a>
 
       }
 
+      <!-- Cart -->
+
       <a routerLink="/cart" class="header-action cart-action">
+
         <span class="cart-icon">🛒</span>
 
         <span class="action-copy">
@@ -76,9 +100,11 @@
         </span>
 
         @if (cartService.itemCount() > 0) {
+
           <span class="cart-count">
             {{ cartService.itemCount() }}
           </span>
+
         }
 
       </a>
@@ -87,83 +113,585 @@
 
   </div>
 
-  <!-- Navigation -->
-  <nav class="main-navigation">
+  <!-- Main Navigation -->
+
+  <nav class="main-navigation" aria-label="Main navigation">
 
     <div class="navigation-inner">
 
-      <div class="nav-links">
+      <!-- Mobile Menu Button -->
+
+      <button
+        type="button"
+        class="mobile-menu-button"
+        [attr.aria-expanded]="mobileMenuOpen()"
+        (click)="toggleMobileMenu()">
+
+        <span>☰</span>
+        Navigation
+
+      </button>
+
+      <div
+        class="nav-links"
+        [class.mobile-open]="mobileMenuOpen()">
+
+        <!-- Home -->
 
         <a
           routerLink="/"
           routerLinkActive="active"
           [routerLinkActiveOptions]="{ exact: true }">
+
           Home
+
         </a>
+
+        <!-- Products -->
 
         <a
           routerLink="/products"
-          routerLinkActive="active">
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }">
+
           All Products
+
         </a>
 
-        <a
-          routerLink="/products"
-          [queryParams]="{ category: 'Electronics' }">
-          Electronics
-        </a>
+        <!-- Categories Dropdown -->
 
-        <a
-          routerLink="/products"
-          [queryParams]="{ category: 'Fashion' }">
-          Fashion
-        </a>
+        <div class="nav-dropdown">
 
-        <a
-          routerLink="/products"
-          [queryParams]="{ category: 'Home' }">
-          Home & Living
-        </a>
-        <a routerLink="/admin/users"
-   routerLinkActive="active">
-  User Management
-</a>
-      <a routerLink="/seller/apply">Become a Seller</a>
-      <a routerLink="/admin/sellers">Manage Sellers</a>
-        <a
-          routerLink="/products"
-          [queryParams]="{ category: 'Sports' }">
-          Sports
-        </a>
+          <button
+            type="button"
+            class="dropdown-trigger"
+            [class.menu-active]="isMenuOpen('categories')"
+            [attr.aria-expanded]="isMenuOpen('categories')"
+            (click)="toggleMenu('categories')">
 
-        @if (authService.isAuthenticated()) {
-          <a routerLink="/orders">My Orders</a>
+            <span>Categories</span>
+
+            <span
+              class="dropdown-arrow"
+              [class.rotated]="isMenuOpen('categories')">
+              ▾
+            </span>
+
+          </button>
+
+          @if (isMenuOpen('categories')) {
+
+            <div class="dropdown-panel">
+
+              <div class="dropdown-heading">
+                SHOP BY CATEGORY
+              </div>
+
+              @for (category of categories; track category.value) {
+
+                <a
+                  routerLink="/products"
+                  [queryParams]="{ category: category.value }"
+                  routerLinkActive="dropdown-active"
+                  [routerLinkActiveOptions]="{ exact: true }"
+                  (click)="closeNavigation()">
+
+                  <span class="menu-icon">
+                    {{ category.icon }}
+                  </span>
+
+                  <span>{{ category.name }}</span>
+
+                </a>
+
+              }
+
+            </div>
+
+          }
+
+        </div>
+
+        <!-- ADMIN MENU -->
+
+        @if (isAdmin()) {
+
+          <div class="nav-dropdown">
+
+            <button
+              type="button"
+              class="dropdown-trigger role-trigger admin-trigger"
+              [class.menu-active]="isMenuOpen('admin')"
+              [attr.aria-expanded]="isMenuOpen('admin')"
+              (click)="toggleMenu('admin')">
+
+              <span>Admin</span>
+
+              <span
+                class="dropdown-arrow"
+                [class.rotated]="isMenuOpen('admin')">
+                ▾
+              </span>
+
+            </button>
+
+            @if (isMenuOpen('admin')) {
+
+              <div class="dropdown-panel management-panel">
+
+                <div class="dropdown-heading">
+                  ADMIN MANAGEMENT
+                </div>
+
+                <a
+                  routerLink="/admin"
+                  routerLinkActive="dropdown-active"
+                  [routerLinkActiveOptions]="{ exact: true }"
+                  (click)="closeNavigation()">
+
+                  <span class="menu-icon">▦</span>
+                  Admin Dashboard
+
+                </a>
+
+                <div class="dropdown-divider"></div>
+
+                <div class="dropdown-section-label">
+                  PRODUCT MANAGEMENT
+                </div>
+
+                <a
+                  routerLink="/admin/products"
+                  routerLinkActive="dropdown-active"
+                  [routerLinkActiveOptions]="{ exact: true }"
+                  (click)="closeNavigation()">
+
+                  <span class="menu-icon">📦</span>
+                  Manage Products
+
+                </a>
+
+                <a
+                  routerLink="/admin/products/new"
+                  routerLinkActive="dropdown-active"
+                  (click)="closeNavigation()">
+
+                  <span class="menu-icon">＋</span>
+                  Add Product
+
+                </a>
+
+                @if (productApprovalsEnabled()) {
+
+                  <a
+                    routerLink="/admin/product-approvals"
+                    routerLinkActive="dropdown-active"
+                    (click)="closeNavigation()">
+
+                    <span class="menu-icon">✓</span>
+                    Product Approvals
+
+                  </a>
+
+                } @else {
+
+                  <div class="disabled-menu-item">
+
+                    <span class="menu-icon">✓</span>
+
+                    <span>Product Approvals</span>
+
+                    <small>Coming soon</small>
+
+                  </div>
+
+                }
+
+                <div class="dropdown-divider"></div>
+
+                <div class="dropdown-section-label">
+                  MARKETPLACE
+                </div>
+
+                <a
+                  routerLink="/admin/orders"
+                  routerLinkActive="dropdown-active"
+                  (click)="closeNavigation()">
+
+                  <span class="menu-icon">🛍</span>
+                  Manage Orders
+
+                </a>
+
+                <a
+                  routerLink="/admin/sellers"
+                  routerLinkActive="dropdown-active"
+                  (click)="closeNavigation()">
+
+                  <span class="menu-icon">🏪</span>
+                  Manage Sellers
+
+                </a>
+
+                <a
+                  routerLink="/admin/users"
+                  routerLinkActive="dropdown-active"
+                  (click)="closeNavigation()">
+
+                  <span class="menu-icon">♙</span>
+                  User Management
+
+                </a>
+
+              </div>
+
+            }
+
+          </div>
+
         }
 
-        @if (authService.currentUser()?.role === 'Admin') {
-          <a routerLink="/admin">Admin</a>
+        <!-- SELLER MENU -->
+
+        @if (isSeller()) {
+
+          <div class="nav-dropdown">
+
+            <button
+              type="button"
+              class="dropdown-trigger role-trigger seller-trigger"
+              [class.menu-active]="isMenuOpen('seller')"
+              [attr.aria-expanded]="isMenuOpen('seller')"
+              (click)="toggleMenu('seller')">
+
+              <span>Seller</span>
+
+              <span
+                class="dropdown-arrow"
+                [class.rotated]="isMenuOpen('seller')">
+                ▾
+              </span>
+
+            </button>
+
+            @if (isMenuOpen('seller')) {
+
+              <div class="dropdown-panel management-panel">
+
+                <div class="dropdown-heading">
+                  SELLER CENTER
+                </div>
+
+                <a
+                  routerLink="/seller/dashboard"
+                  routerLinkActive="dropdown-active"
+                  (click)="closeNavigation()">
+
+                  <span class="menu-icon">▦</span>
+                  Seller Dashboard
+
+                </a>
+
+                <div class="dropdown-divider"></div>
+
+                <div class="dropdown-section-label">
+                  MY INVENTORY
+                </div>
+
+                @if (sellerProductsEnabled()) {
+
+                  <a
+                    routerLink="/seller/products"
+                    routerLinkActive="dropdown-active"
+                    [routerLinkActiveOptions]="{ exact: true }"
+                    (click)="closeNavigation()">
+
+                    <span class="menu-icon">📦</span>
+                    My Products
+
+                  </a>
+
+                  <a
+                    routerLink="/seller/products/new"
+                    routerLinkActive="dropdown-active"
+                    (click)="closeNavigation()">
+
+                    <span class="menu-icon">＋</span>
+                    Add Product
+
+                  </a>
+
+                } @else {
+
+                  <div class="disabled-menu-item">
+
+                    <span class="menu-icon">📦</span>
+                    <span>My Products</span>
+                    <small>Coming soon</small>
+
+                  </div>
+
+                  <div class="disabled-menu-item">
+
+                    <span class="menu-icon">＋</span>
+                    <span>Add Product</span>
+                    <small>Coming soon</small>
+
+                  </div>
+
+                }
+
+                <div class="dropdown-divider"></div>
+
+                <div class="dropdown-section-label">
+                  BUSINESS
+                </div>
+
+                @if (sellerOrdersEnabled()) {
+
+                  <a
+                    routerLink="/seller/orders"
+                    (click)="closeNavigation()">
+
+                    <span class="menu-icon">🛍</span>
+                    My Sales
+
+                  </a>
+
+                } @else {
+
+                  <div class="disabled-menu-item">
+
+                    <span class="menu-icon">🛍</span>
+                    <span>My Sales</span>
+                    <small>Coming soon</small>
+
+                  </div>
+
+                }
+
+                @if (sellerEarningsEnabled()) {
+
+                  <a
+                    routerLink="/seller/earnings"
+                    (click)="closeNavigation()">
+
+                    <span class="menu-icon">$</span>
+                    Earnings & Payouts
+
+                  </a>
+
+                } @else {
+
+                  <div class="disabled-menu-item">
+
+                    <span class="menu-icon">$</span>
+                    <span>Earnings & Payouts</span>
+                    <small>Coming soon</small>
+
+                  </div>
+
+                }
+
+                <a
+                  routerLink="/profile"
+                  (click)="closeNavigation()">
+
+                  <span class="menu-icon">♙</span>
+                  My Profile
+
+                </a>
+
+              </div>
+
+            }
+
+          </div>
+
         }
-<a routerLink="/help-support">
-  Help & Support
-</a>
- <a routerLink="/contact-us">
-  Contact Us
-</a>
+
+        <!-- CUSTOMER MENU -->
+
+        @if (isCustomer()) {
+
+          <div class="nav-dropdown">
+
+            <button
+              type="button"
+              class="dropdown-trigger role-trigger customer-trigger"
+              [class.menu-active]="isMenuOpen('customer')"
+              [attr.aria-expanded]="isMenuOpen('customer')"
+              (click)="toggleMenu('customer')">
+
+              <span>Customer</span>
+
+              <span
+                class="dropdown-arrow"
+                [class.rotated]="isMenuOpen('customer')">
+                ▾
+              </span>
+
+            </button>
+
+            @if (isMenuOpen('customer')) {
+
+              <div class="dropdown-panel">
+
+                <div class="dropdown-heading">
+                  MY ACCOUNT
+                </div>
+
+                <a
+                  routerLink="/profile"
+                  routerLinkActive="dropdown-active"
+                  (click)="closeNavigation()">
+
+                  <span class="menu-icon">♙</span>
+                  My Profile
+
+                </a>
+
+                <a
+                  routerLink="/orders"
+                  routerLinkActive="dropdown-active"
+                  (click)="closeNavigation()">
+
+                  <span class="menu-icon">🛍</span>
+                  My Orders
+
+                </a>
+
+                <a
+                  routerLink="/cart"
+                  routerLinkActive="dropdown-active"
+                  (click)="closeNavigation()">
+
+                  <span class="menu-icon">🛒</span>
+                  Shopping Cart
+
+                </a>
+
+                <div class="dropdown-divider"></div>
+
+                <a
+                  routerLink="/seller/apply"
+                  routerLinkActive="dropdown-active"
+                  (click)="closeNavigation()">
+
+                  <span class="menu-icon">🏪</span>
+                  Become a Seller
+
+                </a>
+
+              </div>
+
+            }
+
+          </div>
+
+        }
+
+        <!-- Guest Account Menu -->
+
+        @if (!authService.isAuthenticated()) {
+
+          <div class="nav-dropdown">
+
+            <button
+              type="button"
+              class="dropdown-trigger"
+              [attr.aria-expanded]="isMenuOpen('account')"
+              (click)="toggleMenu('account')">
+
+              Account
+
+              <span
+                class="dropdown-arrow"
+                [class.rotated]="isMenuOpen('account')">
+                ▾
+              </span>
+
+            </button>
+
+            @if (isMenuOpen('account')) {
+
+              <div class="dropdown-panel">
+
+                <div class="dropdown-heading">
+                  WELCOME TO SHOPSPHERE
+                </div>
+
+                <a
+                  routerLink="/login"
+                  (click)="closeNavigation()">
+
+                  <span class="menu-icon">♙</span>
+                  Sign In
+
+                </a>
+
+                <a
+                  routerLink="/register"
+                  (click)="closeNavigation()">
+
+                  <span class="menu-icon">＋</span>
+                  Create Account
+
+                </a>
+
+              </div>
+
+            }
+
+          </div>
+
+        }
+
+        <!-- Support -->
+
+        <a
+          routerLink="/help-support"
+          routerLinkActive="active">
+
+          Help & Support
+
+        </a>
+
+        <a
+          routerLink="/contact-us"
+          routerLinkActive="active">
+
+          Contact Us
+
+        </a>
+
       </div>
+
+      <!-- Account Actions -->
 
       <div class="nav-account">
 
         @if (authService.isAuthenticated()) {
+
           <button
             type="button"
             class="logout-button"
             (click)="logout()">
+
             Logout
+
           </button>
+
         } @else {
-          <a routerLink="/register" class="register-link">
+
+          <a
+            routerLink="/register"
+            class="register-link">
+
             Create Account →
+
           </a>
+
         }
 
       </div>
@@ -175,28 +703,33 @@
 </header>
 
 <!-- Main Application Content -->
+
 <main class="app-main">
 
   <div class="system-status">
 
     <span class="status-item">
+
       <span
         class="status-dot"
         [class.status-good]="apiStatus() === 'Healthy'">
       </span>
 
       API: {{ apiStatus() }}
+
     </span>
 
     <span class="status-divider"></span>
 
     <span class="status-item">
+
       <span
         class="status-dot"
         [class.status-good]="databaseStatus() === 'Connected'">
       </span>
 
       Database: {{ databaseStatus() }}
+
     </span>
 
   </div>
@@ -205,21 +738,25 @@
 
 </main>
 
-<!-- Professional Footer -->
+<!-- Footer -->
+
 <footer class="site-footer">
 
   <div class="footer-main">
 
     <!-- Brand Column -->
+
     <div class="footer-brand-column">
 
       <a routerLink="/" class="footer-brand">
+
         <span class="brand-icon">S</span>
 
         <span class="brand-name">
           Shop<span>Sphere</span>
           <small>YOUR MARKETPLACE</small>
         </span>
+
       </a>
 
       <p>
@@ -228,56 +765,167 @@
       </p>
 
       <div class="social-links">
-        <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">ig</a>
-        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">f</a>
-        <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">in</a>
+
+        <a
+          href="https://www.instagram.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Instagram">ig</a>
+
+        <a
+          href="https://www.facebook.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Facebook">f</a>
+
+        <a
+          href="https://www.linkedin.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="LinkedIn">in</a>
+
       </div>
 
     </div>
 
     <!-- Shop -->
+
     <div class="footer-column">
+
       <h3>Shop</h3>
 
-      <a routerLink="/products">All Products</a>
-      <a routerLink="/products" [queryParams]="{ category: 'Electronics' }">Electronics</a>
-      <a routerLink="/products" [queryParams]="{ category: 'Fashion' }">Fashion</a>
-      <a routerLink="/products" [queryParams]="{ category: 'Home' }">Home & Living</a>
-      <a routerLink="/products" [queryParams]="{ category: 'Sports' }">Sports</a>
+      <a routerLink="/products">
+        All Products
+      </a>
+
+      @for (category of categories; track category.value) {
+
+        <a
+          routerLink="/products"
+          [queryParams]="{ category: category.value }">
+
+          {{ category.name }}
+
+        </a>
+
+      }
+
     </div>
 
-    <!-- Account -->
+    <!-- Role-Based Account Footer -->
+
     <div class="footer-column">
+
       <h3>Your Account</h3>
 
-      <a routerLink="/login">Sign In</a>
-      <a routerLink="/register">Create Account</a>
-      <a routerLink="/profile">My Profile</a>
-      <a routerLink="/orders">My Orders</a>
-      <a routerLink="/cart">Shopping Cart</a>
+      @if (authService.isAuthenticated()) {
+
+        <a routerLink="/profile">
+          My Profile
+        </a>
+
+        @if (isAdmin()) {
+
+          <a routerLink="/admin">
+            Admin Dashboard
+          </a>
+
+          <a routerLink="/admin/sellers">
+            Manage Sellers
+          </a>
+
+          <a routerLink="/admin/users">
+            Manage Users
+          </a>
+
+        } @else if (isSeller()) {
+
+          <a routerLink="/seller/dashboard">
+            Seller Dashboard
+          </a>
+
+          @if (sellerProductsEnabled()) {
+
+            <a routerLink="/seller/products">
+              My Products
+            </a>
+
+          }
+
+        } @else if (isCustomer()) {
+
+          <a routerLink="/orders">
+            My Orders
+          </a>
+
+          <a routerLink="/seller/apply">
+            Become a Seller
+          </a>
+
+        }
+
+      } @else {
+
+        <a routerLink="/login">
+          Sign In
+        </a>
+
+        <a routerLink="/register">
+          Create Account
+        </a>
+
+      }
+
+      <a routerLink="/cart">
+        Shopping Cart
+      </a>
+
     </div>
 
     <!-- Support -->
+
     <div class="footer-column">
+
       <h3>Customer Care</h3>
 
-      <a routerLink="/products">Help & Support</a>
-      <a routerLink="/products">Shipping Information</a>
-      <a routerLink="/products">Returns & Refunds</a>
-      <a routerLink="/products">Frequently Asked Questions</a>
+      <a routerLink="/help-support">
+        Help & Support
+      </a>
+
+      <a routerLink="/contact-us">
+        Contact Us
+      </a>
+
+      <a routerLink="/help-support">
+        Shipping Information
+      </a>
+
+      <a routerLink="/help-support">
+        Returns & Refunds
+      </a>
+
+      <a routerLink="/help-support">
+        Frequently Asked Questions
+      </a>
+
     </div>
 
   </div>
 
+  <!-- Footer Bottom -->
+
   <div class="footer-bottom">
 
     <p>
-      © {{ 2026 }} ShopSphere. All rights reserved.
+      © {{ currentYear }} ShopSphere. All rights reserved.
     </p>
 
     <div class="footer-legal">
-      <a routerLink="/products">Privacy Policy</a>
-      <a routerLink="/products">Terms & Conditions</a>
+
+      <span>Privacy Policy</span>
+
+      <span>Terms & Conditions</span>
+
     </div>
 
     <span class="payment-note">
