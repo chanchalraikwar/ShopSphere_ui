@@ -1,3 +1,4 @@
+
 :host {
   display: block;
 }
@@ -47,6 +48,7 @@
   color: #64748b;
   margin: 0;
   font-size: 14px;
+  line-height: 1.6;
 }
 
 .header-actions {
@@ -62,11 +64,6 @@
 
 button {
   font-family: inherit;
-}
-
-button:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
 }
 
 button:focus-visible {
@@ -90,7 +87,11 @@ button:focus-visible {
   font-size: 13px;
   font-weight: 650;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
 }
 
 .primary-button {
@@ -99,8 +100,9 @@ button:focus-visible {
   color: white;
 }
 
-.primary-button:hover {
+.primary-button:hover:not(:disabled) {
   background: #1d4ed8;
+  border-color: #1d4ed8;
 }
 
 .secondary-button {
@@ -109,7 +111,7 @@ button:focus-visible {
   color: #2563eb;
 }
 
-.secondary-button:hover {
+.secondary-button:hover:not(:disabled) {
   background: #eff6ff;
   border-color: #93c5fd;
 }
@@ -122,7 +124,7 @@ button:focus-visible {
 }
 
 .refresh-button:hover:not(:disabled),
-.logout-button:hover {
+.logout-button:hover:not(:disabled) {
   background: #f1f5f9;
 }
 
@@ -133,8 +135,25 @@ button:focus-visible {
   border: 1px solid #dbeafe;
 }
 
-.edit-button:hover {
+.edit-button:hover:not(:disabled) {
   background: #dbeafe;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.edit-button:disabled {
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+  color: #64748b;
+}
+
+.refresh-button:disabled {
+  opacity: 0.6;
 }
 
 /* ==========================================
@@ -157,6 +176,7 @@ button:focus-visible {
 .status-dot {
   width: 7px;
   height: 7px;
+  flex-shrink: 0;
   background: #16a34a;
   border-radius: 50%;
 }
@@ -183,6 +203,10 @@ button:focus-visible {
   box-shadow: 0 8px 25px rgba(37, 99, 235, 0.15);
 }
 
+.welcome-card > div:first-child {
+  min-width: 0;
+}
+
 .welcome-label {
   font-size: 11px;
   letter-spacing: 2px;
@@ -194,6 +218,7 @@ button:focus-visible {
   font-size: 30px;
   margin: 10px 0;
   color: white;
+  overflow-wrap: anywhere;
 }
 
 .welcome-card p {
@@ -206,6 +231,7 @@ button:focus-visible {
 .welcome-icon {
   font-size: 80px;
   padding-right: 20px;
+  flex-shrink: 0;
 }
 
 .welcome-actions {
@@ -222,7 +248,7 @@ button:focus-visible {
   border: 1px solid white;
 }
 
-.welcome-button:hover {
+.welcome-button:hover:not(:disabled) {
   background: #dbeafe;
 }
 
@@ -232,7 +258,7 @@ button:focus-visible {
   color: white;
 }
 
-.welcome-outline-button:hover {
+.welcome-outline-button:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.12);
 }
 
@@ -243,6 +269,7 @@ button:focus-visible {
 .section {
   max-width: 1250px;
   margin: 0 auto 35px;
+  min-width: 0;
 }
 
 .section-heading {
@@ -253,6 +280,7 @@ button:focus-visible {
   margin: 0 0 7px;
   font-size: 21px;
   font-weight: 750;
+  color: #172554;
 }
 
 .heading-with-actions {
@@ -263,12 +291,12 @@ button:focus-visible {
 }
 
 /* ==========================================
-   STATISTICS
+   PRODUCT STATISTICS
 ========================================== */
 
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -280,8 +308,10 @@ button:focus-visible {
 
 .stat-card {
   min-width: 0;
+  width: 100%;
+  min-height: 165px;
   background: white;
-  padding: 22px;
+  padding: 20px;
   border-radius: 12px;
   border: 1px solid #e2e8f0;
   display: flex;
@@ -301,7 +331,7 @@ button:focus-visible {
     box-shadow 0.2s ease;
 }
 
-.stat-card.clickable:hover {
+.stat-card.clickable:hover:not(:disabled) {
   transform: translateY(-3px);
   border-color: #93c5fd;
   box-shadow: 0 8px 22px rgba(37, 99, 235, 0.08);
@@ -311,29 +341,38 @@ button:focus-visible {
   color: #64748b;
   font-size: 13px;
   font-weight: 500;
+  line-height: 1.5;
 }
 
 .stat-card strong {
   font-size: 30px;
   line-height: 1.2;
   font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 .stat-card small {
   color: #64748b;
   font-size: 11px;
   line-height: 1.5;
+  margin-top: auto;
 }
 
 .stat-icon {
   width: 43px;
   height: 43px;
+  flex-shrink: 0;
   display: grid;
   place-items: center;
   border-radius: 11px;
   font-size: 20px;
   font-weight: 800;
 }
+
+/* ==========================================
+   STATISTIC COLORS
+========================================== */
 
 .blue {
   background: #dbeafe;
@@ -370,7 +409,7 @@ button:focus-visible {
 }
 
 .orange-text {
-  color: #d97706;
+  color: #b45309;
 }
 
 .red-text {
@@ -382,6 +421,7 @@ button:focus-visible {
 ========================================== */
 
 .table-card {
+  min-width: 0;
   background: white;
   border: 1px solid #e2e8f0;
   border-radius: 13px;
@@ -391,7 +431,9 @@ button:focus-visible {
 
 .table-responsive {
   width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
 }
 
 .products-table {
@@ -437,6 +479,10 @@ button:focus-visible {
   min-width: 190px;
 }
 
+.product-info > div:last-child {
+  min-width: 0;
+}
+
 .product-placeholder {
   width: 46px;
   height: 46px;
@@ -446,6 +492,13 @@ button:focus-visible {
   background: #eff6ff;
   border-radius: 9px;
   font-size: 21px;
+  overflow: hidden;
+}
+
+.product-placeholder img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .product-info strong {
@@ -453,6 +506,7 @@ button:focus-visible {
   color: #172554;
   font-size: 13px;
   margin-bottom: 5px;
+  overflow-wrap: anywhere;
 }
 
 .product-info small {
@@ -464,10 +518,12 @@ button:focus-visible {
 .price-cell {
   font-weight: 700;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .stock-value {
   font-weight: 650;
+  font-variant-numeric: tabular-nums;
 }
 
 .low-stock {
@@ -494,28 +550,73 @@ button:focus-visible {
   font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
+  border: 1px solid transparent;
 }
 
 .status-approved {
   background: #dcfce7;
   color: #15803d;
+  border-color: #bbf7d0;
 }
 
 .status-pending {
   background: #fef3c7;
   color: #92400e;
+  border-color: #fde68a;
 }
 
 .status-rejected {
   background: #fee2e2;
   color: #b91c1c;
+  border-color: #fecaca;
 }
 
-.status-withdrawn,
-.status-unknown {
+.status-suspended {
+  background: #fff7ed;
+  color: #c2410c;
+  border-color: #fed7aa;
+}
+
+.status-withdrawn {
   background: #f1f5f9;
   color: #475569;
+  border-color: #cbd5e1;
 }
+
+.status-unknown {
+  background: #f8fafc;
+  color: #64748b;
+  border-color: #e2e8f0;
+}
+
+/* ==========================================
+   PRODUCT REJECTION REASON
+========================================== */
+
+.rejection-reason {
+  margin-top: 8px;
+  max-width: 240px;
+  padding: 8px 10px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  color: #b91c1c;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.rejection-reason strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 12px;
+  color: #991b1b;
+}
+
+/* ==========================================
+   PRODUCT VISIBILITY
+========================================== */
 
 .visibility-active {
   color: #15803d;
@@ -556,6 +657,7 @@ button:focus-visible {
 .empty-card h3 {
   margin: 0 0 10px;
   font-size: 20px;
+  color: #172554;
 }
 
 .empty-card p {
@@ -581,6 +683,9 @@ button:focus-visible {
   padding: 25px;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   transition: box-shadow 0.2s ease;
 }
 
@@ -595,18 +700,25 @@ button:focus-visible {
   display: grid;
   place-items: center;
   font-size: 25px;
+  flex-shrink: 0;
 }
 
 .management-card h3 {
   margin: 17px 0 8px;
   font-size: 17px;
+  color: #172554;
 }
 
 .management-card p {
   color: #64748b;
   font-size: 13px;
   line-height: 1.7;
-  margin-bottom: 18px;
+  margin: 0 0 18px;
+}
+
+.management-card > button,
+.management-card > .coming-soon {
+  margin-top: auto;
 }
 
 .coming-soon {
@@ -617,7 +729,12 @@ button:focus-visible {
   color: #2563eb;
   font-size: 11px;
   font-weight: 650;
+  line-height: 1.5;
 }
+
+/* ==========================================
+   BUSINESS PROFILE
+========================================== */
 
 .business-details {
   display: flex;
@@ -626,14 +743,17 @@ button:focus-visible {
   margin-top: 15px;
   font-size: 13px;
   overflow-wrap: anywhere;
+  width: 100%;
 }
 
 .business-details strong {
   color: #172554;
+  font-weight: 700;
 }
 
 .business-details span {
   color: #64748b;
+  line-height: 1.5;
 }
 
 /* ==========================================
@@ -655,12 +775,14 @@ button:focus-visible {
 
 .account-card h3 {
   margin: 0 0 7px;
+  color: #172554;
 }
 
 .account-card p {
   margin: 0;
   color: #64748b;
   font-size: 13px;
+  line-height: 1.6;
 }
 
 /* ==========================================
@@ -679,6 +801,7 @@ button:focus-visible {
   align-items: center;
   gap: 14px;
   font-size: 14px;
+  line-height: 1.6;
 }
 
 .loading-card {
@@ -691,6 +814,16 @@ button:focus-visible {
   color: #b91c1c;
   justify-content: space-between;
   flex-wrap: wrap;
+}
+
+.error-card > span {
+  flex: 1 1 240px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.error-card button {
+  flex-shrink: 0;
 }
 
 .spinner {
@@ -713,7 +846,9 @@ button:focus-visible {
    RESPONSIVE DESIGN
 ========================================== */
 
-@media (max-width: 1200px) {
+/* Small desktop and laptop */
+
+@media (max-width: 1250px) {
 
   .stats-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -724,6 +859,8 @@ button:focus-visible {
   }
 
 }
+
+/* Tablet */
 
 @media (max-width: 900px) {
 
@@ -743,9 +880,16 @@ button:focus-visible {
 
   .welcome-icon {
     font-size: 60px;
+    padding-right: 0;
+  }
+
+  .welcome-card {
+    padding: 28px;
   }
 
 }
+
+/* Mobile */
 
 @media (max-width: 600px) {
 
@@ -753,16 +897,23 @@ button:focus-visible {
     padding: 20px 14px;
   }
 
+  .dashboard-header {
+    margin-bottom: 22px;
+  }
+
   .dashboard-header h1 {
     font-size: 27px;
   }
 
   .header-actions {
+    width: 100%;
     flex-wrap: wrap;
+    gap: 8px;
   }
 
   .welcome-card {
     padding: 24px;
+    margin-bottom: 25px;
   }
 
   .welcome-card h2 {
@@ -778,6 +929,14 @@ button:focus-visible {
     align-items: stretch;
   }
 
+  .section {
+    margin-bottom: 25px;
+  }
+
+  .section-heading h2 {
+    font-size: 19px;
+  }
+
   .stats-grid,
   .performance-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -786,14 +945,34 @@ button:focus-visible {
 
   .stat-card {
     padding: 16px;
+    min-height: 155px;
+    gap: 9px;
   }
 
   .stat-card strong {
     font-size: 25px;
   }
 
+  .stat-card > span {
+    font-size: 12px;
+  }
+
+  .stat-card small {
+    font-size: 10px;
+  }
+
+  .stat-icon {
+    width: 38px;
+    height: 38px;
+    font-size: 18px;
+  }
+
   .management-grid {
     grid-template-columns: 1fr;
+  }
+
+  .management-card {
+    padding: 20px;
   }
 
   .heading-with-actions {
@@ -801,16 +980,66 @@ button:focus-visible {
     flex-direction: column;
   }
 
+  .heading-with-actions > button {
+    width: 100%;
+  }
+
   .account-card {
     align-items: flex-start;
     flex-direction: column;
+    padding: 20px;
   }
 
   .table-footer {
     justify-content: center;
   }
 
+  .table-footer button {
+    width: 100%;
+  }
+
+  .loading-card,
+  .error-card {
+    padding: 16px;
+    font-size: 13px;
+  }
+
+  .error-card button {
+    width: 100%;
+  }
+
 }
+
+/* Very small mobile screens */
+
+@media (max-width: 360px) {
+
+  .seller-dashboard {
+    padding: 15px 10px;
+  }
+
+  .stats-grid,
+  .performance-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-card {
+    min-height: 140px;
+  }
+
+  .welcome-card {
+    padding: 20px;
+  }
+
+  .header-actions > button {
+    flex: 1;
+  }
+
+}
+
+/* ==========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================== */
 
 @media (prefers-reduced-motion: reduce) {
 
@@ -818,6 +1047,10 @@ button:focus-visible {
   .management-card,
   button {
     transition: none;
+  }
+
+  .stat-card.clickable:hover:not(:disabled) {
+    transform: none;
   }
 
   .spinner {

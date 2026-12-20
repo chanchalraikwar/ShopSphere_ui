@@ -1,3 +1,4 @@
+
 import {
   Component,
   OnInit,
@@ -61,21 +62,28 @@ export class App implements OnInit {
   readonly cartService = inject(CartService);
   readonly authService = inject(AuthService);
 
-  // System health
+  // ==========================================
+  // SYSTEM HEALTH
+  // ==========================================
 
   readonly apiStatus = signal('Checking...');
   readonly databaseStatus = signal('Checking...');
 
-  // Navigation state
+  // ==========================================
+  // NAVIGATION STATE
+  // ==========================================
 
   readonly activeMenu = signal<MenuType | null>(null);
   readonly mobileMenuOpen = signal(false);
 
   readonly currentYear = new Date().getFullYear();
 
-  // User role
+  // ==========================================
+  // USER ROLE
+  // ==========================================
 
   readonly currentRole = computed(() => {
+
     if (!this.authService.isAuthenticated()) {
       return '';
     }
@@ -97,6 +105,7 @@ export class App implements OnInit {
   );
 
   readonly roleLabel = computed(() => {
+
     switch (this.currentRole()) {
 
       case 'admin':
@@ -113,14 +122,29 @@ export class App implements OnInit {
     }
   });
 
-  // Feature availability
+  // ==========================================
+  // MARKETPLACE FEATURE AVAILABILITY
+  // ==========================================
 
-  readonly sellerProductsEnabled = signal(false);
+  // Seller product management is now enabled
+
+  readonly sellerProductsEnabled = signal(true);
+
+  // Seller order management - upcoming
+
   readonly sellerOrdersEnabled = signal(false);
-  readonly sellerEarningsEnabled = signal(false);
-  readonly productApprovalsEnabled = signal(false);
 
-  // Product categories
+  // Seller earnings and payouts - upcoming
+
+  readonly sellerEarningsEnabled = signal(false);
+
+  // Admin product approval is now enabled
+
+  readonly productApprovalsEnabled = signal(true);
+
+  // ==========================================
+  // PRODUCT CATEGORIES
+  // ==========================================
 
   readonly categories = [
     {
@@ -145,6 +169,10 @@ export class App implements OnInit {
     }
   ];
 
+  // ==========================================
+  // INITIALIZATION
+  // ==========================================
+
   ngOnInit(): void {
 
     this.loadHealthStatus();
@@ -159,7 +187,9 @@ export class App implements OnInit {
       });
   }
 
-  // System health
+  // ==========================================
+  // SYSTEM HEALTH
+  // ==========================================
 
   private loadHealthStatus(): void {
 
@@ -169,20 +199,26 @@ export class App implements OnInit {
       .subscribe({
 
         next: response => {
+
           this.apiStatus.set(response.status);
+
           this.databaseStatus.set(response.database);
         },
 
         error: error => {
+
           console.error('Health API error:', error);
 
           this.apiStatus.set('Unavailable');
+
           this.databaseStatus.set('Unavailable');
         }
       });
   }
 
-  // Product search
+  // ==========================================
+  // PRODUCT SEARCH
+  // ==========================================
 
   searchProducts(searchTerm: string): void {
 
@@ -195,7 +231,9 @@ export class App implements OnInit {
     });
   }
 
-  // Dropdown controls
+  // ==========================================
+  // DROPDOWN CONTROLS
+  // ==========================================
 
   toggleMenu(menu: MenuType): void {
 
@@ -205,14 +243,18 @@ export class App implements OnInit {
   }
 
   isMenuOpen(menu: MenuType): boolean {
+
     return this.activeMenu() === menu;
   }
 
   closeMenu(): void {
+
     this.activeMenu.set(null);
   }
 
-  // Mobile navigation
+  // ==========================================
+  // MOBILE NAVIGATION
+  // ==========================================
 
   toggleMobileMenu(): void {
 
@@ -226,10 +268,13 @@ export class App implements OnInit {
   closeNavigation(): void {
 
     this.activeMenu.set(null);
+
     this.mobileMenuOpen.set(false);
   }
 
-  // Close dropdown when clicking outside
+  // ==========================================
+  // CLOSE DROPDOWN WHEN CLICKING OUTSIDE
+  // ==========================================
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
@@ -245,14 +290,19 @@ export class App implements OnInit {
     }
   }
 
-  // Keyboard navigation
+  // ==========================================
+  // KEYBOARD NAVIGATION
+  // ==========================================
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
+
     this.closeNavigation();
   }
 
-  // Logout
+  // ==========================================
+  // LOGOUT
+  // ==========================================
 
   logout(): void {
 

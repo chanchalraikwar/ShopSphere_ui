@@ -3,60 +3,61 @@ import { CanActivateFn, Router } from '@angular/router';
 
 import { AuthService } from '../services/auth.service';
 
-export const sellerGuard: CanActivateFn = (route, state) => {
+export const sellerGuard: CanActivateFn = (_route, state) => {
 
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  const user = authService.currentUser();
-  const role = user?.role?.trim().toLowerCase();
+  // ==========================================
+  // VALIDATE AUTHENTICATION
+  // ==========================================
 
-  console.log('[SellerGuard] Requested URL:', state.url);
-
-  console.log(
-    '[SellerGuard] Authenticated:',
-    authService.isAuthenticated()
-  );
-
-  console.log('[SellerGuard] Current Role:', role);
-
-  // Not authenticated
   if (!authService.isAuthenticated()) {
-
-    console.warn('[SellerGuard] Redirecting to login');
 
     return router.createUrlTree(['/login'], {
       queryParams: {
         returnUrl: state.url
       }
     });
+
   }
 
-  // Approved seller role
-  if (role === 'seller') {
+  // ==========================================
+  // GET CURRENT USER
+  // ==========================================
 
-    console.log('[SellerGuard] Access granted');
+  const user = authService.currentUser();
 
-    return true;
+  if (!user) {
+
+    return router.createUrlTree(['/login'], {
+      queryParams: {
+        returnUrl: state.url
+      }
+    });
+
   }
 
-  // Customer
-  if (role === 'customer') {
+  const role = user.role?.trim().toLowerCase();
 
-    console.warn('[SellerGuard] Redirecting to seller application');
+  // ==========================================
+  // VALIDATE USER ROLE
+  // ==========================================
 
-    return router.createUrlTree(['/seller/apply']);
+  switch (role) {
+
+    case 'seller':
+      return true;
+
+    case 'customer':
+      return router.createUrlTree(['/seller/apply']);
+
+    case 'admin':
+      return router.createUrlTree(['/admin']);
+
+    default:
+      return router.createUrlTree(['/products']);
+
   }
 
-  // Admin
-  if (role === 'admin') {
-
-    console.warn('[SellerGuard] Redirecting to admin dashboard');
-
-    return router.createUrlTree(['/admin']);
-  }
-
-  console.warn('[SellerGuard] Access denied');
-
-  return router.createUrlTree(['/products']);
 };

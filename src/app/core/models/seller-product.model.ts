@@ -8,9 +8,11 @@ import {
 // ==========================================
 
 export interface SellerProduct extends Product {
+
   sellerId: string;
   approvalStatus: ProductApprovalStatus;
   isFeatured: boolean;
+
 }
 
 // ==========================================
@@ -18,11 +20,13 @@ export interface SellerProduct extends Product {
 // ==========================================
 
 export interface SellerProductResponse {
+
   items: SellerProduct[];
   totalCount: number;
   page: number;
   pageSize: number;
   totalPages: number;
+
 }
 
 // ==========================================
@@ -30,10 +34,12 @@ export interface SellerProductResponse {
 // ==========================================
 
 export interface SellerProductQuery {
+
   search?: string;
   approvalStatus?: ProductApprovalStatus | 'All';
   page?: number;
   pageSize?: number;
+
 }
 
 // ==========================================
@@ -41,12 +47,14 @@ export interface SellerProductQuery {
 // ==========================================
 
 export interface CreateSellerProductRequest {
+
   name: string;
   description: string;
   price: number;
   category: string;
   imageUrl: string;
   stockQuantity: number;
+
 }
 
 // ==========================================
@@ -62,8 +70,10 @@ export interface UpdateSellerProductRequest
 // ==========================================
 
 export interface SellerProductMutationResponse {
+
   message: string;
   product: SellerProduct;
+
 }
 
 // ==========================================
@@ -71,7 +81,9 @@ export interface SellerProductMutationResponse {
 // ==========================================
 
 export interface DeleteSellerProductResponse {
+
   message: string;
+
 }
 
 // ==========================================
@@ -79,11 +91,27 @@ export interface DeleteSellerProductResponse {
 // ==========================================
 
 export interface SellerProductStatistics {
+
   totalProducts: number;
   approvedProducts: number;
   pendingProducts: number;
   rejectedProducts: number;
+  suspendedProducts?: number;
   withdrawnProducts: number;
+
+}
+
+// ==========================================
+// ADMIN PRODUCT FILTER
+// ==========================================
+
+export interface AdminProductQuery {
+
+  search?: string;
+  approvalStatus?: ProductApprovalStatus | 'All';
+  page?: number;
+  pageSize?: number;
+
 }
 
 // ==========================================
@@ -91,20 +119,34 @@ export interface SellerProductStatistics {
 // ==========================================
 
 export interface ReviewProductRequest {
+
   approve: boolean;
   rejectionReason?: string | null;
   expectedUpdatedAt: string | null;
+
 }
 
+// ==========================================
+// ADMIN PRODUCT LIST RESPONSE
+// ==========================================
+
 export interface AdminProductResponse {
+
   items: Product[];
   totalCount: number;
   page: number;
   pageSize: number;
   totalPages: number;
+
 }
 
+// ==========================================
+// ADMIN PRODUCT REVIEW RESPONSE
+// ==========================================
+
 export interface AdminProductReviewResponse {
+
   message: string;
   product: Product;
+
 }

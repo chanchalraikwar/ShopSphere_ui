@@ -1,1 +1,1174 @@
-<p>seller-products works!</p>
+
+<div class="seller-products-page">
+
+  <!-- PAGE HEADER -->
+
+  <header class="page-header">
+
+    <div>
+
+      <span class="eyebrow">
+        SHOPSPHERE SELLER CENTER
+      </span>
+
+      <h1>Manage Products</h1>
+
+      <p>
+        Manage your product listings, inventory
+        and marketplace approval status.
+      </p>
+
+    </div>
+
+    <div class="header-actions">
+
+      <button
+        type="button"
+        class="secondary-button"
+        [disabled]="withdrawing()"
+        (click)="backToDashboard()">
+
+        ← Dashboard
+
+      </button>
+
+      <button
+        type="button"
+        class="secondary-button"
+        [disabled]="isBusy()"
+        (click)="refreshProducts()">
+
+        ↻ Refresh
+
+      </button>
+
+      <button
+        type="button"
+        class="primary-button"
+        [disabled]="withdrawing()"
+        (click)="addProduct()">
+
+        + Add New Product
+
+      </button>
+
+    </div>
+
+  </header>
+
+  <!-- SUCCESS MESSAGE -->
+
+  @if (successMessage()) {
+
+    <div class="success-card" role="status">
+
+      <div class="message-content">
+
+        <span class="message-icon">✓</span>
+
+        <span>{{ successMessage() }}</span>
+
+      </div>
+
+      <button
+        type="button"
+        class="dismiss-button"
+        aria-label="Dismiss success message"
+        (click)="dismissSuccess()">
+
+        ×
+
+      </button>
+
+    </div>
+
+  }
+
+  <!-- ERROR MESSAGE -->
+
+  @if (errorMessage()) {
+
+    <div class="error-card" role="alert">
+
+      <div class="message-content">
+
+        <span class="message-icon">!</span>
+
+        <span>{{ errorMessage() }}</span>
+
+      </div>
+
+      <div class="message-actions">
+
+        <button
+          type="button"
+          class="secondary-button"
+          [disabled]="isBusy()"
+          (click)="refreshProducts()">
+
+          Refresh Products
+
+        </button>
+
+        <button
+          type="button"
+          class="dismiss-button"
+          aria-label="Dismiss error message"
+          (click)="dismissError()">
+
+          ×
+
+        </button>
+
+      </div>
+
+    </div>
+
+  }
+
+  <!-- PRODUCT SUMMARY -->
+
+  <section class="summary-grid">
+
+    <article class="summary-card">
+
+      <div class="summary-icon blue">
+        📦
+      </div>
+
+      <div class="summary-content">
+
+        <span>Matching Products</span>
+
+        <strong>
+          {{ loading() || errorMessage()
+            ? '—'
+            : totalCount() }}
+        </strong>
+
+        <small>Products matching current filters</small>
+
+      </div>
+
+    </article>
+
+    <article class="summary-card">
+
+      <div class="summary-icon green">
+        📋
+      </div>
+
+      <div class="summary-content">
+
+        <span>Products on This Page</span>
+
+        <strong>
+          {{ loading() || errorMessage()
+            ? '—'
+            : products().length }}
+        </strong>
+
+        <small>Currently displayed listings</small>
+
+      </div>
+
+    </article>
+
+    <article class="summary-card">
+
+      <div class="summary-icon orange">
+        ⚙
+      </div>
+
+      <div class="summary-content">
+
+        <span>Approval Filter</span>
+
+        <strong class="filter-summary">
+
+          {{ selectedStatus() === 'All'
+            ? 'All Statuses'
+            : selectedStatus() }}
+
+        </strong>
+
+        <small>Current product status filter</small>
+
+      </div>
+
+    </article>
+
+  </section>
+
+  <!-- SEARCH AND FILTERS -->
+
+  <section class="filter-panel">
+
+    <div class="filter-heading">
+
+      <div>
+
+        <h2>Product Listings</h2>
+
+        <p>
+          Search and filter your marketplace products.
+        </p>
+
+      </div>
+
+      <button
+        type="button"
+        class="text-button"
+        [disabled]="withdrawing()"
+        (click)="resetFilters()">
+
+        Reset Filters
+
+      </button>
+
+    </div>
+
+    <div class="filter-grid">
+
+      <!-- SEARCH -->
+
+      <div class="filter-field search-field">
+
+        <label for="productSearch">
+          Search Products
+        </label>
+
+        <form
+          class="search-control"
+          (ngSubmit)="searchProducts()">
+
+          <div class="search-input-wrapper">
+
+            <span
+              class="search-icon"
+              aria-hidden="true">
+
+              🔍
+
+            </span>
+
+            <input
+              id="productSearch"
+              name="productSearch"
+              type="search"
+              placeholder="Search by product name..."
+              [ngModel]="search()"
+              (ngModelChange)="onSearchChange($event)"
+              [disabled]="withdrawing()"
+              autocomplete="off">
+
+            @if (search()) {
+
+              <button
+                type="button"
+                class="clear-search-button"
+                aria-label="Clear product search"
+                [disabled]="withdrawing()"
+                (click)="clearSearch()">
+
+                ×
+
+              </button>
+
+            }
+
+          </div>
+
+          <button
+            type="submit"
+            class="primary-button"
+            [disabled]="withdrawing()">
+
+            Search
+
+          </button>
+
+        </form>
+
+      </div>
+
+      <!-- APPROVAL STATUS -->
+
+      <div class="filter-field">
+
+        <label for="approvalStatus">
+          Approval Status
+        </label>
+
+        <select
+          id="approvalStatus"
+          [ngModel]="selectedStatus()"
+          (ngModelChange)="onStatusChange($event)"
+          [disabled]="withdrawing()">
+
+          @for (
+            status of approvalStatuses;
+            track status
+          ) {
+
+            <option [value]="status">
+
+              {{ status === 'All'
+                ? 'All Statuses'
+                : status }}
+
+            </option>
+
+          }
+
+        </select>
+
+      </div>
+
+      <!-- PAGE SIZE -->
+
+      <div class="filter-field">
+
+        <label for="pageSize">
+          Products Per Page
+        </label>
+
+        <select
+          id="pageSize"
+          [ngModel]="pageSize()"
+          (ngModelChange)="onPageSizeChange($event)"
+          [disabled]="withdrawing()">
+
+          @for (
+            size of pageSizeOptions;
+            track size
+          ) {
+
+            <option [ngValue]="size">
+              {{ size }} products
+            </option>
+
+          }
+
+        </select>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- LOADING STATE -->
+
+  @if (loading()) {
+
+    <section
+      class="loading-card"
+      role="status"
+      aria-live="polite">
+
+      <div class="spinner"></div>
+
+      <div>
+
+        <strong>Loading your products...</strong>
+
+        <p>
+          Retrieving your marketplace listings.
+        </p>
+
+      </div>
+
+    </section>
+
+  }
+
+  <!-- PRODUCT CONTENT -->
+
+  @if (!loading()) {
+
+    <!-- EMPTY STATE -->
+
+    @if (!hasProducts() && !errorMessage()) {
+
+      <section class="empty-card">
+
+        <div class="empty-icon">
+          📦
+        </div>
+
+        @if (
+          search().trim() ||
+          selectedStatus() !== 'All'
+        ) {
+
+          <h2>No matching products</h2>
+
+          <p>
+            No products match your current
+            search or approval status.
+          </p>
+
+          <button
+            type="button"
+            class="secondary-button"
+            (click)="resetFilters()">
+
+            Clear Filters
+
+          </button>
+
+        } @else {
+
+          <h2>No products yet</h2>
+
+          <p>
+            Start selling on ShopSphere by creating
+            your first product listing.
+          </p>
+
+          <p>
+            New products will be submitted
+            for administrator approval.
+          </p>
+
+          <button
+            type="button"
+            class="primary-button"
+            (click)="addProduct()">
+
+            + Create Your First Product
+
+          </button>
+
+        }
+
+      </section>
+
+    }
+
+    <!-- PRODUCTS TABLE -->
+
+    @if (hasProducts()) {
+
+      <section class="table-card">
+
+        <div class="table-heading">
+
+          <div>
+
+            <h2>Your Products</h2>
+
+            <p>
+
+              Showing {{ firstItem() }}
+              to {{ lastItem() }}
+              of {{ totalCount() }} products
+
+            </p>
+
+          </div>
+
+          <span class="result-count">
+
+            {{ totalCount() }}
+            {{ totalCount() === 1
+              ? 'product'
+              : 'products' }}
+
+          </span>
+
+        </div>
+
+        <div class="table-responsive">
+
+          <table class="products-table">
+
+            <thead>
+
+              <tr>
+
+                <th scope="col">Product</th>
+
+                <th scope="col">Category</th>
+
+                <th scope="col">Price</th>
+
+                <th scope="col">Inventory</th>
+
+                <th scope="col">Approval Status</th>
+
+                <th scope="col">Visibility</th>
+
+                <th scope="col">Last Updated</th>
+
+                <th scope="col">Actions</th>
+
+              </tr>
+
+            </thead>
+
+            <tbody>
+
+              @for (
+                product of products();
+                track product.id
+              ) {
+
+                <tr>
+
+                  <!-- PRODUCT INFORMATION -->
+
+                  <td>
+
+                    <div class="product-info">
+
+                      <div class="product-image">
+
+                        @if (product.imageUrl) {
+
+                          <img
+                            [src]="product.imageUrl"
+                            [alt]="product.name"
+                            loading="lazy">
+
+                        } @else {
+
+                          <span
+                            class="product-placeholder"
+                            aria-hidden="true">
+
+                            📦
+
+                          </span>
+
+                        }
+
+                      </div>
+
+                      <div class="product-details">
+
+                        <strong class="product-name">
+
+                          {{ product.name }}
+
+                        </strong>
+
+                        <small class="product-description">
+
+                          {{ product.description }}
+
+                        </small>
+
+                        @if (isFeaturedProduct(product)) {
+
+                          <span class="featured-badge">
+
+                            ★ Featured
+
+                          </span>
+
+                        }
+
+                      </div>
+
+                    </div>
+
+                  </td>
+
+                  <!-- CATEGORY -->
+
+                  <td>
+
+                    <span class="category-badge">
+
+                      {{ product.category }}
+
+                    </span>
+
+                  </td>
+
+                  <!-- PRICE -->
+
+                  <td class="price-cell">
+
+                    {{ product.price
+                      | currency:'CAD':'symbol':'1.2-2' }}
+
+                  </td>
+
+                  <!-- INVENTORY -->
+
+                  <td>
+
+                    <div class="inventory-info">
+
+                      <strong
+                        class="stock-quantity"
+                        [ngClass]="getStockClass(
+                          product.stockQuantity
+                        )">
+
+                        {{ product.stockQuantity }}
+
+                      </strong>
+
+                      <span
+                        class="stock-label"
+                        [ngClass]="getStockClass(
+                          product.stockQuantity
+                        )">
+
+                        {{ getStockLabel(
+                          product.stockQuantity
+                        ) }}
+
+                      </span>
+
+                    </div>
+
+                  </td>
+
+                  <!-- APPROVAL STATUS -->
+
+                  <td>
+
+                    <div class="approval-info">
+
+                      <span
+                        class="status-badge"
+                        [ngClass]="getStatusClass(
+                          product.approvalStatus
+                        )">
+
+                        {{ product.approvalStatus
+                          || 'Unknown' }}
+
+                      </span>
+
+                      @if (
+                        product.approvalStatus === 'Rejected'
+                        && product.rejectionReason
+                      ) {
+
+                        <div class="rejection-reason">
+
+                          <strong>Rejection Reason</strong>
+
+                          <p>
+
+                            {{ product.rejectionReason }}
+
+                          </p>
+
+                          <small>
+
+                            Edit this product to make
+                            corrections and resubmit it.
+
+                          </small>
+
+                        </div>
+
+                      }
+
+                      @if (
+                        product.approvalStatus === 'Pending'
+                      ) {
+
+                        <small class="status-description">
+
+                          Awaiting administrator review
+
+                        </small>
+
+                      }
+
+                      @if (
+                        product.approvalStatus === 'Suspended'
+                      ) {
+
+                        <small class="status-description">
+
+                          Restricted by administrator
+
+                        </small>
+
+                      }
+
+                      @if (
+                        product.approvalStatus === 'Withdrawn'
+                      ) {
+
+                        <small class="status-description">
+
+                          Removed from marketplace
+
+                        </small>
+
+                      }
+
+                    </div>
+
+                  </td>
+
+                  <!-- PRODUCT VISIBILITY -->
+
+                  <td>
+
+                    @if (isProductActive(product)) {
+
+                      <span class="visibility-active">
+
+                        <span class="visibility-dot"></span>
+
+                        Active
+
+                      </span>
+
+                    } @else {
+
+                      <span class="visibility-hidden">
+
+                        <span class="visibility-dot"></span>
+
+                        Hidden
+
+                      </span>
+
+                    }
+
+                  </td>
+
+                  <!-- LAST UPDATED -->
+
+                  <td>
+
+                    <div class="date-info">
+
+                      <span>
+
+                        {{ (product.updatedAt
+                          || product.createdAt)
+                          | date:'mediumDate' }}
+
+                      </span>
+
+                      <small>
+
+                        {{ (product.updatedAt
+                          || product.createdAt)
+                          | date:'shortTime' }}
+
+                      </small>
+
+                    </div>
+
+                  </td>
+
+                  <!-- PRODUCT ACTIONS -->
+
+                  <td>
+
+                    <div class="product-actions">
+
+                      @if (canEditProduct(product)) {
+
+                        <button
+                          type="button"
+                          class="edit-button"
+                          [disabled]="isBusy()"
+                          (click)="editProduct(product)">
+
+                          {{ product.approvalStatus
+                            === 'Rejected'
+                            ? 'Edit & Resubmit'
+                            : 'Edit' }}
+
+                        </button>
+
+                      }
+
+                      @if (canWithdrawProduct(product)) {
+
+                        <button
+                          type="button"
+                          class="withdraw-button"
+                          [disabled]="isBusy()"
+                          (click)="openWithdrawDialog(product)">
+
+                          Withdraw
+
+                        </button>
+
+                      }
+
+                      @if (
+                        !canEditProduct(product) &&
+                        !canWithdrawProduct(product)
+                      ) {
+
+                        <span class="restricted-label">
+
+                          🔒 Restricted
+
+                        </span>
+
+                      }
+
+                    </div>
+
+                  </td>
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <!-- PAGINATION -->
+
+        <footer class="pagination-container">
+
+          <div class="pagination-summary">
+
+            Showing
+
+            <strong>{{ firstItem() }}</strong>
+
+            –
+
+            <strong>{{ lastItem() }}</strong>
+
+            of
+
+            <strong>{{ totalCount() }}</strong>
+
+            products
+
+          </div>
+
+          @if (totalPages() > 1) {
+
+            <nav
+              class="pagination"
+              aria-label="Product pagination">
+
+              <!-- FIRST PAGE -->
+
+              <button
+                type="button"
+                class="pagination-button"
+                aria-label="First page"
+                [disabled]="!canGoPrevious()"
+                (click)="goToPage(1)">
+
+                «
+
+              </button>
+
+              <!-- PREVIOUS PAGE -->
+
+              <button
+                type="button"
+                class="pagination-button"
+                aria-label="Previous page"
+                [disabled]="!canGoPrevious()"
+                (click)="previousPage()">
+
+                ‹
+
+              </button>
+
+              <!-- PAGE NUMBERS -->
+
+              @for (
+                pageNumber of visiblePages();
+                track pageNumber
+              ) {
+
+                <button
+                  type="button"
+                  class="pagination-button"
+                  [class.active]="pageNumber === page()"
+                  [attr.aria-current]="
+                    pageNumber === page()
+                      ? 'page'
+                      : null
+                  "
+                  [attr.aria-label]="'Page ' + pageNumber"
+                  [disabled]="isBusy()"
+                  (click)="goToPage(pageNumber)">
+
+                  {{ pageNumber }}
+
+                </button>
+
+              }
+
+              <!-- NEXT PAGE -->
+
+              <button
+                type="button"
+                class="pagination-button"
+                aria-label="Next page"
+                [disabled]="!canGoNext()"
+                (click)="nextPage()">
+
+                ›
+
+              </button>
+
+              <!-- LAST PAGE -->
+
+              <button
+                type="button"
+                class="pagination-button"
+                aria-label="Last page"
+                [disabled]="!canGoNext()"
+                (click)="goToPage(totalPages())">
+
+                »
+
+              </button>
+
+            </nav>
+
+          }
+
+        </footer>
+
+      </section>
+
+    }
+
+  }
+
+  <!-- MARKETPLACE INFORMATION -->
+
+  <section class="information-card">
+
+    <div class="information-icon">
+
+      ℹ
+
+    </div>
+
+    <div class="information-content">
+
+      <h3>Marketplace Product Guidelines</h3>
+
+      <p>
+
+        All new products require administrator approval
+        before they can become active marketplace listings.
+
+      </p>
+
+      <ul>
+
+        <li>
+
+          New products are submitted with
+          Pending approval status.
+
+        </li>
+
+        <li>
+
+          Updating an approved product will submit
+          it for administrator review again.
+
+        </li>
+
+        <li>
+
+          Rejected products can be corrected
+          and resubmitted.
+
+        </li>
+
+        <li>
+
+          Suspended products cannot be edited
+          or withdrawn by the seller.
+
+        </li>
+
+        <li>
+
+          Withdrawn products are retained
+          for marketplace records.
+
+        </li>
+
+      </ul>
+
+    </div>
+
+  </section>
+
+  <!-- WITHDRAW CONFIRMATION -->
+
+  @if (showWithdrawDialog()) {
+
+    @if (selectedProduct(); as product) {
+
+      <div class="dialog-overlay">
+
+        <section
+          class="confirmation-dialog"
+          role="dialog"
+          aria-labelledby="withdrawDialogTitle"
+          aria-describedby="withdrawDialogDescription"
+          (keydown.escape)="closeWithdrawDialog()">
+
+          <div class="dialog-header">
+
+            <div class="dialog-icon">
+
+              ⚠
+
+            </div>
+
+            <button
+              type="button"
+              class="dialog-close-button"
+              aria-label="Close confirmation"
+              [disabled]="withdrawing()"
+              (click)="closeWithdrawDialog()">
+
+              ×
+
+            </button>
+
+          </div>
+
+          <h2 id="withdrawDialogTitle">
+
+            Withdraw Product?
+
+          </h2>
+
+          <p id="withdrawDialogDescription">
+
+            Are you sure you want to withdraw
+            this product from the ShopSphere marketplace?
+
+          </p>
+
+          <div class="dialog-product">
+
+            <div class="dialog-product-image">
+
+              @if (product.imageUrl) {
+
+                <img
+                  [src]="product.imageUrl"
+                  [alt]="product.name">
+
+              } @else {
+
+                <span>📦</span>
+
+              }
+
+            </div>
+
+            <div class="dialog-product-details">
+
+              <strong>
+
+                {{ product.name }}
+
+              </strong>
+
+              <span>
+
+                {{ product.price
+                  | currency:'CAD':'symbol':'1.2-2' }}
+
+              </span>
+
+              <small>
+
+                {{ product.category }}
+
+              </small>
+
+            </div>
+
+          </div>
+
+          <div class="dialog-warning">
+
+            <strong>
+
+              Important
+
+            </strong>
+
+            <p>
+
+              This product will no longer be available
+              as an active marketplace listing.
+
+            </p>
+
+            <p>
+
+              Its record will be retained, but you
+              will not be able to edit or reactivate
+              it through the seller portal.
+
+            </p>
+
+          </div>
+
+          <div class="dialog-actions">
+
+            <button
+              type="button"
+              class="secondary-button"
+              [disabled]="withdrawing()"
+              (click)="closeWithdrawDialog()">
+
+              Cancel
+
+            </button>
+
+            <button
+              type="button"
+              class="danger-button"
+              [disabled]="isBusy()"
+              (click)="confirmWithdraw()">
+
+              @if (withdrawing()) {
+
+                <span class="button-spinner"></span>
+
+                Withdrawing...
+
+              } @else {
+
+                Confirm Withdrawal
+
+              }
+
+            </button>
+
+          </div>
+
+        </section>
+
+      </div>
+
+    }
+
+  }
+
+</div>

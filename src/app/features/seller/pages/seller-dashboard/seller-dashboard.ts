@@ -4,6 +4,7 @@ import {
   Component,
   OnInit,
   DestroyRef,
+  computed,
   inject,
   signal
 } from '@angular/core';
@@ -13,7 +14,8 @@ import { Router } from '@angular/router';
 import {
   forkJoin,
   finalize,
-  timeout
+  timeout,
+  TimeoutError
 } from 'rxjs';
 
 import {
@@ -53,9 +55,16 @@ export class SellerDashboard implements OnInit {
   private readonly sellerProductService =
     inject(SellerProductService);
 
-  private readonly authService = inject(AuthService);
-  private readonly router = inject(Router);
-  private readonly destroyRef = inject(DestroyRef);
+  private readonly authService =
+    inject(AuthService);
+
+  private readonly router =
+    inject(Router);
+
+  private readonly destroyRef =
+    inject(DestroyRef);
+
+  private readonly requestTimeout = 30000;
 
   // ==========================================
   // DASHBOARD STATE
@@ -78,6 +87,44 @@ export class SellerDashboard implements OnInit {
   readonly statistics =
     signal<SellerProductStatistics | null>(null);
 
+  private dashboardRequestInProgress = false;
+
+  // ==========================================
+  // COMPUTED PRODUCT STATISTICS
+  // ==========================================
+
+  readonly totalProducts = computed(() =>
+    this.statistics()?.totalProducts ?? 0
+  );
+
+  readonly approvedProducts = computed(() =>
+    this.statistics()?.approvedProducts ?? 0
+  );
+
+  readonly pendingProducts = computed(() =>
+    this.statistics()?.pendingProducts ?? 0
+  );
+
+  readonly rejectedProducts = computed(() =>
+    this.statistics()?.rejectedProducts ?? 0
+  );
+
+  readonly suspendedProducts = computed(() =>
+    this.statistics()?.suspendedProducts ?? 0
+  );
+
+  readonly withdrawnProducts = computed(() =>
+    this.statistics()?.withdrawnProducts ?? 0
+  );
+
+  readonly isBusy = computed(() =>
+    this.loading() || this.productsLoading()
+  );
+
+  readonly isApprovedSeller = computed(() =>
+    this.application()?.status === 'Approved'
+  );
+
   // ==========================================
   // BUSINESS INFORMATION
   // ==========================================
@@ -86,6 +133,7 @@ export class SellerDashboard implements OnInit {
 
     return this.application()?.businessName ||
       'My Business';
+
   }
 
   // ==========================================
@@ -95,6 +143,7 @@ export class SellerDashboard implements OnInit {
   ngOnInit(): void {
 
     this.loadSellerDashboard();
+
   }
 
   // ==========================================
@@ -102,6 +151,15 @@ export class SellerDashboard implements OnInit {
   // ==========================================
 
   loadSellerDashboard(): void {
+
+    if (
+      this.dashboardRequestInProgress ||
+      this.productsLoading()
+    ) {
+      return;
+    }
+
+    this.dashboardRequestInProgress = true;
 
     this.loading.set(true);
 
@@ -115,12 +173,16 @@ export class SellerDashboard implements OnInit {
     this.sellerService.getMyApplication()
       .pipe(
 
-        timeout(30000),
+        timeout(this.requestTimeout),
 
         takeUntilDestroyed(this.destroyRef),
 
         finalize(() => {
+
+          this.dashboardRequestInProgress = false;
+
           this.loading.set(false);
+
         })
 
       )
@@ -133,6 +195,7 @@ export class SellerDashboard implements OnInit {
             this.router.navigate(['/seller/apply']);
 
             return;
+
           }
 
           if (response.status !== 'Approved') {
@@ -140,29 +203,65 @@ export class SellerDashboard implements OnInit {
             this.router.navigate(['/seller/apply']);
 
             return;
+
           }
 
           this.application.set(response);
 
           this.loadProductOverview();
+
         },
 
         error: error => {
+
+          if (error instanceof TimeoutError) {
+
+            this.errorMessage.set(
+              'The server is taking too long to respond. Please try again.'
+            );
+
+            return;
+
+          }
+
+          if (error.status === 401) {
+
+            this.redirectToLogin();
+
+            return;
+
+          }
+
+          if (error.status === 403) {
+
+            this.errorMessage.set(
+              'Your account is not authorized to access the seller dashboard.'
+            );
+
+            return;
+
+          }
 
           if (error.status === 404) {
 
             this.router.navigate(['/seller/apply']);
 
             return;
+
           }
 
           this.errorMessage.set(
+
             error.error?.message ||
             error.error?.detail ||
             'Unable to load your seller dashboard.'
+
           );
+
         }
+
       });
+
   }
 
   // ==========================================
@@ -171,7 +270,10 @@ export class SellerDashboard implements OnInit {
 
   loadProductOverview(): void {
 
-    if (this.productsLoading()) {
+    if (
+      this.productsLoading() ||
+      !this.isApprovedSeller()
+    ) {
       return;
     }
 
@@ -190,12 +292,14 @@ export class SellerDashboard implements OnInit {
     })
       .pipe(
 
-        timeout(30000),
+        timeout(this.requestTimeout),
 
         takeUntilDestroyed(this.destroyRef),
 
         finalize(() => {
+
           this.productsLoading.set(false);
+
         })
 
       )
@@ -210,26 +314,55 @@ export class SellerDashboard implements OnInit {
           this.recentProducts.set(
             response.recentProducts
           );
+
         },
 
         error: error => {
 
+          if (error instanceof TimeoutError) {
+
+            this.productErrorMessage.set(
+              'Product information is taking too long to load. Please refresh and try again.'
+            );
+
+            return;
+
+          }
+
+          if (error.status === 401) {
+
+            this.redirectToLogin();
+
+            return;
+
+          }
+
           if (error.status === 403) {
+
+            this.statistics.set(null);
+            this.recentProducts.set([]);
+            this.application.set(null);
 
             this.productErrorMessage.set(
               'Your seller account is not authorized. Please verify your account status or log in again.'
             );
 
             return;
+
           }
 
           this.productErrorMessage.set(
+
             error.error?.message ||
             error.error?.detail ||
             'Unable to load your product information.'
+
           );
+
         }
+
       });
+
   }
 
   // ==========================================
@@ -238,14 +371,12 @@ export class SellerDashboard implements OnInit {
 
   refreshDashboard(): void {
 
-    if (
-      this.loading() ||
-      this.productsLoading()
-    ) {
+    if (this.isBusy()) {
       return;
     }
 
     this.loadSellerDashboard();
+
   }
 
   // ==========================================
@@ -254,7 +385,7 @@ export class SellerDashboard implements OnInit {
 
   getStatusClass(status?: string): string {
 
-    switch (status?.toLowerCase()) {
+    switch (status?.trim().toLowerCase()) {
 
       case 'approved':
         return 'status-approved';
@@ -265,12 +396,41 @@ export class SellerDashboard implements OnInit {
       case 'rejected':
         return 'status-rejected';
 
+      case 'suspended':
+        return 'status-suspended';
+
       case 'withdrawn':
         return 'status-withdrawn';
 
       default:
         return 'status-unknown';
+
     }
+
+  }
+
+  // ==========================================
+  // PRODUCT EDIT PERMISSION
+  // ==========================================
+
+  canEditProduct(product: SellerProduct): boolean {
+
+    if (!this.isApprovedSeller()) {
+      return false;
+    }
+
+    switch (product.approvalStatus) {
+
+      case 'Pending':
+      case 'Approved':
+      case 'Rejected':
+        return true;
+
+      default:
+        return false;
+
+    }
+
   }
 
   // ==========================================
@@ -279,9 +439,14 @@ export class SellerDashboard implements OnInit {
 
   manageProducts(): void {
 
+    if (!this.isApprovedSeller()) {
+      return;
+    }
+
     this.router.navigate([
       '/seller/products'
     ]);
+
   }
 
   // ==========================================
@@ -290,9 +455,14 @@ export class SellerDashboard implements OnInit {
 
   addProduct(): void {
 
+    if (!this.isApprovedSeller()) {
+      return;
+    }
+
     this.router.navigate([
       '/seller/products/new'
     ]);
+
   }
 
   // ==========================================
@@ -301,11 +471,29 @@ export class SellerDashboard implements OnInit {
 
   editProduct(id: string): void {
 
+    if (!this.isApprovedSeller()) {
+      return;
+    }
+
+    const product = this.recentProducts()
+      .find(item => item.id === id);
+
+    if (!product || !this.canEditProduct(product)) {
+
+      this.productErrorMessage.set(
+        'This product is unavailable for editing.'
+      );
+
+      return;
+
+    }
+
     this.router.navigate([
       '/seller/products',
       id,
       'edit'
     ]);
+
   }
 
   // ==========================================
@@ -314,14 +502,41 @@ export class SellerDashboard implements OnInit {
 
   viewProductsByStatus(status: string): void {
 
+    if (!this.isApprovedSeller()) {
+      return;
+    }
+
     this.router.navigate(
+
       ['/seller/products'],
+
       {
         queryParams: {
           approvalStatus: status
         }
       }
+
     );
+
+  }
+
+  // ==========================================
+  // REDIRECT TO LOGIN
+  // ==========================================
+
+  private redirectToLogin(): void {
+
+    this.authService.logout();
+
+    this.router.navigate(
+      ['/login'],
+      {
+        queryParams: {
+          returnUrl: '/seller/dashboard'
+        }
+      }
+    );
+
   }
 
   // ==========================================
@@ -331,5 +546,7 @@ export class SellerDashboard implements OnInit {
   logout(): void {
 
     this.authService.logout();
+
   }
+
 }

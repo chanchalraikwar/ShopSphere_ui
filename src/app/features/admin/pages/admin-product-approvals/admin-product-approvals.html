@@ -1,0 +1,1612 @@
+
+<div class="admin-approvals-page">
+
+  <!-- PAGE HEADER -->
+
+  <header class="page-header">
+
+    <div>
+
+      <span class="eyebrow">
+        SHOPSPHERE MANAGEMENT
+      </span>
+
+      <h1>Product Approvals</h1>
+
+      <p>
+        Review, approve and manage marketplace
+        product submissions.
+      </p>
+
+    </div>
+
+    <div class="header-actions">
+
+      <button
+        type="button"
+        class="secondary-button"
+        [disabled]="isBusy()"
+        (click)="backToDashboard()">
+
+        ← Dashboard
+
+      </button>
+
+      <button
+        type="button"
+        class="primary-button"
+        [disabled]="isBusy()"
+        (click)="refreshProducts()">
+
+        ↻ Refresh
+
+      </button>
+
+    </div>
+
+  </header>
+
+  <!-- SUCCESS MESSAGE -->
+
+  @if (successMessage()) {
+
+    <div class="success-card" role="status">
+
+      <div class="message-content">
+
+        <span class="message-icon">✓</span>
+
+        <span>{{ successMessage() }}</span>
+
+      </div>
+
+      <button
+        type="button"
+        class="dismiss-button"
+        aria-label="Dismiss success message"
+        (click)="dismissSuccess()">
+
+        ×
+
+      </button>
+
+    </div>
+
+  }
+
+  <!-- ERROR MESSAGE -->
+
+  @if (errorMessage()) {
+
+    <div class="error-card" role="alert">
+
+      <div class="message-content">
+
+        <span class="message-icon">!</span>
+
+        <span>{{ errorMessage() }}</span>
+
+      </div>
+
+      <div class="message-actions">
+
+        <button
+          type="button"
+          class="secondary-button"
+          [disabled]="isBusy()"
+          (click)="refreshProducts()">
+
+          Retry
+
+        </button>
+
+        <button
+          type="button"
+          class="dismiss-button"
+          aria-label="Dismiss error message"
+          (click)="dismissError()">
+
+          ×
+
+        </button>
+
+      </div>
+
+    </div>
+
+  }
+
+  <!-- SUMMARY CARDS -->
+
+  <section class="summary-grid">
+
+    <article class="summary-card">
+
+      <div class="summary-icon blue">
+        📦
+      </div>
+
+      <div class="summary-content">
+
+        <span>Matching Products</span>
+
+        <strong>
+
+          {{ loading() || errorMessage()
+            ? '—'
+            : totalCount() }}
+
+        </strong>
+
+        <small>
+          Products matching current filters
+        </small>
+
+      </div>
+
+    </article>
+
+    <article class="summary-card">
+
+      <div class="summary-icon orange">
+        ⏳
+      </div>
+
+      <div class="summary-content">
+
+        <span>Current Filter</span>
+
+        <strong class="filter-summary">
+
+          {{ selectedStatus() }}
+
+        </strong>
+
+        <small>
+          Selected approval status
+        </small>
+
+      </div>
+
+    </article>
+
+    <article class="summary-card">
+
+      <div class="summary-icon green">
+        🛡
+      </div>
+
+      <div class="summary-content">
+
+        <span>Review Access</span>
+
+        <strong>Admin</strong>
+
+        <small>
+          Marketplace product management
+        </small>
+
+      </div>
+
+    </article>
+
+  </section>
+
+  <!-- FILTER PANEL -->
+
+  <section class="filter-panel">
+
+    <div class="filter-heading">
+
+      <div>
+
+        <h2>Filter Products</h2>
+
+        <p>
+          Search and filter marketplace submissions.
+        </p>
+
+      </div>
+
+      <button
+        type="button"
+        class="text-button"
+        [disabled]="reviewing() || detailsLoading()"
+        (click)="resetFilters()">
+
+        Reset Filters
+
+      </button>
+
+    </div>
+
+    <div class="filter-grid">
+
+      <!-- SEARCH -->
+
+      <div class="filter-field search-field">
+
+        <label for="productSearch">
+          Search Products
+        </label>
+
+        <form
+          class="search-control"
+          (ngSubmit)="searchProducts()">
+
+          <div class="search-input-wrapper">
+
+            <span class="search-icon">⌕</span>
+
+            <input
+              id="productSearch"
+              type="search"
+              name="productSearch"
+              placeholder="Search by product name or category..."
+              [ngModel]="search()"
+              (ngModelChange)="onSearchChange($event)"
+              [disabled]="reviewing() || detailsLoading()">
+
+            @if (search()) {
+
+              <button
+                type="button"
+                class="clear-search-button"
+                aria-label="Clear search"
+                [disabled]="reviewing() || detailsLoading()"
+                (click)="clearSearch()">
+
+                ×
+
+              </button>
+
+            }
+
+          </div>
+
+          <button
+            type="submit"
+            class="primary-button"
+            [disabled]="reviewing() || detailsLoading()">
+
+            Search
+
+          </button>
+
+        </form>
+
+      </div>
+
+      <!-- APPROVAL STATUS FILTER -->
+
+      <div class="filter-field">
+
+        <label for="approvalStatus">
+          Approval Status
+        </label>
+
+        <select
+          id="approvalStatus"
+          [ngModel]="selectedStatus()"
+          (ngModelChange)="onStatusChange($event)"
+          [disabled]="reviewing() || detailsLoading()">
+
+          @for (
+            status of approvalStatuses;
+            track status
+          ) {
+
+            <option [value]="status">
+
+              {{ status === 'All'
+                ? 'All Statuses'
+                : status }}
+
+            </option>
+
+          }
+
+        </select>
+
+      </div>
+
+      <!-- PAGE SIZE -->
+
+      <div class="filter-field">
+
+        <label for="pageSize">
+          Items Per Page
+        </label>
+
+        <select
+          id="pageSize"
+          [ngModel]="pageSize()"
+          (ngModelChange)="onPageSizeChange($event)"
+          [disabled]="reviewing() || detailsLoading()">
+
+          @for (
+            size of pageSizeOptions;
+            track size
+          ) {
+
+            <option [ngValue]="size">
+
+              {{ size }} Products
+
+            </option>
+
+          }
+
+        </select>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- LOADING STATE -->
+
+  @if (loading()) {
+
+    <section class="loading-card" role="status">
+
+      <div class="spinner"></div>
+
+      <div>
+
+        <strong>Loading marketplace products...</strong>
+
+        <p>
+          Please wait while product submissions
+          are retrieved.
+        </p>
+
+      </div>
+
+    </section>
+
+  }
+
+  <!-- EMPTY STATE -->
+
+  @if (
+    !loading() &&
+    !errorMessage() &&
+    !hasProducts()
+  ) {
+
+    <section class="empty-card">
+
+      <div class="empty-icon">
+
+        {{ selectedStatus() === 'Pending'
+          ? '✓'
+          : '📦' }}
+
+      </div>
+
+      <h2>
+
+        {{ selectedStatus() === 'Pending' && !search()
+          ? 'No Pending Products'
+          : 'No Products Found' }}
+
+      </h2>
+
+      <p>
+
+        {{ selectedStatus() === 'Pending' && !search()
+          ? 'There are currently no products waiting for administrator approval.'
+          : 'No products match your selected search and filters.' }}
+
+      </p>
+
+      <div class="empty-actions">
+
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="resetFilters()">
+
+          Reset Filters
+
+        </button>
+
+        <button
+          type="button"
+          class="primary-button"
+          (click)="onStatusChange('All')">
+
+          View All Products
+
+        </button>
+
+      </div>
+
+    </section>
+
+  }
+
+  <!-- PRODUCT TABLE -->
+
+  @if (!loading() && hasProducts()) {
+
+    <section class="table-card">
+
+      <div class="table-heading">
+
+        <div>
+
+          <h2>Marketplace Products</h2>
+
+          <p>
+            Review product information and
+            approval status.
+          </p>
+
+        </div>
+
+        <span class="result-count">
+
+          {{ totalCount() }}
+
+          {{ totalCount() === 1
+            ? 'Product'
+            : 'Products' }}
+
+        </span>
+
+      </div>
+
+      <div class="table-responsive">
+
+        <table class="products-table">
+
+          <thead>
+
+            <tr>
+
+              <th scope="col">Product</th>
+
+              <th scope="col">Source</th>
+
+              <th scope="col">Category</th>
+
+              <th scope="col">Price</th>
+
+              <th scope="col">Inventory</th>
+
+              <th scope="col">Approval Status</th>
+
+              <th scope="col">Visibility</th>
+
+              <th scope="col">Last Updated</th>
+
+              <th scope="col">Actions</th>
+
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            @for (
+              product of products();
+              track product.id
+            ) {
+
+              <tr>
+
+                <!-- PRODUCT INFORMATION -->
+
+                <td>
+
+                  <div class="product-info">
+
+                    <div class="product-image">
+
+                      @if (product.imageUrl) {
+
+                        <img
+                          [src]="product.imageUrl"
+                          [alt]="product.name"
+                          loading="lazy">
+
+                      } @else {
+
+                        <span class="product-placeholder">
+                          📦
+                        </span>
+
+                      }
+
+                    </div>
+
+                    <div class="product-details">
+
+                      <strong class="product-name">
+
+                        {{ product.name }}
+
+                      </strong>
+
+                      <small class="product-description">
+
+                        {{ product.description }}
+
+                      </small>
+
+                      @if (isFeaturedProduct(product)) {
+
+                        <span class="featured-badge">
+
+                          ★ Featured
+
+                        </span>
+
+                      }
+
+                    </div>
+
+                  </div>
+
+                </td>
+
+                <!-- PRODUCT SOURCE -->
+
+                <td>
+
+                  <div class="source-info">
+
+                    <span
+                      class="source-badge"
+                      [class.source-seller]="isSellerProduct(product)"
+                      [class.source-platform]="isPlatformProduct(product)">
+
+                      {{ getProductSource(product) }}
+
+                    </span>
+
+                    @if (isSellerProduct(product)) {
+
+                      <small
+                        class="seller-id"
+                        [title]="product.sellerId ?? ''">
+
+                        Seller ID:
+                        {{ product.sellerId | slice:0:8 }}...
+
+                      </small>
+
+                    }
+
+                  </div>
+
+                </td>
+
+                <!-- CATEGORY -->
+
+                <td>
+
+                  <span class="category-badge">
+
+                    {{ product.category }}
+
+                  </span>
+
+                </td>
+
+                <!-- PRICE -->
+
+                <td>
+
+                  <strong class="price-cell">
+
+                    {{ product.price
+                      | currency:'CAD':'symbol':'1.2-2' }}
+
+                  </strong>
+
+                </td>
+
+                <!-- INVENTORY -->
+
+                <td>
+
+                  <div class="inventory-info">
+
+                    <strong
+                      class="stock-quantity"
+                      [ngClass]="getStockClass(product.stockQuantity)">
+
+                      {{ product.stockQuantity }}
+
+                    </strong>
+
+                    <span
+                      class="stock-label"
+                      [ngClass]="getStockClass(product.stockQuantity)">
+
+                      {{ getStockLabel(product.stockQuantity) }}
+
+                    </span>
+
+                  </div>
+
+                </td>
+
+                <!-- APPROVAL STATUS -->
+
+                <td>
+
+                  <div class="approval-info">
+
+                    <span
+                      class="status-badge"
+                      [ngClass]="getStatusClass(getProductStatus(product))">
+
+                      {{ getProductStatus(product) }}
+
+                    </span>
+
+                    <small class="status-description">
+
+                      {{ getStatusDescription(product) }}
+
+                    </small>
+
+                    @if (
+                      getProductStatus(product) === 'Rejected' &&
+                      product.rejectionReason
+                    ) {
+
+                      <div class="rejection-reason">
+
+                        <strong>Rejection Reason</strong>
+
+                        <p>
+                          {{ product.rejectionReason }}
+                        </p>
+
+                      </div>
+
+                    }
+
+                  </div>
+
+                </td>
+
+                <!-- VISIBILITY -->
+
+                <td>
+
+                  @if (isProductActive(product)) {
+
+                    <span class="visibility-active">
+
+                      <span class="visibility-dot"></span>
+
+                      Active
+
+                    </span>
+
+                  } @else {
+
+                    <span class="visibility-hidden">
+
+                      <span class="visibility-dot"></span>
+
+                      Hidden
+
+                    </span>
+
+                  }
+
+                </td>
+
+                <!-- DATE -->
+
+                <td>
+
+                  <div class="date-info">
+
+                    <span>
+
+                      {{ (product.updatedAt || product.createdAt)
+                        | date:'mediumDate' }}
+
+                    </span>
+
+                    <small>
+
+                      {{ (product.updatedAt || product.createdAt)
+                        | date:'shortTime' }}
+
+                    </small>
+
+                  </div>
+
+                </td>
+
+                <!-- ACTIONS -->
+
+                <td>
+
+                  <div class="product-actions">
+
+                    <button
+                      type="button"
+                      class="view-button"
+                      [disabled]="isBusy()"
+                      (click)="openProductDetails(product)">
+
+                      View Details
+
+                    </button>
+
+                    @if (canReviewProduct(product)) {
+
+                      <button
+                        type="button"
+                        class="approve-button"
+                        [disabled]="isBusy()"
+                        (click)="openApproveDialog(product)">
+
+                        ✓ Approve
+
+                      </button>
+
+                      <button
+                        type="button"
+                        class="reject-button"
+                        [disabled]="isBusy()"
+                        (click)="openRejectDialog(product)">
+
+                        × Reject
+
+                      </button>
+
+                    } @else {
+
+                      <span class="restricted-label">
+
+                        {{ isPlatformProduct(product)
+                          ? 'Platform Product'
+                          : 'No Review Required' }}
+
+                      </span>
+
+                    }
+
+                  </div>
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- PAGINATION -->
+
+      <footer class="pagination-container">
+
+        <div class="pagination-summary">
+
+          Showing
+
+          <strong>{{ firstItem() }}</strong>
+
+          to
+
+          <strong>{{ lastItem() }}</strong>
+
+          of
+
+          <strong>{{ totalCount() }}</strong>
+
+          products
+
+        </div>
+
+        @if (totalPages() > 1) {
+
+          <nav
+            class="pagination"
+            aria-label="Product pagination">
+
+            <button
+              type="button"
+              class="pagination-button"
+              [disabled]="!canGoPrevious()"
+              (click)="previousPage()">
+
+              ← Previous
+
+            </button>
+
+            @for (
+              pageNumber of visiblePages();
+              track pageNumber
+            ) {
+
+              <button
+                type="button"
+                class="pagination-button"
+                [class.active]="pageNumber === page()"
+                [attr.aria-current]="
+                  pageNumber === page() ? 'page' : null
+                "
+                [disabled]="isBusy()"
+                (click)="goToPage(pageNumber)">
+
+                {{ pageNumber }}
+
+              </button>
+
+            }
+
+            <button
+              type="button"
+              class="pagination-button"
+              [disabled]="!canGoNext()"
+              (click)="nextPage()">
+
+              Next →
+
+            </button>
+
+          </nav>
+
+        }
+
+      </footer>
+
+    </section>
+
+  }
+
+  <!-- APPROVAL POLICY -->
+
+  <section class="information-card">
+
+    <div class="information-icon">
+      ℹ
+    </div>
+
+    <div class="information-content">
+
+      <h3>Marketplace Approval Policy</h3>
+
+      <p>
+        Seller products must be reviewed before
+        becoming active marketplace listings.
+      </p>
+
+      <ul>
+
+        <li>
+          Only pending seller products can be
+          approved or rejected.
+        </li>
+
+        <li>
+          Approved products become active and
+          eligible for marketplace sales.
+        </li>
+
+        <li>
+          Rejected products remain hidden and
+          require a rejection reason.
+        </li>
+
+        <li>
+          Sellers can correct rejected products
+          and resubmit them for approval.
+        </li>
+
+        <li>
+          Changes to approved seller products
+          require another approval.
+        </li>
+
+        <li>
+          ShopSphere platform products are managed
+          separately from seller submissions.
+        </li>
+
+      </ul>
+
+    </div>
+
+  </section>
+
+  <!-- ====================================== -->
+  <!-- PRODUCT DETAILS DIALOG                 -->
+  <!-- ====================================== -->
+
+  @if (showDetailsDialog()) {
+
+    @if (selectedProduct(); as product) {
+
+      <div class="dialog-overlay">
+
+        <section
+          class="details-dialog"
+          role="dialog"
+          aria-labelledby="productDetailsTitle"
+          (keydown.escape)="closeProductDetails()">
+
+          <header class="dialog-header">
+
+            <div>
+
+              <span class="eyebrow">
+                PRODUCT REVIEW
+              </span>
+
+              <h2 id="productDetailsTitle">
+                Product Details
+              </h2>
+
+            </div>
+
+            <button
+              type="button"
+              class="dialog-close-button"
+              aria-label="Close product details"
+              [disabled]="detailsLoading() || reviewing()"
+              (click)="closeProductDetails()">
+
+              ×
+
+            </button>
+
+          </header>
+
+          @if (detailsLoading()) {
+
+            <div class="dialog-loading" role="status">
+
+              <div class="spinner"></div>
+
+              <p>
+                Loading latest product information...
+              </p>
+
+            </div>
+
+          } @else {
+
+            <!-- DETAILS ERROR -->
+
+            @if (dialogError()) {
+
+              <div class="dialog-error" role="alert">
+
+                <strong>
+                  Unable to refresh product details
+                </strong>
+
+                <p>{{ dialogError() }}</p>
+
+                <p>
+                  The information below may be outdated.
+                  Close this dialog and refresh the list
+                  before reviewing.
+                </p>
+
+              </div>
+
+            }
+
+            <!-- PRODUCT OVERVIEW -->
+
+            <div class="details-product-overview">
+
+              <div class="details-product-image">
+
+                @if (product.imageUrl) {
+
+                  <img
+                    [src]="product.imageUrl"
+                    [alt]="product.name">
+
+                } @else {
+
+                  <div class="details-image-placeholder">
+                    📦
+                  </div>
+
+                }
+
+              </div>
+
+              <div class="details-product-content">
+
+                <span class="category-badge">
+
+                  {{ product.category }}
+
+                </span>
+
+                <h3>{{ product.name }}</h3>
+
+                <strong class="details-price">
+
+                  {{ product.price
+                    | currency:'CAD':'symbol':'1.2-2' }}
+
+                </strong>
+
+                <span
+                  class="status-badge"
+                  [ngClass]="getStatusClass(getProductStatus(product))">
+
+                  {{ getProductStatus(product) }}
+
+                </span>
+
+                @if (isFeaturedProduct(product)) {
+
+                  <span class="featured-badge">
+
+                    ★ Featured Product
+
+                  </span>
+
+                }
+
+              </div>
+
+            </div>
+
+            <!-- DESCRIPTION -->
+
+            <section class="details-section">
+
+              <h3>Product Description</h3>
+
+              <p class="full-description">
+
+                {{ product.description
+                  || 'No description provided.' }}
+
+              </p>
+
+            </section>
+
+            <!-- PRODUCT INFORMATION -->
+
+            <section class="details-section">
+
+              <h3>Product Information</h3>
+
+              <div class="details-grid">
+
+                <div class="detail-item">
+
+                  <span>Product ID</span>
+
+                  <strong>{{ product.id }}</strong>
+
+                </div>
+
+                <div class="detail-item">
+
+                  <span>Product Source</span>
+
+                  <strong>
+
+                    {{ getProductSource(product) }}
+
+                  </strong>
+
+                </div>
+
+                @if (isSellerProduct(product)) {
+
+                  <div class="detail-item">
+
+                    <span>Seller ID</span>
+
+                    <strong>{{ product.sellerId }}</strong>
+
+                  </div>
+
+                }
+
+                <div class="detail-item">
+
+                  <span>Category</span>
+
+                  <strong>{{ product.category }}</strong>
+
+                </div>
+
+                <div class="detail-item">
+
+                  <span>Stock Quantity</span>
+
+                  <strong
+                    [ngClass]="getStockClass(product.stockQuantity)">
+
+                    {{ product.stockQuantity }} units
+
+                  </strong>
+
+                </div>
+
+                <div class="detail-item">
+
+                  <span>Inventory Status</span>
+
+                  <strong
+                    [ngClass]="getStockClass(product.stockQuantity)">
+
+                    {{ getStockLabel(product.stockQuantity) }}
+
+                  </strong>
+
+                </div>
+
+                <div class="detail-item">
+
+                  <span>Marketplace Visibility</span>
+
+                  <strong>
+
+                    {{ isProductActive(product)
+                      ? 'Active'
+                      : 'Hidden' }}
+
+                  </strong>
+
+                </div>
+
+                <div class="detail-item">
+
+                  <span>Created Date</span>
+
+                  <strong>
+
+                    {{ product.createdAt
+                      | date:'medium' }}
+
+                  </strong>
+
+                </div>
+
+                <div class="detail-item">
+
+                  <span>Last Updated</span>
+
+                  <strong>
+
+                    {{ product.updatedAt
+                      ? (product.updatedAt | date:'medium')
+                      : 'Not updated' }}
+
+                  </strong>
+
+                </div>
+
+              </div>
+
+            </section>
+
+            <!-- APPROVAL INFORMATION -->
+
+            <section class="details-section">
+
+              <h3>Approval Information</h3>
+
+              <div class="details-grid">
+
+                <div class="detail-item">
+
+                  <span>Approval Status</span>
+
+                  <div>
+
+                    <span
+                      class="status-badge"
+                      [ngClass]="getStatusClass(getProductStatus(product))">
+
+                      {{ getProductStatus(product) }}
+
+                    </span>
+
+                  </div>
+
+                </div>
+
+                @if (product.approvedAtUtc) {
+
+                  <div class="detail-item">
+
+                    <span>Approved Date</span>
+
+                    <strong>
+
+                      {{ product.approvedAtUtc
+                        | date:'medium' }}
+
+                    </strong>
+
+                  </div>
+
+                }
+
+                @if (product.approvedByUserId) {
+
+                  <div class="detail-item">
+
+                    <span>Approved By User ID</span>
+
+                    <strong>
+
+                      {{ product.approvedByUserId }}
+
+                    </strong>
+
+                  </div>
+
+                }
+
+                <div class="detail-item">
+
+                  <span>Featured Product</span>
+
+                  <strong>
+
+                    {{ isFeaturedProduct(product)
+                      ? 'Yes'
+                      : 'No' }}
+
+                  </strong>
+
+                </div>
+
+                @if (product.featuredUntilUtc) {
+
+                  <div class="detail-item">
+
+                    <span>Featured Until</span>
+
+                    <strong>
+
+                      {{ product.featuredUntilUtc
+                        | date:'medium' }}
+
+                    </strong>
+
+                  </div>
+
+                }
+
+              </div>
+
+              @if (product.rejectionReason) {
+
+                <div class="details-rejection-card">
+
+                  <h4>Rejection Reason</h4>
+
+                  <p>{{ product.rejectionReason }}</p>
+
+                </div>
+
+              }
+
+            </section>
+
+            <!-- DETAILS ACTIONS -->
+
+            <footer class="dialog-actions">
+
+              <button
+                type="button"
+                class="secondary-button"
+                (click)="closeProductDetails()">
+
+                Close
+
+              </button>
+
+              @if (
+                canReviewProduct(product) &&
+                !dialogError()
+              ) {
+
+                <button
+                  type="button"
+                  class="reject-button"
+                  [disabled]="isBusy()"
+                  (click)="openRejectDialog(product)">
+
+                  Reject Product
+
+                </button>
+
+                <button
+                  type="button"
+                  class="approve-button"
+                  [disabled]="isBusy()"
+                  (click)="openApproveDialog(product)">
+
+                  Approve Product
+
+                </button>
+
+              }
+
+            </footer>
+
+          }
+
+        </section>
+
+      </div>
+
+    }
+
+  }
+
+  <!-- ====================================== -->
+  <!-- APPROVE / REJECT CONFIRMATION DIALOG    -->
+  <!-- ====================================== -->
+
+  @if (showReviewDialog()) {
+
+    @if (selectedProduct(); as product) {
+
+      <div class="dialog-overlay">
+
+        <section
+          class="review-dialog"
+          role="dialog"
+          aria-labelledby="reviewDialogTitle"
+          (keydown.escape)="closeReviewDialog()">
+
+          <header class="dialog-header">
+
+            <div
+              class="dialog-icon"
+              [class.approve-icon]="isApproveAction()"
+              [class.reject-icon]="isRejectAction()">
+
+              {{ isApproveAction() ? '✓' : '!' }}
+
+            </div>
+
+            <button
+              type="button"
+              class="dialog-close-button"
+              aria-label="Close review dialog"
+              [disabled]="reviewing()"
+              (click)="closeReviewDialog()">
+
+              ×
+
+            </button>
+
+          </header>
+
+          <h2 id="reviewDialogTitle">
+
+            {{ reviewDialogTitle() }}
+
+          </h2>
+
+          <p class="dialog-description">
+
+            {{ isApproveAction()
+              ? 'Confirm that this product meets ShopSphere marketplace requirements.'
+              : 'Provide a reason explaining why this product cannot be approved.' }}
+
+          </p>
+
+          <!-- SELECTED PRODUCT -->
+
+          <div class="dialog-product">
+
+            <div class="dialog-product-image">
+
+              @if (product.imageUrl) {
+
+                <img
+                  [src]="product.imageUrl"
+                  [alt]="product.name">
+
+              } @else {
+
+                <span>📦</span>
+
+              }
+
+            </div>
+
+            <div class="dialog-product-details">
+
+              <strong>{{ product.name }}</strong>
+
+              <span>{{ product.category }}</span>
+
+              <small>
+
+                {{ product.price
+                  | currency:'CAD':'symbol':'1.2-2' }}
+
+                · {{ product.stockQuantity }} units
+
+              </small>
+
+              <div>
+
+                <span class="status-badge status-pending">
+
+                  Pending
+
+                </span>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- REVIEW ERROR -->
+
+          @if (dialogError()) {
+
+            <div class="dialog-error" role="alert">
+
+              <span>{{ dialogError() }}</span>
+
+              <button
+                type="button"
+                class="dismiss-button"
+                aria-label="Dismiss review error"
+                [disabled]="reviewing()"
+                (click)="dismissDialogError()">
+
+                ×
+
+              </button>
+
+            </div>
+
+          }
+
+          <!-- APPROVAL WARNING -->
+
+          @if (isApproveAction()) {
+
+            <div class="dialog-notice approve-notice">
+
+              <strong>Approval Confirmation</strong>
+
+              <p>
+                This product will be marked as Approved
+                and active, making it eligible for
+                marketplace sales.
+              </p>
+
+            </div>
+
+          }
+
+          <!-- REJECTION FORM -->
+
+          <form (ngSubmit)="confirmReview()">
+
+            @if (isRejectAction()) {
+
+              <div class="rejection-form">
+
+                <label for="rejectionReason">
+
+                  Rejection Reason
+                  <span class="required">*</span>
+
+                </label>
+
+                <textarea
+                  id="rejectionReason"
+                  name="rejectionReason"
+                  rows="5"
+                  maxlength="1000"
+                  required
+                  placeholder="Explain what the seller needs to correct..."
+                  [ngModel]="rejectionReason()"
+                  (ngModelChange)="onRejectionReasonChange($event)"
+                  [disabled]="reviewing()"
+                  aria-describedby="rejectionHelp">
+                </textarea>
+
+                <div
+                  class="field-footer"
+                  id="rejectionHelp">
+
+                  <span class="field-hint">
+
+                    This reason will be visible
+                    to the seller.
+
+                  </span>
+
+                  <span class="character-count">
+
+                    {{ rejectionReasonLength() }}/1000
+
+                  </span>
+
+                </div>
+
+              </div>
+
+              <div class="dialog-notice reject-notice">
+
+                <strong>Rejection Confirmation</strong>
+
+                <p>
+                  The product will remain hidden from
+                  customers. The seller can update
+                  the product and resubmit it.
+                </p>
+
+              </div>
+
+            }
+
+            <!-- CONFIRMATION BUTTONS -->
+
+            <footer class="dialog-actions">
+
+              <button
+                type="button"
+                class="secondary-button"
+                [disabled]="reviewing()"
+                (click)="closeReviewDialog()">
+
+                Cancel
+
+              </button>
+
+              <button
+                type="submit"
+                [class.approve-button]="isApproveAction()"
+                [class.reject-button]="isRejectAction()"
+                [disabled]="!canSubmitReview()">
+
+                @if (reviewing()) {
+
+                  <span class="button-spinner"></span>
+
+                }
+
+                {{ reviewButtonText() }}
+
+              </button>
+
+            </footer>
+
+          </form>
+
+        </section>
+
+      </div>
+
+    }
+
+  }
+
+</div>
+

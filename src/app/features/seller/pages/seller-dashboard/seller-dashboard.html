@@ -1,3 +1,4 @@
+
 <div class="seller-dashboard">
 
   <!-- DASHBOARD HEADER -->
@@ -5,6 +6,7 @@
   <div class="dashboard-header">
 
     <div>
+
       <span class="eyebrow">
         SHOPSPHERE SELLER CENTER
       </span>
@@ -14,11 +16,12 @@
       <p>
         Manage your marketplace business from one place.
       </p>
+
     </div>
 
     <div class="header-actions">
 
-      @if (application()?.status === 'Approved') {
+      @if (isApprovedSeller()) {
 
         <span class="approved-badge">
           <span class="status-dot"></span>
@@ -30,7 +33,7 @@
       <button
         type="button"
         class="refresh-button"
-        [disabled]="loading() || productsLoading()"
+        [disabled]="isBusy()"
         (click)="refreshDashboard()">
 
         ↻ Refresh
@@ -54,7 +57,7 @@
 
   @if (loading()) {
 
-    <div class="loading-card">
+    <div class="loading-card" role="status">
 
       <div class="spinner"></div>
 
@@ -70,14 +73,37 @@
 
   @if (errorMessage()) {
 
-    <div class="error-card">
+    <div class="error-card" role="alert">
 
       <span>{{ errorMessage() }}</span>
 
       <button
         type="button"
         class="secondary-button"
+        [disabled]="isBusy()"
         (click)="loadSellerDashboard()">
+
+        Try Again
+
+      </button>
+
+    </div>
+
+  }
+
+  <!-- PRODUCT ERROR -->
+
+  @if (productErrorMessage()) {
+
+    <div class="error-card" role="alert">
+
+      <span>{{ productErrorMessage() }}</span>
+
+      <button
+        type="button"
+        class="secondary-button"
+        [disabled]="isBusy()"
+        (click)="refreshDashboard()">
 
         Try Again
 
@@ -157,30 +183,11 @@
 
         @if (productsLoading()) {
 
-          <div class="loading-card">
+          <div class="loading-card" role="status">
 
             <div class="spinner"></div>
 
             Loading product statistics...
-
-          </div>
-
-        }
-
-        @if (productErrorMessage()) {
-
-          <div class="error-card">
-
-            <span>{{ productErrorMessage() }}</span>
-
-            <button
-              type="button"
-              class="secondary-button"
-              (click)="loadProductOverview()">
-
-              Try Again
-
-            </button>
 
           </div>
 
@@ -200,7 +207,7 @@
             <span>Total Products</span>
 
             <strong>
-              {{ statistics()?.totalProducts ?? '—' }}
+              {{ statistics() ? totalProducts() : '—' }}
             </strong>
 
             <small>All product listings</small>
@@ -219,7 +226,7 @@
             <span>Approved Products</span>
 
             <strong class="green-text">
-              {{ statistics()?.approvedProducts ?? '—' }}
+              {{ statistics() ? approvedProducts() : '—' }}
             </strong>
 
             <small>Approved by administrator</small>
@@ -238,7 +245,7 @@
             <span>Pending Approval</span>
 
             <strong class="orange-text">
-              {{ statistics()?.pendingProducts ?? '—' }}
+              {{ statistics() ? pendingProducts() : '—' }}
             </strong>
 
             <small>Awaiting admin review</small>
@@ -257,10 +264,29 @@
             <span>Rejected Products</span>
 
             <strong class="red-text">
-              {{ statistics()?.rejectedProducts ?? '—' }}
+              {{ statistics() ? rejectedProducts() : '—' }}
             </strong>
 
             <small>Require corrections</small>
+
+          </button>
+
+          <!-- SUSPENDED PRODUCTS -->
+
+          <button
+            type="button"
+            class="stat-card clickable"
+            (click)="viewProductsByStatus('Suspended')">
+
+            <div class="stat-icon orange">⚠</div>
+
+            <span>Suspended Products</span>
+
+            <strong class="orange-text">
+              {{ statistics()?.suspendedProducts ?? '—' }}
+            </strong>
+
+            <small>Restricted by administrator</small>
 
           </button>
 
@@ -276,7 +302,7 @@
             <span>Withdrawn Products</span>
 
             <strong>
-              {{ statistics()?.withdrawnProducts ?? '—' }}
+              {{ statistics() ? withdrawnProducts() : '—' }}
             </strong>
 
             <small>Removed from marketplace</small>
@@ -314,7 +340,19 @@
 
         </div>
 
-        @if (!productsLoading() && !productErrorMessage()) {
+        @if (productsLoading()) {
+
+          <div class="loading-card" role="status">
+
+            <div class="spinner"></div>
+
+            Loading recent products...
+
+          </div>
+
+        }
+
+        @if (!productsLoading() && statistics()) {
 
           @if (recentProducts().length === 0) {
 
@@ -373,6 +411,8 @@
 
                       <tr>
 
+                        <!-- PRODUCT INFORMATION -->
+
                         <td>
 
                           <div class="product-info">
@@ -397,15 +437,23 @@
 
                         </td>
 
+                        <!-- CATEGORY -->
+
                         <td>
+
                           {{ product.category }}
+
                         </td>
+
+                        <!-- PRICE -->
 
                         <td class="price-cell">
 
                           {{ product.price | currency:'CAD':'symbol':'1.2-2' }}
 
                         </td>
+
+                        <!-- STOCK -->
 
                         <td>
 
@@ -419,6 +467,8 @@
 
                         </td>
 
+                        <!-- APPROVAL STATUS -->
+
                         <td>
 
                           <span
@@ -429,7 +479,24 @@
 
                           </span>
 
+                          @if (
+                            product.approvalStatus === 'Rejected' &&
+                            product.rejectionReason
+                          ) {
+
+                            <div class="rejection-reason">
+
+                              <strong>Reason:</strong>
+
+                              {{ product.rejectionReason }}
+
+                            </div>
+
+                          }
+
                         </td>
+
+                        <!-- PRODUCT VISIBILITY -->
 
                         <td>
 
@@ -439,7 +506,7 @@
                           ) {
 
                             <span class="visibility-active">
-                              ● Published
+                              ● Active
                             </span>
 
                           } @else {
@@ -452,11 +519,17 @@
 
                         </td>
 
+                        <!-- PRODUCT ACTIONS -->
+
                         <td>
 
                           <button
                             type="button"
                             class="edit-button"
+                            [disabled]="!canEditProduct(product)"
+                            [title]="canEditProduct(product)
+                              ? 'Edit product'
+                              : 'This product cannot be edited'"
                             (click)="editProduct(product.id)">
 
                             Edit
@@ -512,6 +585,8 @@
 
         <div class="performance-grid">
 
+          <!-- TOTAL ORDERS -->
+
           <article class="stat-card">
 
             <div class="stat-icon purple">🛒</div>
@@ -523,6 +598,8 @@
             <small>Seller order API pending</small>
 
           </article>
+
+          <!-- TOTAL REVENUE -->
 
           <article class="stat-card">
 
@@ -536,6 +613,8 @@
 
           </article>
 
+          <!-- AVAILABLE EARNINGS -->
+
           <article class="stat-card">
 
             <div class="stat-icon blue">💳</div>
@@ -547,6 +626,8 @@
             <small>Stripe Connect pending</small>
 
           </article>
+
+          <!-- STORE RATING -->
 
           <article class="stat-card">
 
