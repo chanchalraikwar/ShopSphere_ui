@@ -24,6 +24,8 @@ import { Register } from './features/auth/pages/register/register';
 import { authGuard } from './features/auth/guards/auth.guard';
 import { adminGuard } from './features/auth/guards/admin.guard';
 import { sellerGuard } from './features/auth/guards/seller.guard';
+import { guestGuard } from './features/auth/guards/guest-guard';
+import { checkoutGuard } from './features/auth/guards/checkout-guard';
 
 // CUSTOMER ACCOUNT
 
@@ -40,6 +42,11 @@ import { HelpSupportComponent } from './features/help-support/help-support';
 import { OrderHistory } from './features/orders/pages/order-history/order-history';
 import { OrderDetail } from './features/orders/pages/order-detail/order-detail';
 import { OrderConfirmation } from './features/orders/pages/order-confirmation/order-confirmation';
+
+// GUEST ORDERS
+
+import { GuestOrderHistory } from './features/guest/pages/guest-order-history/guest-order-history';
+import { GuestOrderTracking } from './features/guest/pages/guest-order-tracking/guest-order-tracking';
 
 // ADMIN COMPONENTS
 
@@ -102,6 +109,7 @@ export const routes: Routes = [
 
   // ==========================================
   // CART
+  // Public access
   // ==========================================
 
   {
@@ -123,7 +131,8 @@ export const routes: Routes = [
   },
 
   // ==========================================
-  // CUSTOMER ACCOUNT
+  // REGISTERED CUSTOMER ACCOUNT
+  // Guests cannot access profile
   // ==========================================
 
   {
@@ -131,14 +140,20 @@ export const routes: Routes = [
     component: Profile,
     canActivate: [authGuard]
   },
+
+  // ==========================================
+  // CHECKOUT
+  // Customer, Seller and Guest
+  // ==========================================
+
   {
     path: 'checkout',
     component: Checkout,
-    canActivate: [authGuard]
+    canActivate: [checkoutGuard]
   },
 
   // ==========================================
-  // CUSTOMER ORDERS
+  // REGISTERED CUSTOMER ORDERS
   // ==========================================
 
   {
@@ -151,10 +166,53 @@ export const routes: Routes = [
     component: OrderDetail,
     canActivate: [authGuard]
   },
+
+  // ==========================================
+  // ORDER CONFIRMATION
+  // Customer, Seller and Guest
+  //
+  // Supports Stripe success and cancel URLs.
+  // ==========================================
+
   {
     path: 'order-confirmation/:id',
     component: OrderConfirmation,
-    canActivate: [authGuard]
+    canActivate: [checkoutGuard]
+  },
+
+  // ==========================================
+  // PUBLIC GUEST ORDER TRACKING
+  //
+  // No authentication required.
+  // Order number and private tracking token
+  // are validated by the backend.
+  // ==========================================
+
+  {
+    path: 'guest/track-order',
+    component: GuestOrderTracking
+  },
+
+  // ==========================================
+  // GUEST ORDER HISTORY
+  //
+  // Requires an active guest session.
+  // ==========================================
+
+  {
+    path: 'guest/orders',
+    component: GuestOrderHistory,
+    canActivate: [guestGuard]
+  },
+
+  // ==========================================
+  // GUEST DEFAULT ROUTE
+  // ==========================================
+
+  {
+    path: 'guest',
+    redirectTo: 'guest/track-order',
+    pathMatch: 'full'
   },
 
   // ==========================================

@@ -1,20 +1,63 @@
 
+:host {
+  display: block;
+}
+
+// ==========================================
+// THEME VARIABLES
+// ==========================================
+
+$primary: #2563eb;
+$primary-hover: #1d4ed8;
+$primary-light: #eff6ff;
+
+$text-primary: #14213d;
+$text-secondary: #64748b;
+
+$border-color: #e2e8f0;
+
+$success: #15803d;
+$danger: #dc2626;
+
+// ==========================================
+// AUTH CONTAINER
+// ==========================================
+
 .auth-container {
-  min-height: 65vh;
+  min-height: 75vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 40px 20px;
+  padding: 48px 20px;
+  background: linear-gradient(
+    135deg,
+    #f8fafc 0%,
+    #eff6ff 100%
+  );
+  box-sizing: border-box;
 }
+
+// ==========================================
+// AUTH CARD
+// ==========================================
 
 .auth-card {
   width: 100%;
-  max-width: 440px;
+  max-width: 460px;
   background: #ffffff;
   padding: 38px;
-  border-radius: 14px;
-  box-shadow: 0 8px 35px rgba(0, 0, 0, 0.08);
+  border: 1px solid $border-color;
+  border-radius: 20px;
+  box-sizing: border-box;
+
+  box-shadow:
+    0 12px 40px rgba(15, 23, 42, 0.08),
+    0 2px 8px rgba(15, 23, 42, 0.03);
 }
+
+// ==========================================
+// AUTH HEADING
+// ==========================================
 
 .auth-heading {
   text-align: center;
@@ -22,29 +65,76 @@
 
   h1 {
     font-size: 28px;
-    margin: 15px 0 8px;
-    color: #222;
+    font-weight: 700;
+    margin: 16px 0 8px;
+    color: $text-primary;
+    letter-spacing: -0.5px;
+    line-height: 1.3;
   }
 
   p {
-    color: #777;
+    color: $text-secondary;
     font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
   }
 }
 
+// ==========================================
+// SHOPSPHERE LOGO
+// ==========================================
+
 .auth-logo {
-  width: 55px;
-  height: 55px;
+  width: 58px;
+  height: 58px;
   margin: auto;
+
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #2563eb;
-  color: white;
+
+  background: linear-gradient(
+    135deg,
+    #2563eb,
+    #1d4ed8
+  );
+
+  color: #ffffff;
   font-size: 30px;
   font-weight: 700;
-  border-radius: 12px;
+  border-radius: 14px;
+
+  box-shadow:
+    0 6px 16px rgba(37, 99, 235, 0.22);
 }
+
+// ==========================================
+// CHECKOUT BADGE
+// ==========================================
+
+.checkout-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-top: 16px;
+  padding: 6px 12px;
+
+  background: #ecfdf5;
+  border: 1px solid #bbf7d0;
+  color: $success;
+
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+
+  border-radius: 20px;
+}
+
+// ==========================================
+// FORM GROUP
+// ==========================================
 
 .form-group {
   margin-bottom: 20px;
@@ -52,45 +142,163 @@
   label {
     display: block;
     margin-bottom: 8px;
+
     font-weight: 600;
     font-size: 14px;
-    color: #333;
+    color: #334155;
   }
 
   input {
     width: 100%;
+    min-height: 46px;
     padding: 13px 14px;
-    border: 1px solid #ddd;
-    border-radius: 7px;
+
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+
     font-size: 14px;
+    color: $text-primary;
+
     box-sizing: border-box;
     outline: none;
 
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+
+    &::placeholder {
+      color: #94a3b8;
+    }
+
+    &:hover {
+      border-color: #94a3b8;
+    }
+
     &:focus {
-      border-color: #2563eb;
+      border-color: $primary;
+
+      box-shadow:
+        0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    &.ng-invalid.ng-touched {
+      border-color: $danger;
+
+      &:focus {
+        box-shadow:
+          0 0 0 3px rgba(220, 38, 38, 0.08);
+      }
+    }
+
+    &:read-only {
+      background: #f8fafc;
+      cursor: default;
     }
   }
 
   small {
     display: block;
-    color: #dc2626;
+    color: $danger;
     margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.5;
   }
 }
 
-.submit-button {
-  width: 100%;
-  padding: 14px;
-  background: #2563eb;
-  color: white;
+// ==========================================
+// PASSWORD VISIBILITY
+// ==========================================
+
+.password-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  input {
+    padding-right: 50px;
+  }
+}
+
+.password-toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+
+  width: 36px;
+  height: 36px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: transparent;
   border: none;
-  border-radius: 7px;
-  font-size: 15px;
-  font-weight: 600;
+  border-radius: 6px;
+
+  color: $text-secondary;
   cursor: pointer;
 
-  &:hover {
-    background: #1d4ed8;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background: $primary-light;
+    color: $primary;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+// ==========================================
+// SIGN IN BUTTON
+// ==========================================
+
+.submit-button {
+  width: 100%;
+  min-height: 48px;
+  padding: 14px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  background: $primary;
+  color: #ffffff;
+
+  border: 1px solid $primary;
+  border-radius: 9px;
+
+  font-size: 15px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background: $primary-hover;
+    border-color: $primary-hover;
+
+    box-shadow:
+      0 5px 14px rgba(37, 99, 235, 0.2);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
   }
 
   &:disabled {
@@ -99,26 +307,459 @@
   }
 }
 
+// ==========================================
+// AUTH DIVIDER
+// ==========================================
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+
+  margin: 26px 0;
+
+  span {
+    flex: 1;
+    height: 1px;
+    background: $border-color;
+  }
+
+  p {
+    margin: 0;
+    color: #94a3b8;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+}
+
+// ==========================================
+// GUEST SECTION
+// ==========================================
+
+.guest-section {
+  width: 100%;
+}
+
+// ==========================================
+// CONTINUE AS GUEST BUTTON
+// ==========================================
+
+.guest-button {
+  width: 100%;
+  min-height: 48px;
+  padding: 13px 14px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  background: #ffffff;
+  color: $primary;
+
+  border: 1.5px solid $primary;
+  border-radius: 9px;
+
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  svg {
+    flex-shrink: 0;
+  }
+
+  &:hover:not(:disabled) {
+    background: $primary-light;
+    border-color: $primary-hover;
+
+    box-shadow:
+      0 4px 12px rgba(37, 99, 235, 0.08);
+
+    .guest-arrow {
+      transform: translateX(3px);
+    }
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.guest-arrow {
+  font-size: 19px;
+  line-height: 1;
+  flex-shrink: 0;
+
+  transition: transform 0.2s ease;
+}
+
+// ==========================================
+// GUEST DESCRIPTION
+// ==========================================
+
+.guest-description {
+  margin: 12px 0 16px;
+  text-align: center;
+
+  font-size: 13px;
+  line-height: 1.6;
+  color: $text-secondary;
+}
+
+// ==========================================
+// GUEST BENEFITS
+// ==========================================
+
+.guest-benefits {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+
+  padding: 16px;
+
+  background: #f8fafc;
+  border: 1px solid $border-color;
+  border-radius: 10px;
+}
+
+.guest-benefit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.5;
+
+  span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+
+    background: #dcfce7;
+    color: $success;
+
+    border-radius: 50%;
+
+    font-size: 12px;
+    font-weight: 700;
+  }
+}
+
+// ==========================================
+// ACTIVE GUEST SESSION
+// ==========================================
+
+.guest-session-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+
+  padding: 14px;
+  margin-bottom: 22px;
+
+  background: $primary-light;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+
+  strong {
+    display: block;
+    color: #1e40af;
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+
+  p {
+    margin: 0;
+    color: #475569;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+}
+
+.guest-session-icon {
+  width: 25px;
+  height: 25px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: $primary;
+  color: #ffffff;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  border-radius: 50%;
+}
+
+// ==========================================
+// ERROR MESSAGE
+// ==========================================
+
 .error-message {
-  padding: 12px;
+  padding: 13px 14px;
   margin-bottom: 20px;
+
   background: #fef2f2;
   border: 1px solid #fecaca;
+  border-left: 4px solid $danger;
+
   color: #b91c1c;
-  border-radius: 7px;
-  font-size: 14px;
+  border-radius: 8px;
+
+  font-size: 13px;
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
 }
+
+// ==========================================
+// SUCCESS MESSAGE
+// ==========================================
+
+.success-message {
+  padding: 13px 14px;
+  margin-bottom: 20px;
+
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-left: 4px solid $success;
+
+  color: $success;
+  border-radius: 8px;
+
+  font-size: 13px;
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+// ==========================================
+// LOADING SPINNER
+// ==========================================
+
+.button-spinner {
+  display: inline-block;
+
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+
+  border-radius: 50%;
+  box-sizing: border-box;
+
+  animation: auth-spin 0.75s linear infinite;
+}
+
+.guest-spinner {
+  border-color: rgba(37, 99, 235, 0.2);
+  border-top-color: $primary;
+}
+
+@keyframes auth-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// ==========================================
+// AUTH FOOTER
+// ==========================================
 
 .auth-footer {
   text-align: center;
-  margin-top: 25px;
+  margin-top: 26px;
+  padding-top: 22px;
+
+  border-top: 1px solid $border-color;
+
   font-size: 14px;
-  color: #666;
+  color: $text-secondary;
+  line-height: 1.7;
 
   a {
-    color: #2563eb;
+    color: $primary;
     font-weight: 600;
     text-decoration: none;
     margin-left: 4px;
+
+    &:hover {
+      color: $primary-hover;
+      text-decoration: underline;
+    }
+  }
+}
+
+// ==========================================
+// BACK TO SHOPPING
+// ==========================================
+
+.back-to-shopping {
+  margin-top: 18px;
+  text-align: center;
+
+  a {
+    color: $text-secondary;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: $primary;
+    }
+  }
+}
+
+// ==========================================
+// SECURITY NOTICE
+// ==========================================
+
+.security-notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+
+  margin-top: 24px;
+
+  font-size: 12px;
+  line-height: 1.5;
+  color: $text-secondary;
+
+  svg {
+    color: $success;
+    flex-shrink: 0;
+  }
+}
+
+// ==========================================
+// ACCESSIBILITY
+// ==========================================
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.4);
+  outline-offset: 3px;
+}
+
+// ==========================================
+// TABLET AND MOBILE
+// ==========================================
+
+@media (max-width: 576px) {
+  .auth-container {
+    min-height: 70vh;
+    padding: 28px 16px;
+    align-items: flex-start;
+  }
+
+  .auth-card {
+    max-width: 100%;
+    padding: 26px 22px;
+    border-radius: 16px;
+  }
+
+  .auth-heading {
+    margin-bottom: 24px;
+
+    h1 {
+      font-size: 25px;
+    }
+
+    p {
+      font-size: 13px;
+    }
+  }
+
+  .auth-logo {
+    width: 52px;
+    height: 52px;
+    font-size: 27px;
+  }
+
+  .form-group {
+    input {
+      font-size: 16px;
+    }
+  }
+
+  .guest-button {
+    font-size: 13px;
+    gap: 8px;
+  }
+
+  .guest-benefits {
+    padding: 13px;
+  }
+
+  .auth-footer {
+    font-size: 13px;
+  }
+}
+
+// ==========================================
+// SMALL MOBILE DEVICES
+// ==========================================
+
+@media (max-width: 360px) {
+  .auth-container {
+    padding: 20px 10px;
+  }
+
+  .auth-card {
+    padding: 22px 16px;
+  }
+
+  .auth-heading h1 {
+    font-size: 23px;
+  }
+
+  .guest-button {
+    gap: 6px;
+    padding: 12px 8px;
+  }
+
+  .guest-arrow {
+    display: none;
+  }
+}
+
+// ==========================================
+// REDUCED MOTION SUPPORT
+// ==========================================
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

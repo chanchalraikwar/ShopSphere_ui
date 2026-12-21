@@ -1,0 +1,1374 @@
+
+<div class="tracking-page">
+
+  <div
+    class="tracking-container"
+    [attr.aria-busy]="loading()">
+
+    <!-- ====================================== -->
+    <!-- PAGE HEADER -->
+    <!-- ====================================== -->
+
+    <div class="page-heading">
+
+      <div class="heading-icon">
+
+        <svg
+          width="36"
+          height="36"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          aria-hidden="true">
+
+          <path d="m12 3 9 5-9 5-9-5 9-5Z"/>
+          <path d="M3 8v8l9 5 9-5V8"/>
+          <path d="M12 13v8"/>
+
+        </svg>
+
+      </div>
+
+      <span class="eyebrow">
+
+        SHOPSPHERE ORDER TRACKING
+
+      </span>
+
+      <h1>Track Your Guest Order</h1>
+
+      <p class="subtitle">
+
+        Enter your order number and private tracking
+        token to check your order status.
+
+      </p>
+
+      <span class="public-access-badge">
+
+        ✓ No account required
+
+      </span>
+
+    </div>
+
+    <!-- ====================================== -->
+    <!-- TRACKING FORM -->
+    <!-- ====================================== -->
+
+    <section class="tracking-form-card">
+
+      <div class="section-heading">
+
+        <h2>Order Tracking Details</h2>
+
+        <p>
+          Use the tracking credentials provided
+          when you created your guest order.
+        </p>
+
+      </div>
+
+      <form
+        [formGroup]="trackingForm"
+        (ngSubmit)="trackOrder()"
+        novalidate>
+
+        <!-- ORDER NUMBER -->
+
+        <div class="form-group">
+
+          <label for="orderNumber">
+
+            Order Number
+            <span class="required">*</span>
+
+          </label>
+
+          <input
+            id="orderNumber"
+            type="text"
+            formControlName="orderNumber"
+            placeholder="Enter your order number"
+            maxlength="100"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            [class.invalid]="
+              controls.orderNumber.invalid &&
+              controls.orderNumber.touched
+            "
+            [attr.aria-invalid]="
+              controls.orderNumber.invalid &&
+              controls.orderNumber.touched
+            "
+            aria-describedby="orderNumberHint orderNumberError"
+          />
+
+          <small
+            id="orderNumberHint"
+            class="field-hint">
+
+            Enter the order number from your
+            order confirmation page.
+
+          </small>
+
+          @if (
+            controls.orderNumber.invalid &&
+            controls.orderNumber.touched
+          ) {
+
+            <div
+              id="orderNumberError"
+              class="validation-error">
+
+              @if (
+                controls.orderNumber.hasError('required')
+              ) {
+
+                Order number is required.
+
+              } @else if (
+                controls.orderNumber.hasError('maxlength')
+              ) {
+
+                Order number cannot exceed 100 characters.
+
+              }
+
+            </div>
+
+          }
+
+        </div>
+
+        <!-- PRIVATE TRACKING TOKEN -->
+
+        <div class="form-group">
+
+          <label for="trackingToken">
+
+            Private Tracking Token
+            <span class="required">*</span>
+
+          </label>
+
+          <div class="token-input-wrapper">
+
+            <input
+              id="trackingToken"
+              [type]="showTrackingToken() ? 'text' : 'password'"
+              formControlName="trackingToken"
+              placeholder="Enter your private tracking token"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              [class.invalid]="
+                controls.trackingToken.invalid &&
+                controls.trackingToken.touched
+              "
+              [attr.aria-invalid]="
+                controls.trackingToken.invalid &&
+                controls.trackingToken.touched
+              "
+              aria-describedby="trackingTokenHint trackingTokenError"
+            />
+
+            <button
+              type="button"
+              class="toggle-token-button"
+              [disabled]="loading()"
+              [attr.aria-label]="
+                showTrackingToken()
+                  ? 'Hide tracking token'
+                  : 'Show tracking token'
+              "
+              [attr.aria-pressed]="showTrackingToken()"
+              (click)="toggleTrackingToken()">
+
+              @if (showTrackingToken()) {
+
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  aria-hidden="true">
+
+                  <path d="m3 3 18 18"/>
+                  <path d="M10.6 10.7a2 2 0 0 0 2.7 2.7"/>
+                  <path d="M9.9 5.2A12 12 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3 3.8"/>
+                  <path d="M6.3 6.3C3.6 8.2 2 12 2 12s4 7 10 7a11 11 0 0 0 5.7-1.7"/>
+
+                </svg>
+
+              } @else {
+
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  aria-hidden="true">
+
+                  <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+
+                </svg>
+
+              }
+
+            </button>
+
+          </div>
+
+          <small
+            id="trackingTokenHint"
+            class="field-hint">
+
+            Your tracking token contains 64 hexadecimal
+            characters.
+
+          </small>
+
+          @if (
+            controls.trackingToken.invalid &&
+            controls.trackingToken.touched
+          ) {
+
+            <div
+              id="trackingTokenError"
+              class="validation-error">
+
+              @if (
+                controls.trackingToken.hasError('required')
+              ) {
+
+                Private tracking token is required.
+
+              } @else if (
+                controls.trackingToken.hasError('pattern')
+              ) {
+
+                Enter a valid 64-character tracking token
+                containing only numbers and letters A–F.
+
+              }
+
+            </div>
+
+          }
+
+        </div>
+
+        <!-- TRACKING BUTTON -->
+
+        <button
+          type="submit"
+          class="track-button"
+          [disabled]="loading()">
+
+          @if (loading()) {
+
+            <span class="button-spinner"></span>
+
+            Searching for Your Order...
+
+          } @else {
+
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true">
+
+              <circle cx="11" cy="11" r="7"/>
+              <path d="m16 16 5 5"/>
+
+            </svg>
+
+            Track My Order
+
+          }
+
+        </button>
+
+        <button
+          type="button"
+          class="clear-button"
+          [disabled]="loading()"
+          (click)="resetTracking()">
+
+          Clear Tracking Details
+
+        </button>
+
+        <!-- SECURITY INFORMATION -->
+
+        <div class="security-note">
+
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true">
+
+            <rect x="3" y="11" width="18" height="10" rx="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+
+          </svg>
+
+          <span>
+
+            Keep your private tracking token secure.
+            Do not share it with other people.
+
+          </span>
+
+        </div>
+
+      </form>
+
+    </section>
+
+    <!-- ====================================== -->
+    <!-- SUCCESS MESSAGE -->
+    <!-- ====================================== -->
+
+    @if (successMessage()) {
+
+      <div
+        class="success-message"
+        role="status">
+
+        <span class="message-icon">✓</span>
+
+        <span>{{ successMessage() }}</span>
+
+      </div>
+
+    }
+
+    <!-- ====================================== -->
+    <!-- ERROR MESSAGE -->
+    <!-- ====================================== -->
+
+    @if (errorMessage()) {
+
+      <div
+        class="error-message"
+        role="alert">
+
+        <span class="message-icon">!</span>
+
+        <div>
+
+          <strong>
+
+            {{
+              hasOrder()
+                ? 'Tracking Notice'
+                : 'Unable to Track Order'
+            }}
+
+          </strong>
+
+          <p>{{ errorMessage() }}</p>
+
+        </div>
+
+      </div>
+
+    }
+
+    <!-- ====================================== -->
+    <!-- LOADING STATE -->
+    <!-- ====================================== -->
+
+    @if (loading()) {
+
+      <div
+        class="loading-card"
+        role="status">
+
+        <div class="loading-spinner"></div>
+
+        <h2>Finding Your Order...</h2>
+
+        <p>
+          Please wait while we securely retrieve
+          your order information.
+        </p>
+
+      </div>
+
+    }
+
+    <!-- ====================================== -->
+    <!-- TRACKING RESULTS -->
+    <!-- ====================================== -->
+
+    @else if (trackedOrder(); as order) {
+
+      <section class="tracking-result-card">
+
+        <!-- ORDER HEADER -->
+
+        <div class="result-header">
+
+          <div class="result-order-identity">
+
+            <span class="eyebrow">
+
+              ORDER FOUND
+
+            </span>
+
+            <h2>{{ order.orderNumber }}</h2>
+
+            <span class="order-date">
+
+              Placed on
+              {{ order.createdAtUtc | date:'medium' }}
+
+            </span>
+
+          </div>
+
+          <div class="result-header-actions">
+
+            <span
+              class="status-badge"
+              [ngClass]="orderStatusClass()">
+
+              {{ orderStatusLabel() }}
+
+            </span>
+
+            <button
+              type="button"
+              class="copy-order-button"
+              (click)="copyOrderNumber()">
+
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true">
+
+                <rect x="8" y="8" width="12" height="12" rx="2"/>
+                <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>
+
+              </svg>
+
+              Copy Order Number
+
+            </button>
+
+          </div>
+
+        </div>
+
+        <!-- ================================== -->
+        <!-- CURRENT ORDER MESSAGE -->
+        <!-- ================================== -->
+
+        <div
+          class="order-status-notice"
+          [class.notice-success]="
+            isDelivered() && isPaid()
+          "
+          [class.notice-warning]="
+            isPendingPayment() ||
+            isCancellationPending() ||
+            isExpired()
+          "
+          [class.notice-danger]="
+            isCancelled() ||
+            isPaymentFailed()
+          "
+          [class.notice-refunded]="isRefunded()">
+
+          <strong>{{ orderStatusLabel() }}</strong>
+
+          <p>{{ orderMessage() }}</p>
+
+        </div>
+
+        <!-- ================================== -->
+        <!-- ORDER PROGRESS TIMELINE -->
+        <!-- ================================== -->
+
+        @if (showTimeline()) {
+
+          <section class="timeline-section">
+
+            <div class="section-heading">
+
+              <h2>Order Progress</h2>
+
+              <p>
+
+                Follow the latest status of your order.
+
+              </p>
+
+            </div>
+
+            <ol class="tracking-timeline">
+
+              @for (
+                step of trackingSteps();
+                track step.label;
+                let index = $index;
+                let last = $last
+              ) {
+
+                <li
+                  class="timeline-step"
+                  [class.completed]="step.completed"
+                  [class.active]="step.active"
+                  [class.last-step]="last"
+                  [attr.aria-current]="
+                    step.active ? 'step' : null
+                  ">
+
+                  <div class="timeline-marker">
+
+                    @if (step.completed) {
+
+                      <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        aria-hidden="true">
+
+                        <path d="m5 12 4 4L19 6"/>
+
+                      </svg>
+
+                    } @else {
+
+                      <span>{{ index + 1 }}</span>
+
+                    }
+
+                  </div>
+
+                  <div class="timeline-content">
+
+                    <div class="timeline-title">
+
+                      <strong>{{ step.label }}</strong>
+
+                      @if (step.active) {
+
+                        <span class="current-step-badge">
+
+                          Current Stage
+
+                        </span>
+
+                      } @else if (step.completed) {
+
+                        <span class="completed-step-label">
+
+                          Completed
+
+                        </span>
+
+                      }
+
+                    </div>
+
+                    <p>
+
+                      @if (
+                        step.completed ||
+                        step.active
+                      ) {
+
+                        {{ step.description }}
+
+                      } @else {
+
+                        Awaiting this stage.
+
+                      }
+
+                    </p>
+
+                  </div>
+
+                </li>
+
+              }
+
+            </ol>
+
+            <div class="timeline-note">
+
+              Order progress reflects ShopSphere's
+              latest recorded order status.
+
+            </div>
+
+          </section>
+
+        }
+
+        <!-- ================================== -->
+        <!-- ORDER INFORMATION -->
+        <!-- ================================== -->
+
+        <section class="order-information">
+
+          <div class="section-heading">
+
+            <h2>Order Information</h2>
+
+            <p>Current order and payment details.</p>
+
+          </div>
+
+          <div class="detail-row">
+
+            <span>Order Number</span>
+
+            <strong class="order-reference">
+
+              {{ order.orderNumber }}
+
+            </strong>
+
+          </div>
+
+          <div class="detail-row">
+
+            <span>Account Type</span>
+
+            <strong class="guest-badge">
+
+              Guest Order
+
+            </strong>
+
+          </div>
+
+          <div class="detail-row">
+
+            <span>Order Status</span>
+
+            <strong
+              class="status-badge"
+              [ngClass]="orderStatusClass()">
+
+              {{ orderStatusLabel() }}
+
+            </strong>
+
+          </div>
+
+          <div class="detail-row">
+
+            <span>Payment Status</span>
+
+            <strong
+              class="payment-badge"
+              [ngClass]="paymentStatusClass()">
+
+              {{ paymentStatusLabel() }}
+
+            </strong>
+
+          </div>
+
+          <div class="detail-row">
+
+            <span>Order Date</span>
+
+            <strong>
+
+              {{ order.createdAtUtc | date:'medium' }}
+
+            </strong>
+
+          </div>
+
+          @if (order.paidAtUtc) {
+
+            <div class="detail-row">
+
+              <span>Payment Date</span>
+
+              <strong>
+
+                {{ order.paidAtUtc | date:'medium' }}
+
+              </strong>
+
+            </div>
+
+          }
+
+          @if (order.refundedAtUtc) {
+
+            <div class="detail-row">
+
+              <span>Refund Date</span>
+
+              <strong>
+
+                {{ order.refundedAtUtc | date:'medium' }}
+
+              </strong>
+
+            </div>
+
+          }
+
+          @if (order.updatedAtUtc) {
+
+            <div class="detail-row">
+
+              <span>Last Updated</span>
+
+              <strong>
+
+                {{ order.updatedAtUtc | date:'medium' }}
+
+              </strong>
+
+            </div>
+
+          }
+
+        </section>
+
+        <!-- ================================== -->
+        <!-- PENDING PAYMENT INFORMATION -->
+        <!-- ================================== -->
+
+        @if (isPendingPayment()) {
+
+          <div class="pending-payment-card">
+
+            <div class="pending-payment-icon">
+
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true">
+
+                <rect x="2" y="5" width="20" height="14" rx="2"/>
+                <path d="M2 10h20"/>
+
+              </svg>
+
+            </div>
+
+            <div class="pending-payment-content">
+
+              <h3>Payment Required</h3>
+
+              <p>
+
+                Your order is awaiting payment.
+                Public tracking provides read-only
+                access to your order information.
+
+              </p>
+
+              @if (isGuest()) {
+
+                <p>
+
+                  Open your guest order history
+                  to complete payment if this order
+                  belongs to your active session.
+
+                </p>
+
+                <button
+                  type="button"
+                  class="primary-button"
+                  (click)="goToGuestOrders()">
+
+                  View My Guest Orders
+
+                </button>
+
+              } @else {
+
+                <p>
+
+                  If your original guest session
+                  is unavailable, contact support
+                  for assistance.
+
+                </p>
+
+                <button
+                  type="button"
+                  class="secondary-button"
+                  (click)="contactSupport()">
+
+                  Contact Support
+
+                </button>
+
+              }
+
+            </div>
+
+          </div>
+
+        }
+
+        <!-- ================================== -->
+        <!-- ORDER PRODUCTS -->
+        <!-- ================================== -->
+
+        <section class="order-summary-section">
+
+          <div class="section-heading">
+
+            <h2>Order Summary</h2>
+
+            <p>
+
+              {{ totalQuantity() }}
+              {{ totalQuantity() === 1 ? 'item' : 'items' }}
+              in your order.
+
+            </p>
+
+          </div>
+
+          <div class="product-list">
+
+            @for (
+              item of order.items;
+              track $index
+            ) {
+
+              <div class="order-product">
+
+                <div class="product-icon">
+
+                  <svg
+                    width="28"
+                    height="28"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true">
+
+                    <path d="m12 3 9 5-9 5-9-5 9-5Z"/>
+                    <path d="M3 8v8l9 5 9-5V8"/>
+                    <path d="M12 13v8"/>
+
+                  </svg>
+
+                </div>
+
+                <div class="product-information">
+
+                  <strong class="product-name">
+
+                    {{ item.productName }}
+
+                  </strong>
+
+                  <span class="product-quantity">
+
+                    Quantity: {{ item.quantity }}
+
+                  </span>
+
+                  <span class="product-unit-price">
+
+                    {{ item.unitPrice | currency:'CAD' }}
+                    each
+
+                  </span>
+
+                </div>
+
+                <strong class="product-total">
+
+                  {{ item.lineTotal | currency:'CAD' }}
+
+                </strong>
+
+              </div>
+
+            } @empty {
+
+              <p class="empty-products">
+
+                Product information is unavailable.
+
+              </p>
+
+            }
+
+          </div>
+
+          <!-- PRICE BREAKDOWN -->
+
+          <div class="price-breakdown">
+
+            <div class="price-row">
+
+              <span>Subtotal</span>
+
+              <strong>
+
+                {{ order.subtotal | currency:'CAD' }}
+
+              </strong>
+
+            </div>
+
+            <div class="price-row">
+
+              <span>Shipping</span>
+
+              @if (order.shippingCost === 0) {
+
+                <strong class="free-shipping">
+
+                  FREE
+
+                </strong>
+
+              } @else {
+
+                <strong>
+
+                  {{ order.shippingCost | currency:'CAD' }}
+
+                </strong>
+
+              }
+
+            </div>
+
+            <div class="price-row">
+
+              <span>Tax</span>
+
+              <strong>
+
+                {{ order.tax | currency:'CAD' }}
+
+              </strong>
+
+            </div>
+
+            <div class="total-row">
+
+              <span>Order Total</span>
+
+              <strong>
+
+                {{ order.total | currency:'CAD' }}
+
+              </strong>
+
+            </div>
+
+            <p class="currency-note">
+
+              All prices are in Canadian dollars (CAD).
+
+            </p>
+
+          </div>
+
+        </section>
+
+        <!-- ================================== -->
+        <!-- PRIVACY INFORMATION -->
+        <!-- ================================== -->
+
+        <div class="privacy-notice">
+
+          <div class="privacy-icon">
+
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              aria-hidden="true">
+
+              <path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/>
+              <path d="m9 12 2 2 4-4"/>
+
+            </svg>
+
+          </div>
+
+          <div>
+
+            <strong>Your Privacy Is Protected</strong>
+
+            <p>
+
+              Personal contact information and
+              delivery addresses are not displayed
+              through public order tracking.
+
+            </p>
+
+          </div>
+
+        </div>
+
+        <!-- ================================== -->
+        <!-- TRACKING ACTIONS -->
+        <!-- ================================== -->
+
+        <div class="result-actions">
+
+          <button
+            type="button"
+            class="primary-button"
+            [disabled]="loading()"
+            (click)="refreshTracking()">
+
+            ↻ Refresh Order Status
+
+          </button>
+
+          <button
+            type="button"
+            class="secondary-button"
+            [disabled]="loading()"
+            (click)="trackAnotherOrder()">
+
+            Track Another Order
+
+          </button>
+
+          @if (isGuest()) {
+
+            <button
+              type="button"
+              class="secondary-button"
+              (click)="goToGuestOrders()">
+
+              View My Guest Orders
+
+            </button>
+
+          } @else if (isRegisteredUser()) {
+
+            <button
+              type="button"
+              class="secondary-button"
+              (click)="goToMyOrders()">
+
+              View My Orders
+
+            </button>
+
+          }
+
+          <button
+            type="button"
+            class="continue-shopping-button"
+            (click)="continueShopping()">
+
+            Continue Shopping
+
+          </button>
+
+        </div>
+
+      </section>
+
+    }
+
+    <!-- ====================================== -->
+    <!-- TRACKING INSTRUCTIONS -->
+    <!-- ====================================== -->
+
+    @if (!hasOrder() && !loading()) {
+
+      <section class="tracking-instructions-card">
+
+        <div class="section-heading">
+
+          <h2>How to Track Your Order</h2>
+
+          <p>
+
+            Follow these three simple steps.
+
+          </p>
+
+        </div>
+
+        <div class="instructions-list">
+
+          <div class="instruction-item">
+
+            <div class="instruction-number">1</div>
+
+            <div class="instruction-content">
+
+              <h3>Find Your Order Number</h3>
+
+              <p>
+
+                Locate the order number provided
+                on your ShopSphere order confirmation page.
+
+              </p>
+
+            </div>
+
+          </div>
+
+          <div class="instruction-item">
+
+            <div class="instruction-number">2</div>
+
+            <div class="instruction-content">
+
+              <h3>Enter Your Private Tracking Token</h3>
+
+              <p>
+
+                Use the unique 64-character token
+                provided when your guest order was created.
+
+              </p>
+
+            </div>
+
+          </div>
+
+          <div class="instruction-item">
+
+            <div class="instruction-number">3</div>
+
+            <div class="instruction-content">
+
+              <h3>Track Your Order</h3>
+
+              <p>
+
+                View your payment status, order progress
+                and purchased products.
+
+              </p>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="tracking-warning">
+
+          <strong>Important</strong>
+
+          <p>
+
+            Tracking tokens have a limited validity period.
+            If your token has expired or you have lost it,
+            contact ShopSphere support for assistance.
+
+          </p>
+
+        </div>
+
+      </section>
+
+    }
+
+    <!-- ====================================== -->
+    <!-- CUSTOMER SUPPORT -->
+    <!-- ====================================== -->
+
+    <section class="support-card">
+
+      <div class="support-icon">
+
+        <svg
+          width="30"
+          height="30"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true">
+
+          <path d="M3 14v-3a9 9 0 0 1 18 0v3"/>
+          <rect x="3" y="11" width="4" height="7" rx="2"/>
+          <rect x="17" y="11" width="4" height="7" rx="2"/>
+          <path d="M21 17v1a3 3 0 0 1-3 3h-4"/>
+
+        </svg>
+
+      </div>
+
+      <div class="support-content">
+
+        <h2>Need Help With Your Order?</h2>
+
+        <p>
+
+          Contact ShopSphere support if you have
+          questions about your payment, delivery,
+          refund or tracking credentials.
+
+        </p>
+
+        <small>
+
+          Never include your private tracking token
+          in an unsecured support message.
+
+        </small>
+
+      </div>
+
+      <button
+        type="button"
+        class="secondary-button"
+        (click)="contactSupport()">
+
+        Contact Support
+
+      </button>
+
+    </section>
+
+    <!-- ====================================== -->
+    <!-- ACCOUNT PROMOTION -->
+    <!-- ====================================== -->
+
+    @if (!isRegisteredUser()) {
+
+      <section class="create-account-card">
+
+        <span class="eyebrow">
+
+          SHOPSPHERE MEMBERSHIP
+
+        </span>
+
+        <h2>Make Future Shopping Easier</h2>
+
+        <p>
+
+          Create a free ShopSphere account to manage
+          your future orders and access registered
+          customer features.
+
+        </p>
+
+        <div class="account-benefits">
+
+          <span>✓ Registered order history</span>
+
+          <span>✓ Customer profile</span>
+
+          <span>✓ Convenient checkout</span>
+
+          <span>✓ Account-based order access</span>
+
+        </div>
+
+        <div class="account-actions">
+
+          <button
+            type="button"
+            class="primary-button"
+            (click)="createAccount()">
+
+            Create Free Account
+
+          </button>
+
+          <button
+            type="button"
+            class="secondary-button"
+            (click)="signIn()">
+
+            Sign In
+
+          </button>
+
+        </div>
+
+        <small class="account-migration-note">
+
+          Existing guest orders are not automatically
+          transferred to a new registered account.
+          Keep your original tracking credentials.
+
+        </small>
+
+      </section>
+
+    }
+
+    <!-- ====================================== -->
+    <!-- PAGE FOOTER -->
+    <!-- ====================================== -->
+
+    <div class="tracking-footer">
+
+      <a
+        routerLink="/products"
+        class="back-to-shopping">
+
+        ← Continue Shopping
+
+      </a>
+
+      <a
+        routerLink="/contact-us"
+        class="support-link">
+
+        Contact ShopSphere
+
+      </a>
+
+    </div>
+
+  </div>
+
+</div>
+

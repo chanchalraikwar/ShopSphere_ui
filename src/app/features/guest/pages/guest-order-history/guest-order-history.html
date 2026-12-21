@@ -1,0 +1,1142 @@
+
+<div class="guest-orders-page">
+
+  <div class="guest-orders-container"
+       [attr.aria-busy]="isBusy()">
+
+    <!-- ====================================== -->
+    <!-- PAGE HEADER -->
+    <!-- ====================================== -->
+
+    <div class="page-heading">
+
+      <div class="heading-content">
+
+        <span class="eyebrow">
+          SHOPSPHERE GUEST ACCOUNT
+        </span>
+
+        <h1>My Guest Orders</h1>
+
+        <p>
+          View and manage orders associated with
+          your current guest session.
+        </p>
+
+      </div>
+
+      <button
+        type="button"
+        class="refresh-button"
+        [disabled]="isBusy()"
+        (click)="refreshOrders()">
+
+        @if (loading()) {
+
+          <span class="button-spinner"></span>
+          Refreshing...
+
+        } @else {
+
+          ↻ Refresh Orders
+
+        }
+
+      </button>
+
+    </div>
+
+    <!-- ====================================== -->
+    <!-- ACTIVE GUEST SESSION -->
+    <!-- ====================================== -->
+
+    @if (isGuest() && !sessionExpired()) {
+
+      <div class="guest-session-banner">
+
+        <div class="guest-session-icon">
+
+          <svg
+            width="26"
+            height="26"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true">
+
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+
+          </svg>
+
+        </div>
+
+        <div class="guest-session-content">
+
+          <div class="session-heading">
+
+            <strong>Guest Session Active</strong>
+
+            <span class="session-badge">
+              Active
+            </span>
+
+          </div>
+
+          <p>
+            You are shopping as a guest.
+            Save your order number and private tracking
+            token to access your orders after this
+            session expires.
+          </p>
+
+        </div>
+
+        <button
+          type="button"
+          class="track-order-button"
+          (click)="goToTracking()">
+
+          Track an Order
+
+        </button>
+
+      </div>
+
+    }
+
+    <!-- ====================================== -->
+    <!-- EXPIRED SESSION -->
+    <!-- ====================================== -->
+
+    @if (sessionExpired()) {
+
+      <div class="session-expired-card">
+
+        <div class="expired-icon">
+
+          <svg
+            width="34"
+            height="34"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true">
+
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l3 2"/>
+
+          </svg>
+
+        </div>
+
+        <h2>Guest Session Unavailable</h2>
+
+        <p>
+          {{ errorMessage() }}
+        </p>
+
+        <div class="expired-session-actions">
+
+          <button
+            type="button"
+            class="primary-button"
+            [disabled]="isBusy()"
+            (click)="restoreSession()">
+
+            Restore Guest Session
+
+          </button>
+
+          <button
+            type="button"
+            class="secondary-button"
+            (click)="goToTracking()">
+
+            Track Existing Order
+
+          </button>
+
+          <button
+            type="button"
+            class="secondary-button"
+            (click)="continueShopping()">
+
+            Continue Shopping
+
+          </button>
+
+        </div>
+
+        <p class="session-security-note">
+          Creating a new guest session will not
+          restore orders from a previous session.
+        </p>
+
+      </div>
+
+    }
+
+    <!-- ====================================== -->
+    <!-- SUCCESS MESSAGE -->
+    <!-- ====================================== -->
+
+    @if (successMessage()) {
+
+      <div class="success-message" role="status">
+
+        {{ successMessage() }}
+
+      </div>
+
+    }
+
+    <!-- ====================================== -->
+    <!-- ERROR MESSAGE -->
+    <!-- ====================================== -->
+
+    @if (errorMessage() && !sessionExpired()) {
+
+      <div class="error-message" role="alert">
+
+        <div>
+
+          <strong>Unable to Load Orders</strong>
+
+          <p>{{ errorMessage() }}</p>
+
+        </div>
+
+        <button
+          type="button"
+          class="retry-button"
+          [disabled]="isBusy()"
+          (click)="refreshOrders()">
+
+          Try Again
+
+        </button>
+
+      </div>
+
+    }
+
+    <!-- ====================================== -->
+    <!-- LOADING STATE -->
+    <!-- ====================================== -->
+
+    @if (isBusy() && !sessionExpired()) {
+
+      <div class="loading-state" role="status">
+
+        <div class="loading-spinner"></div>
+
+        <h2>Loading Your Guest Orders...</h2>
+
+        <p>
+          Please wait while we retrieve your order history.
+        </p>
+
+      </div>
+
+    }
+
+    <!-- ====================================== -->
+    <!-- GUEST ORDER CONTENT -->
+    <!-- ====================================== -->
+
+    @else if (
+      isGuest() &&
+      !sessionExpired() &&
+      !errorMessage()
+    ) {
+
+      <!-- ==================================== -->
+      <!-- ORDER STATISTICS -->
+      <!-- ==================================== -->
+
+      <section
+        class="statistics-section"
+        aria-label="Order statistics">
+
+        <div class="statistics-grid">
+
+          <!-- TOTAL ORDERS -->
+
+          <div class="stat-card">
+
+            <div class="stat-icon total-icon">
+
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true">
+
+                <rect x="3" y="6" width="18" height="15" rx="2"/>
+                <path d="M8 9V5a4 4 0 0 1 8 0v4"/>
+
+              </svg>
+
+            </div>
+
+            <div class="stat-content">
+
+              <span class="stat-label">
+                Total Orders
+              </span>
+
+              <strong class="stat-value">
+                {{ totalCount() }}
+              </strong>
+
+              <small>All guest orders</small>
+
+            </div>
+
+          </div>
+
+          <!-- PENDING PAYMENT -->
+
+          <div class="stat-card">
+
+            <div class="stat-icon pending-icon">
+
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true">
+
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 7v5l3 2"/>
+
+              </svg>
+
+            </div>
+
+            <div class="stat-content">
+
+              <span class="stat-label">
+                Pending Payment
+              </span>
+
+              <strong class="stat-value">
+                {{ pendingOrderCount() }}
+              </strong>
+
+              <small>Current page</small>
+
+            </div>
+
+          </div>
+
+          <!-- PAID ORDERS -->
+
+          <div class="stat-card">
+
+            <div class="stat-icon paid-icon">
+
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true">
+
+                <circle cx="12" cy="12" r="9"/>
+                <path d="m8 12 3 3 5-6"/>
+
+              </svg>
+
+            </div>
+
+            <div class="stat-content">
+
+              <span class="stat-label">
+                Paid Orders
+              </span>
+
+              <strong class="stat-value">
+                {{ paidOrderCount() }}
+              </strong>
+
+              <small>Current page</small>
+
+            </div>
+
+          </div>
+
+          <!-- DELIVERED ORDERS -->
+
+          <div class="stat-card">
+
+            <div class="stat-icon delivered-icon">
+
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true">
+
+                <path d="M2 5h13v12H2z"/>
+                <path d="M15 9h4l3 4v4h-7"/>
+                <circle cx="6" cy="18" r="2"/>
+                <circle cx="18" cy="18" r="2"/>
+
+              </svg>
+
+            </div>
+
+            <div class="stat-content">
+
+              <span class="stat-label">
+                Delivered Orders
+              </span>
+
+              <strong class="stat-value">
+                {{ deliveredOrderCount() }}
+              </strong>
+
+              <small>Current page</small>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- ADDITIONAL SUMMARY -->
+
+        <div class="summary-strip">
+
+          <div class="summary-item">
+
+            <span>Paid Total — Current Page</span>
+
+            <strong class="paid-total">
+
+              {{ pagePaidTotal() | currency:'CAD' }}
+
+            </strong>
+
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <div class="summary-item">
+
+            <span>Cancelled — Current Page</span>
+
+            <strong>
+
+              {{ cancelledOrderCount() }}
+
+            </strong>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ==================================== -->
+      <!-- ORDER LIST HEADER -->
+      <!-- ==================================== -->
+
+      <section class="orders-section">
+
+        <div class="orders-heading">
+
+          <div>
+
+            <h2>Your Orders</h2>
+
+            <p>
+              Review your purchases and payment status.
+            </p>
+
+          </div>
+
+          <div class="page-size-control">
+
+            <label for="pageSize">
+              Orders per page
+            </label>
+
+            <select
+              id="pageSize"
+              #pageSizeSelect
+              [value]="pageSize()"
+              [disabled]="isBusy()"
+              (change)="changePageSize(pageSizeSelect.value)">
+
+              <option value="5">5</option>
+              <option value="10">10</option>
+              <option value="20">20</option>
+              <option value="50">50</option>
+
+            </select>
+
+          </div>
+
+        </div>
+
+        <!-- ================================== -->
+        <!-- EMPTY ORDER HISTORY -->
+        <!-- ================================== -->
+
+        @if (!hasOrders()) {
+
+          <div class="empty-orders">
+
+            <div class="empty-orders-icon">
+
+              <svg
+                width="52"
+                height="52"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                aria-hidden="true">
+
+                <rect x="3" y="6" width="18" height="15" rx="2"/>
+                <path d="M8 9V5a4 4 0 0 1 8 0v4"/>
+
+              </svg>
+
+            </div>
+
+            <h2>No Orders Yet</h2>
+
+            <p>
+              There are no orders associated with
+              your current guest session.
+            </p>
+
+            <button
+              type="button"
+              class="primary-button"
+              (click)="continueShopping()">
+
+              Start Shopping
+
+            </button>
+
+            <button
+              type="button"
+              class="secondary-button"
+              (click)="goToTracking()">
+
+              Track a Previous Order
+
+            </button>
+
+          </div>
+
+        }
+
+        <!-- ================================== -->
+        <!-- ORDER CARDS -->
+        <!-- ================================== -->
+
+        @else {
+
+          <div class="orders-list">
+
+            @for (order of orders(); track order.id) {
+
+              <article class="order-card">
+
+                <!-- ORDER HEADER -->
+
+                <div class="order-card-header">
+
+                  <div class="order-identity">
+
+                    <span class="order-label">
+                      Order Number
+                    </span>
+
+                    <h3 class="order-number">
+
+                      {{ getOrderNumber(order) }}
+
+                    </h3>
+
+                    <span class="order-date">
+
+                      {{ order.createdAtUtc | date:'medium' }}
+
+                    </span>
+
+                  </div>
+
+                  <div class="order-header-status">
+
+                    <span
+                      class="status-badge"
+                      [ngClass]="getOrderStatusClass(order.status)">
+
+                      {{ getOrderStatusLabel(order.status) }}
+
+                    </span>
+
+                    <span class="guest-order-badge">
+                      Guest Order
+                    </span>
+
+                  </div>
+
+                </div>
+
+                <!-- ORDER PRODUCTS -->
+
+                <div class="order-products">
+
+                  @for (
+                    item of order.items;
+                    track $index
+                  ) {
+
+                    <div class="order-product">
+
+                      <div class="product-icon">
+
+                        <svg
+                          width="26"
+                          height="26"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                          aria-hidden="true">
+
+                          <path d="m12 3 9 5-9 5-9-5 9-5Z"/>
+                          <path d="M3 8v8l9 5 9-5V8"/>
+                          <path d="M12 13v8"/>
+
+                        </svg>
+
+                      </div>
+
+                      <div class="product-information">
+
+                        <strong class="product-name">
+
+                          {{ item.productName }}
+
+                        </strong>
+
+                        <span class="product-quantity">
+
+                          Quantity: {{ item.quantity }}
+
+                        </span>
+
+                        <span class="product-unit-price">
+
+                          {{ item.unitPrice | currency:'CAD' }}
+                          each
+
+                        </span>
+
+                      </div>
+
+                      <strong class="product-total">
+
+                        {{ item.lineTotal | currency:'CAD' }}
+
+                      </strong>
+
+                    </div>
+
+                  } @empty {
+
+                    <p class="empty-products">
+                      Product information is unavailable.
+                    </p>
+
+                  }
+
+                </div>
+
+                <!-- ORDER SUMMARY -->
+
+                <div class="order-summary">
+
+                  <div class="summary-field">
+
+                    <span>Total Items</span>
+
+                    <strong>
+
+                      {{ getTotalQuantity(order) }}
+
+                    </strong>
+
+                  </div>
+
+                  <div class="summary-field">
+
+                    <span>Payment Status</span>
+
+                    <strong
+                      class="payment-badge"
+                      [ngClass]="getPaymentStatusClass(order.paymentStatus)">
+
+                      {{
+                        getPaymentStatusLabel(
+                          order.paymentStatus
+                        )
+                      }}
+
+                    </strong>
+
+                  </div>
+
+                  <div class="summary-field order-total">
+
+                    <span>Order Total</span>
+
+                    <strong>
+
+                      {{ order.total | currency:'CAD' }}
+
+                    </strong>
+
+                  </div>
+
+                </div>
+
+                <!-- PAYMENT DATE -->
+
+                @if (order.paidAtUtc) {
+
+                  <div class="payment-date">
+
+                    <span>Payment Date:</span>
+
+                    <strong>
+
+                      {{ order.paidAtUtc | date:'medium' }}
+
+                    </strong>
+
+                  </div>
+
+                }
+
+                <!-- PENDING PAYMENT NOTICE -->
+
+                @if (isPendingPayment(order)) {
+
+                  <div class="order-notice pending-notice">
+
+                    <strong>Payment Required</strong>
+
+                    <p>
+                      Complete your payment to start
+                      processing this order.
+                    </p>
+
+                  </div>
+
+                }
+
+                <!-- EXPIRED PAYMENT NOTICE -->
+
+                @else if (isExpired(order)) {
+
+                  <div class="order-notice expired-notice">
+
+                    <strong>Payment Expired</strong>
+
+                    <p>
+                      This payment session has expired.
+                      Create a new order to purchase again.
+                    </p>
+
+                  </div>
+
+                }
+
+                <!-- REFUND NOTICE -->
+
+                @else if (isRefunded(order)) {
+
+                  <div class="order-notice refund-notice">
+
+                    <strong>Payment Refunded</strong>
+
+                    <p>
+                      Your order payment has been refunded.
+                    </p>
+
+                    @if (order.refundedAtUtc) {
+
+                      <small>
+
+                        Refunded on
+                        {{ order.refundedAtUtc | date:'medium' }}
+
+                      </small>
+
+                    }
+
+                  </div>
+
+                }
+
+                <!-- CANCELLED ORDER NOTICE -->
+
+                @else if (isCancelled(order)) {
+
+                  <div class="order-notice cancelled-notice">
+
+                    <strong>Order Cancelled</strong>
+
+                    <p>
+                      This order is no longer available
+                      for payment.
+                    </p>
+
+                  </div>
+
+                }
+
+                <!-- CANCELLATION IN PROGRESS -->
+
+                @else if (
+                  order.status === 'CancellationPending'
+                ) {
+
+                  <div class="order-notice pending-notice">
+
+                    <strong>Cancellation in Progress</strong>
+
+                    <p>
+                      Your order cancellation is being processed.
+                    </p>
+
+                  </div>
+
+                }
+
+                <!-- ORDER ACTIONS -->
+
+                <div class="order-actions">
+
+                  <button
+                    type="button"
+                    class="view-details-button"
+                    [disabled]="isBusy()"
+                    (click)="viewOrderDetails(order)">
+
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      aria-hidden="true">
+
+                      <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/>
+                      <circle cx="12" cy="12" r="3"/>
+
+                    </svg>
+
+                    View Order Details
+
+                  </button>
+
+                  @if (canPay(order)) {
+
+                    <button
+                      type="button"
+                      class="pay-button"
+                      [disabled]="isBusy()"
+                      (click)="completePayment(order)">
+
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        aria-hidden="true">
+
+                        <rect x="2" y="5" width="20" height="14" rx="2"/>
+                        <path d="M2 10h20"/>
+
+                      </svg>
+
+                      Complete Payment
+
+                    </button>
+
+                  }
+
+                </div>
+
+              </article>
+
+            }
+
+          </div>
+
+          <!-- ================================== -->
+          <!-- PAGINATION -->
+          <!-- ================================== -->
+
+          <div class="pagination-container">
+
+            <div class="pagination-info">
+
+              Showing
+
+              <strong>{{ firstItem() }}</strong>
+
+              –
+
+              <strong>{{ lastItem() }}</strong>
+
+              of
+
+              <strong>{{ totalCount() }}</strong>
+
+              orders
+
+            </div>
+
+            @if (totalPages() > 1) {
+
+              <nav
+                class="pagination"
+                aria-label="Guest order history pages">
+
+                <button
+                  type="button"
+                  class="pagination-button"
+                  aria-label="Previous page"
+                  [disabled]="!hasPreviousPage() || isBusy()"
+                  (click)="previousPage()">
+
+                  ‹
+
+                </button>
+
+                @for (
+                  pageNumber of pageNumbers();
+                  track pageNumber
+                ) {
+
+                  <button
+                    type="button"
+                    class="pagination-button page-number"
+                    [class.active]="pageNumber === page()"
+                    [attr.aria-current]="
+                      pageNumber === page() ? 'page' : null
+                    "
+                    [attr.aria-label]="'Page ' + pageNumber"
+                    [disabled]="isBusy() || pageNumber === page()"
+                    (click)="goToPage(pageNumber)">
+
+                    {{ pageNumber }}
+
+                  </button>
+
+                }
+
+                <button
+                  type="button"
+                  class="pagination-button"
+                  aria-label="Next page"
+                  [disabled]="!hasNextPage() || isBusy()"
+                  (click)="nextPage()">
+
+                  ›
+
+                </button>
+
+              </nav>
+
+            }
+
+          </div>
+
+        }
+
+      </section>
+
+    }
+
+    <!-- ====================================== -->
+    <!-- GUEST TRACKING INFORMATION -->
+    <!-- ====================================== -->
+
+    <section class="tracking-help-card">
+
+      <div class="tracking-help-icon">
+
+        <svg
+          width="30"
+          height="30"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true">
+
+          <rect x="3" y="11" width="18" height="11" rx="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          <path d="M12 15v3"/>
+
+        </svg>
+
+      </div>
+
+      <div class="tracking-help-content">
+
+        <h2>Need to Track a Previous Guest Order?</h2>
+
+        <p>
+          You can track an existing order using
+          your saved order number and private tracking
+          token, even after your guest session expires.
+        </p>
+
+        <div class="tracking-requirements">
+
+          <span>✓ Order Number</span>
+
+          <span>✓ Private Tracking Token</span>
+
+        </div>
+
+      </div>
+
+      <button
+        type="button"
+        class="primary-button"
+        (click)="goToTracking()">
+
+        Track Guest Order
+
+      </button>
+
+    </section>
+
+    <!-- ====================================== -->
+    <!-- REGISTERED ACCOUNT PROMOTION -->
+    <!-- ====================================== -->
+
+    <section class="create-account-card">
+
+      <div class="account-promotion-content">
+
+        <span class="eyebrow">
+          SHOPSPHERE MEMBERSHIP
+        </span>
+
+        <h2>Make Your Next Purchase Easier</h2>
+
+        <p>
+          Create a free ShopSphere account to manage
+          future orders and access registered
+          customer features.
+        </p>
+
+        <div class="account-benefits">
+
+          <span>✓ Registered order history</span>
+
+          <span>✓ Customer profile</span>
+
+          <span>✓ Convenient future checkout</span>
+
+          <span>✓ Account-based order access</span>
+
+        </div>
+
+        <small class="account-migration-note">
+
+          Existing guest orders are not automatically
+          transferred to a newly registered account.
+          Keep your guest tracking credentials.
+
+        </small>
+
+      </div>
+
+      <div class="account-promotion-actions">
+
+        <button
+          type="button"
+          class="primary-button"
+          [disabled]="isBusy()"
+          (click)="createAccount()">
+
+          Create Free Account
+
+        </button>
+
+        <button
+          type="button"
+          class="secondary-button"
+          [disabled]="isBusy()"
+          (click)="signIn()">
+
+          Sign In
+
+        </button>
+
+      </div>
+
+    </section>
+
+    <!-- ====================================== -->
+    <!-- PAGE FOOTER -->
+    <!-- ====================================== -->
+
+    <div class="guest-orders-footer">
+
+      <button
+        type="button"
+        class="continue-shopping-button"
+        (click)="continueShopping()">
+
+        ← Continue Shopping
+
+      </button>
+
+      <a
+        routerLink="/contact-us"
+        class="support-link">
+
+        Need help? Contact Support
+
+      </a>
+
+    </div>
+
+  </div>
+
+</div>
+

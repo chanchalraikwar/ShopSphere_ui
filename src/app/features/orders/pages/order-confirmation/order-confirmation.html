@@ -1,72 +1,1082 @@
 
 <div class="confirmation-container">
 
-  <div class="confirmation-card">
+  <div class="confirmation-card"
+       [attr.aria-busy]="isBusy()">
 
-    <div class="success-icon">
-      ✓
+    <!-- ====================================== -->
+    <!-- ACCOUNT BADGE -->
+    <!-- ====================================== -->
+
+    <div class="confirmation-header">
+
+      <span
+        class="account-badge"
+        [class.guest-badge]="isGuestOrder() || isGuest()">
+
+        {{ accountLabel() }}
+
+      </span>
+
+      <span class="secure-badge">
+
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true">
+
+          <rect x="3" y="11" width="18" height="11" rx="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+
+        </svg>
+
+        Secure Checkout
+
+      </span>
+
     </div>
 
-    <h1>Order Created Successfully!</h1>
+    <!-- ====================================== -->
+    <!-- LOADING ORDER -->
+    <!-- ====================================== -->
 
-    <p class="subtitle">
-      Your order has been created.
-      Complete payment to start processing.
-    </p>
+    @if (orderLoading()) {
 
-    <div class="order-details">
+      <div class="loading-state">
 
-      <div class="detail-row">
-        <span>Order ID</span>
-        <strong>#{{ orderId() }}</strong>
+        <div class="loading-spinner"></div>
+
+        <h2>Loading your order...</h2>
+
+        <p>Please wait while we retrieve your order details.</p>
+
       </div>
 
-      <div class="detail-row">
-        <span>Order Status</span>
-        <strong class="pending">Pending Payment</strong>
-      </div>
-
-      <div class="detail-row">
-        <span>Payment Status</span>
-        <strong class="pending">Pending</strong>
-      </div>
-
-    </div>
-
-    @if (paymentCancelled()) {
-      <div class="warning-message">
-        Payment was cancelled. Your order is still pending.
-        You can try again.
-      </div>
     }
 
-    @if (paymentError()) {
-      <div class="error-message">
-        <strong>Payment initialization error:</strong>
-        <p>{{ paymentError() }}</p>
+    <!-- ====================================== -->
+    <!-- ORDER ERROR -->
+    <!-- ====================================== -->
+
+    @else if (orderError()) {
+
+      <div class="error-state">
+
+        <div class="error-icon">!</div>
+
+        <h1>Unable to Load Order</h1>
+
+        <div class="error-message" role="alert">
+
+          {{ orderError() }}
+
+        </div>
+
+        <button
+          type="button"
+          class="primary-button"
+          [disabled]="isBusy()"
+          (click)="refreshOrderStatus()">
+
+          Try Again
+
+        </button>
+
+        <button
+          type="button"
+          class="orders-button"
+          (click)="signIn()">
+
+          Sign In or Restore Session
+
+        </button>
+
+        <button
+          type="button"
+          class="tracking-button"
+          (click)="goToGuestTracking()">
+
+          Track a Guest Order
+
+        </button>
+
+        <button
+          type="button"
+          class="continue-shopping-button"
+          (click)="continueShopping()">
+
+          Continue Shopping
+
+        </button>
+
       </div>
+
     }
 
-    <button
-      class="pay-button"
-      [disabled]="loading()"
-      (click)="payNow()">
+    <!-- ====================================== -->
+    <!-- ORDER DETAILS -->
+    <!-- ====================================== -->
 
-      @if (loading()) {
-        Initializing Payment...
-      } @else {
-        Pay Now
+    @else if (order(); as currentOrder) {
+
+      <!-- ==================================== -->
+      <!-- PAYMENT SUCCESS -->
+      <!-- ==================================== -->
+
+      @if (isPaid() && !isCancelled()) {
+
+        <div class="success-icon">
+
+          ✓
+
+        </div>
+
+        <h1>Payment Successful!</h1>
+
+        <p class="subtitle">
+
+          Thank you for shopping with ShopSphere.
+          Your payment has been confirmed.
+
+        </p>
+
       }
 
-    </button>
+      <!-- ==================================== -->
+      <!-- REFUNDED ORDER -->
+      <!-- ==================================== -->
 
-    <button
-      class="orders-button"
-      (click)="goToOrders()">
+      @else if (isRefunded()) {
 
-      View My Orders
+        <div class="status-icon refund-icon">
 
-    </button>
+          ↩
+
+        </div>
+
+        <h1>Payment Refunded</h1>
+
+        <p class="subtitle">
+
+          Your order payment has been refunded.
+
+        </p>
+
+      }
+
+      <!-- ==================================== -->
+      <!-- EXPIRED PAYMENT -->
+      <!-- ==================================== -->
+
+      @else if (isExpired()) {
+
+        <div class="status-icon warning-icon">
+
+          !
+
+        </div>
+
+        <h1>Payment Expired</h1>
+
+        <p class="subtitle">
+
+          Your payment session has expired.
+          Please create a new order to continue shopping.
+
+        </p>
+
+      }
+
+      <!-- ==================================== -->
+      <!-- CANCELLED ORDER -->
+      <!-- ==================================== -->
+
+      @else if (isCancelled()) {
+
+        <div class="status-icon cancelled-icon">
+
+          ×
+
+        </div>
+
+        <h1>Order Cancelled</h1>
+
+        <p class="subtitle">
+
+          This order is no longer available for payment.
+
+        </p>
+
+      }
+
+      <!-- ==================================== -->
+      <!-- VERIFYING PAYMENT -->
+      <!-- ==================================== -->
+
+      @else if (verifyingPayment()) {
+
+        <div class="verification-icon">
+
+          <div class="loading-spinner"></div>
+
+        </div>
+
+        <h1>Verifying Your Payment</h1>
+
+        <p class="subtitle">
+
+          Please wait while we confirm your payment with Stripe.
+
+        </p>
+
+      }
+
+      <!-- ==================================== -->
+      <!-- RETURNED FROM STRIPE -->
+      <!-- ==================================== -->
+
+      @else if (returnedFromStripe() && isPaymentPending()) {
+
+        <div class="status-icon warning-icon">
+
+          ⏳
+
+        </div>
+
+        <h1>Awaiting Payment Confirmation</h1>
+
+        <p class="subtitle">
+
+          Your payment has not been confirmed yet.
+          Please refresh your order status.
+
+        </p>
+
+      }
+
+      <!-- ==================================== -->
+      <!-- NEW PENDING ORDER -->
+      <!-- ==================================== -->
+
+      @else if (isPaymentPending()) {
+
+        <div class="success-icon">
+
+          ✓
+
+        </div>
+
+        <h1>Order Created Successfully!</h1>
+
+        <p class="subtitle">
+
+          Your order has been created.
+          Complete payment to start processing.
+
+        </p>
+
+      }
+
+      @else {
+
+        <div class="status-icon">
+
+          i
+
+        </div>
+
+        <h1>Order Details</h1>
+
+        <p class="subtitle">
+
+          Review your current order and payment status.
+
+        </p>
+
+      }
+
+      <!-- ==================================== -->
+      <!-- PAYMENT MESSAGES -->
+      <!-- ==================================== -->
+
+      @if (paymentMessage()) {
+
+        <div
+          class="payment-message"
+          [class.success-message]="isPaid() && !isCancelled()"
+          [class.warning-message]="!isPaid()"
+          role="status">
+
+          {{ paymentMessage() }}
+
+        </div>
+
+      }
+
+      @if (
+        paymentCancelled() &&
+        isPaymentPending() &&
+        !paymentMessage()
+      ) {
+
+        <div class="warning-message" role="status">
+
+          <strong>Payment Cancelled</strong>
+
+          <p>
+
+            You have cancelled the Stripe payment.
+            Your order is still awaiting payment.
+
+          </p>
+
+        </div>
+
+      }
+
+      @if (paymentError()) {
+
+        <div class="error-message" role="alert">
+
+          <strong>Payment Notice</strong>
+
+          <p>{{ paymentError() }}</p>
+
+        </div>
+
+      }
+
+      <!-- ==================================== -->
+      <!-- ORDER INFORMATION -->
+      <!-- ==================================== -->
+
+      <section class="order-details">
+
+        <div class="section-heading">
+
+          <h2>Order Information</h2>
+
+          <p>Your order reference and current status.</p>
+
+        </div>
+
+        <div class="detail-row">
+
+          <span>Order Number</span>
+
+          <strong class="order-reference">
+
+            {{ orderNumber() }}
+
+          </strong>
+
+        </div>
+
+        <div class="detail-row">
+
+          <span>Order ID</span>
+
+          <strong class="order-id">
+
+            {{ orderId() }}
+
+          </strong>
+
+        </div>
+
+        <div class="detail-row">
+
+          <span>Account Type</span>
+
+          <strong>{{ accountLabel() }}</strong>
+
+        </div>
+
+        <div class="detail-row">
+
+          <span>Order Date</span>
+
+          <strong>
+
+            {{ currentOrder.createdAtUtc | date:'medium' }}
+
+          </strong>
+
+        </div>
+
+        <div class="detail-row">
+
+          <span>Order Status</span>
+
+          <strong
+            class="status-badge"
+            [class.pending]="isPaymentPending()"
+            [class.paid]="isPaid() && !isCancelled()"
+            [class.cancelled]="isCancelled()">
+
+            {{
+              currentOrder.status === 'PendingPayment'
+                ? 'Pending Payment'
+                : currentOrder.status === 'CancellationPending'
+                  ? 'Cancellation Pending'
+                  : currentOrder.status
+            }}
+
+          </strong>
+
+        </div>
+
+        <div class="detail-row">
+
+          <span>Payment Status</span>
+
+          <strong
+            class="status-badge"
+            [class.pending]="isPaymentPending()"
+            [class.paid]="isPaid()"
+            [class.refunded]="isRefunded()"
+            [class.cancelled]="isExpired() || isCancelled()">
+
+            {{ paymentStatusLabel() }}
+
+          </strong>
+
+        </div>
+
+        @if (currentOrder.paidAtUtc) {
+
+          <div class="detail-row">
+
+            <span>Payment Date</span>
+
+            <strong>
+
+              {{ currentOrder.paidAtUtc | date:'medium' }}
+
+            </strong>
+
+          </div>
+
+        }
+
+      </section>
+
+      <!-- ==================================== -->
+      <!-- GUEST ORDER TRACKING -->
+      <!-- ==================================== -->
+
+      @if (isGuestOrder() && isGuest()) {
+
+        <section class="guest-tracking-section">
+
+          <div class="guest-tracking-heading">
+
+            <div class="guest-tracking-icon">
+
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true">
+
+                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                <path d="M12 15v3"/>
+
+              </svg>
+
+            </div>
+
+            <div>
+
+              <h2>Guest Order Tracking</h2>
+
+              <p>Track your order without creating an account.</p>
+
+            </div>
+
+          </div>
+
+          @if (guestTrackingInfo(); as tracking) {
+
+            <div class="tracking-notice">
+
+              <strong>Important: Save your tracking details.</strong>
+
+              <p>
+
+                You will need your order number and private
+                tracking token to access your order after
+                your guest session expires.
+
+              </p>
+
+            </div>
+
+            <div class="tracking-field">
+
+              <label for="guestOrderNumber">
+
+                Order Number
+
+              </label>
+
+              <input
+                id="guestOrderNumber"
+                type="text"
+                [value]="tracking.orderNumber"
+                readonly
+                autocomplete="off"
+                spellcheck="false"
+              />
+
+            </div>
+
+            <div class="tracking-field">
+
+              <label for="guestTrackingToken">
+
+                Private Tracking Token
+
+              </label>
+
+              <textarea
+                id="guestTrackingToken"
+                [value]="tracking.trackingToken"
+                rows="3"
+                readonly
+                autocomplete="off"
+                spellcheck="false">
+              </textarea>
+
+            </div>
+
+            @if (tracking.trackingTokenExpiresAtUtc) {
+
+              <div class="tracking-expiry">
+
+                <span>Tracking token expires:</span>
+
+                <strong>
+
+                  {{
+                    tracking.trackingTokenExpiresAtUtc
+                      | date:'medium'
+                  }}
+
+                </strong>
+
+              </div>
+
+            }
+
+            <button
+              type="button"
+              class="copy-tracking-button"
+              (click)="copyTrackingDetails()">
+
+              @if (trackingCopied()) {
+
+                ✓ Tracking Details Copied
+
+              } @else {
+
+                Copy Tracking Details
+
+              }
+
+            </button>
+
+            @if (trackingCopied()) {
+
+              <p class="copy-success" role="status">
+
+                Tracking details copied. Save them somewhere secure.
+
+              </p>
+
+            }
+
+            <p class="tracking-security-note">
+
+              Keep your tracking token private.
+              Anyone with your order number and token
+              may be able to view your order status.
+
+            </p>
+
+          } @else {
+
+            <div class="tracking-notice">
+
+              <strong>Tracking credentials unavailable</strong>
+
+              <p>
+
+                Your private tracking token is not available
+                in this browser session. Use the tracking
+                details you saved when creating your order.
+
+              </p>
+
+            </div>
+
+          }
+
+          <button
+            type="button"
+            class="tracking-button"
+            (click)="goToGuestTracking()">
+
+            Track Guest Order
+
+          </button>
+
+        </section>
+
+      }
+
+      <!-- ==================================== -->
+      <!-- SHIPPING INFORMATION -->
+      <!-- ==================================== -->
+
+      <section class="shipping-details">
+
+        <div class="section-heading">
+
+          <h2>Shipping Information</h2>
+
+          <p>Your order delivery details.</p>
+
+        </div>
+
+        <div class="shipping-grid">
+
+          <div class="shipping-field">
+
+            <span>Customer Name</span>
+
+            <strong>
+
+              {{ currentOrder.customerName }}
+
+            </strong>
+
+          </div>
+
+          <div class="shipping-field">
+
+            <span>Email Address</span>
+
+            <strong>
+
+              {{ currentOrder.email }}
+
+            </strong>
+
+          </div>
+
+          <div class="shipping-field">
+
+            <span>Phone Number</span>
+
+            <strong>
+
+              {{ currentOrder.shippingAddress.phone }}
+
+            </strong>
+
+          </div>
+
+          <div class="shipping-field shipping-address">
+
+            <span>Delivery Address</span>
+
+            <strong>
+
+              {{ currentOrder.shippingAddress.address }}
+
+            </strong>
+
+            <p>
+
+              {{ currentOrder.shippingAddress.city }},
+              {{ currentOrder.shippingAddress.province }}
+              {{ currentOrder.shippingAddress.postalCode }}
+
+            </p>
+
+            <p>
+
+              {{ currentOrder.shippingAddress.country }}
+
+            </p>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ==================================== -->
+      <!-- ORDER PRODUCTS -->
+      <!-- ==================================== -->
+
+      <section class="order-products">
+
+        <div class="section-heading">
+
+          <h2>Order Summary</h2>
+
+          <p>
+
+            {{ currentOrder.items.length }}
+            product line(s) in your order.
+
+          </p>
+
+        </div>
+
+        <div class="product-list">
+
+          @for (
+            item of currentOrder.items;
+            track $index
+          ) {
+
+            <div class="order-product">
+
+              <div class="product-information">
+
+                <strong class="product-name">
+
+                  {{ item.productName }}
+
+                </strong>
+
+                <span class="product-quantity">
+
+                  Quantity: {{ item.quantity }}
+
+                </span>
+
+                <span class="product-unit-price">
+
+                  {{ item.unitPrice | currency:'CAD' }} each
+
+                </span>
+
+              </div>
+
+              <strong class="product-total">
+
+                {{ item.lineTotal | currency:'CAD' }}
+
+              </strong>
+
+            </div>
+
+          } @empty {
+
+            <p class="empty-products">
+
+              No product information is available.
+
+            </p>
+
+          }
+
+        </div>
+
+        <!-- ================================== -->
+        <!-- PRICE BREAKDOWN -->
+        <!-- ================================== -->
+
+        <div class="price-breakdown">
+
+          <div class="price-row">
+
+            <span>Subtotal</span>
+
+            <strong>
+
+              {{ currentOrder.subtotal | currency:'CAD' }}
+
+            </strong>
+
+          </div>
+
+          <div class="price-row">
+
+            <span>Shipping</span>
+
+            @if (currentOrder.shippingCost === 0) {
+
+              <strong class="free-shipping">
+
+                FREE
+
+              </strong>
+
+            } @else {
+
+              <strong>
+
+                {{ currentOrder.shippingCost | currency:'CAD' }}
+
+              </strong>
+
+            }
+
+          </div>
+
+          <div class="price-row">
+
+            <span>Tax</span>
+
+            <strong>
+
+              {{ currentOrder.tax | currency:'CAD' }}
+
+            </strong>
+
+          </div>
+
+          <div class="total-row">
+
+            <span>Order Total</span>
+
+            <strong>
+
+              {{ currentOrder.total | currency:'CAD' }}
+
+            </strong>
+
+          </div>
+
+          <p class="currency-note">
+
+            All prices are in Canadian dollars (CAD).
+
+          </p>
+
+        </div>
+
+      </section>
+
+      <!-- ==================================== -->
+      <!-- PAYMENT ACTIONS -->
+      <!-- ==================================== -->
+
+      <div class="confirmation-actions">
+
+        @if (
+          isPaymentPending() &&
+          !returnedFromStripe()
+        ) {
+
+          <button
+            type="button"
+            class="pay-button"
+            [disabled]="!canPay()"
+            (click)="payNow()">
+
+            @if (loading()) {
+
+              <span class="button-spinner"></span>
+
+              Initializing Payment...
+
+            } @else {
+
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true">
+
+                <rect x="2" y="5" width="20" height="14" rx="2"/>
+                <path d="M2 10h20"/>
+
+              </svg>
+
+              Pay Now —
+              {{ currentOrder.total | currency:'CAD' }}
+
+            }
+
+          </button>
+
+          <div class="payment-security-note">
+
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true">
+
+              <rect x="3" y="11" width="18" height="11" rx="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+
+            </svg>
+
+            Payments are securely processed by Stripe.
+
+          </div>
+
+        }
+
+        <!-- PAYMENT VERIFICATION -->
+
+        @if (verifyingPayment()) {
+
+          <div class="verification-message" role="status">
+
+            <span class="loading-spinner"></span>
+
+            Checking payment status automatically...
+
+          </div>
+
+        }
+
+        <!-- REFRESH STATUS -->
+
+        @if (isPaymentPending()) {
+
+          <button
+            type="button"
+            class="refresh-button"
+            [disabled]="isBusy()"
+            (click)="refreshOrderStatus()">
+
+            ↻ Refresh Payment Status
+
+          </button>
+
+        }
+
+        <!-- VIEW ORDER DETAILS -->
+
+        @if (isRegisteredUser()) {
+
+          <button
+            type="button"
+            class="orders-button"
+            [disabled]="isBusy()"
+            (click)="viewOrderDetails()">
+
+            View Order Details
+
+          </button>
+
+        }
+
+        <!-- ORDER HISTORY -->
+
+        <button
+          type="button"
+          class="orders-button"
+          [disabled]="isBusy()"
+          (click)="goToOrders()">
+
+          @if (isGuest()) {
+
+            View My Guest Orders
+
+          } @else {
+
+            View My Orders
+
+          }
+
+        </button>
+
+        <!-- CONTINUE SHOPPING -->
+
+        <button
+          type="button"
+          class="continue-shopping-button"
+          [disabled]="loading()"
+          (click)="continueShopping()">
+
+          Continue Shopping
+
+        </button>
+
+      </div>
+
+      <!-- ==================================== -->
+      <!-- GUEST ACCOUNT INFORMATION -->
+      <!-- ==================================== -->
+
+      @if (isGuestOrder() && isGuest()) {
+
+        <div class="guest-account-footer">
+
+          <h3>Enjoy shopping with ShopSphere?</h3>
+
+          <p>
+
+            Create an account for future purchases
+            and registered customer features.
+
+          </p>
+
+          <a
+            routerLink="/register"
+            class="create-account-link">
+
+            Create an Account
+
+          </a>
+
+          <small>
+
+            Keep your guest tracking credentials.
+            Creating an account does not automatically
+            transfer this guest order.
+
+          </small>
+
+        </div>
+
+      }
+
+    }
+
+  </div>
+
+  <!-- ======================================== -->
+  <!-- CONFIRMATION FOOTER -->
+  <!-- ======================================== -->
+
+  <div class="confirmation-footer">
+
+    <p>
+
+      Thank you for choosing ShopSphere.
+
+    </p>
+
+    <a routerLink="/contact-us">
+
+      Need help? Contact Support
+
+    </a>
 
   </div>
 
