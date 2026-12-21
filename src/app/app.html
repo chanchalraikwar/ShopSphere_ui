@@ -1,5 +1,7 @@
 
-<!-- Marketplace Header -->
+<!-- ========================================= -->
+<!-- MARKETPLACE HEADER -->
+<!-- ========================================= -->
 
 <header class="site-header">
 
@@ -48,11 +50,59 @@
 
     </form>
 
-    <!-- Header Actions -->
+    <!-- ===================================== -->
+    <!-- HEADER ACCOUNT ACTIONS -->
+    <!-- ===================================== -->
 
     <div class="header-actions">
 
-      @if (authService.isAuthenticated()) {
+      <!-- Restoring Guest Session -->
+
+      @if (isRestoring()) {
+
+        <div class="header-action account-action">
+
+          <span class="account-spinner"></span>
+
+          <span class="action-copy">
+
+            <small>Please wait</small>
+
+            <strong>Restoring session...</strong>
+
+          </span>
+
+        </div>
+
+      }
+
+      <!-- Active Guest Account -->
+
+      @else if (isGuest()) {
+
+        <a
+          routerLink="/guest/orders"
+          class="header-action account-action guest-account-action">
+
+          <span class="guest-avatar">G</span>
+
+          <span class="action-copy">
+
+            <small class="guest-account-label">
+              Guest Account
+            </small>
+
+            <strong>My Guest Orders</strong>
+
+          </span>
+
+        </a>
+
+      }
+
+      <!-- Registered Account -->
+
+      @else if (isRegisteredUser()) {
 
         <a
           routerLink="/profile"
@@ -64,15 +114,17 @@
 
             <small>{{ roleLabel() }}</small>
 
-            <strong>
-              {{ authService.currentUser()?.displayName }}
-            </strong>
+            <strong>{{ displayName() }}</strong>
 
           </span>
 
         </a>
 
-      } @else {
+      }
+
+      <!-- Anonymous Visitor -->
+
+      @else {
 
         <a
           routerLink="/login"
@@ -81,29 +133,39 @@
           <span class="action-icon">♙</span>
 
           <span class="action-copy">
+
             <small>Welcome</small>
-            <strong>Sign in</strong>
+
+            <strong>Sign In</strong>
+
           </span>
 
         </a>
 
       }
 
-      <!-- Cart -->
+      <!-- Shopping Cart -->
 
-      <a routerLink="/cart" class="header-action cart-action">
+      <a
+        routerLink="/cart"
+        class="header-action cart-action">
 
         <span class="cart-icon">🛒</span>
 
         <span class="action-copy">
+
           <small>Your</small>
+
           <strong>Cart</strong>
+
         </span>
 
         @if (cartService.itemCount() > 0) {
 
           <span class="cart-count">
+
             {{ cartService.itemCount() }}
+
           </span>
 
         }
@@ -114,9 +176,13 @@
 
   </div>
 
-  <!-- Main Navigation -->
+  <!-- ======================================= -->
+  <!-- MAIN NAVIGATION -->
+  <!-- ======================================= -->
 
-  <nav class="main-navigation" aria-label="Main navigation">
+  <nav
+    class="main-navigation"
+    aria-label="Main navigation">
 
     <div class="navigation-inner">
 
@@ -126,14 +192,19 @@
         type="button"
         class="mobile-menu-button"
         [attr.aria-expanded]="mobileMenuOpen()"
+        aria-controls="main-nav-links"
         (click)="toggleMobileMenu()">
 
-        <span>☰</span>
+        <span>
+          {{ mobileMenuOpen() ? '✕' : '☰' }}
+        </span>
+
         Navigation
 
       </button>
 
       <div
+        id="main-nav-links"
         class="nav-links"
         [class.mobile-open]="mobileMenuOpen()">
 
@@ -142,7 +213,8 @@
         <a
           routerLink="/"
           routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: true }">
+          [routerLinkActiveOptions]="{ exact: true }"
+          (click)="closeNavigation()">
 
           Home
 
@@ -153,13 +225,16 @@
         <a
           routerLink="/products"
           routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: true }">
+          [routerLinkActiveOptions]="{ exact: true }"
+          (click)="closeNavigation()">
 
           All Products
 
         </a>
 
-        <!-- Categories Dropdown -->
+        <!-- ================================= -->
+        <!-- CATEGORIES DROPDOWN -->
+        <!-- ================================= -->
 
         <div class="nav-dropdown">
 
@@ -175,7 +250,9 @@
             <span
               class="dropdown-arrow"
               [class.rotated]="isMenuOpen('categories')">
+
               ▾
+
             </span>
 
           </button>
@@ -185,10 +262,15 @@
             <div class="dropdown-panel">
 
               <div class="dropdown-heading">
+
                 SHOP BY CATEGORY
+
               </div>
 
-              @for (category of categories; track category.value) {
+              @for (
+                category of categories;
+                track category.value
+              ) {
 
                 <a
                   routerLink="/products"
@@ -198,7 +280,9 @@
                   (click)="closeNavigation()">
 
                   <span class="menu-icon">
+
                     {{ category.icon }}
+
                   </span>
 
                   <span>{{ category.name }}</span>
@@ -213,9 +297,9 @@
 
         </div>
 
-        <!-- ========================================= -->
+        <!-- ================================= -->
         <!-- ADMIN MENU -->
-        <!-- ========================================= -->
+        <!-- ================================= -->
 
         @if (isAdmin()) {
 
@@ -233,7 +317,9 @@
               <span
                 class="dropdown-arrow"
                 [class.rotated]="isMenuOpen('admin')">
+
                 ▾
+
               </span>
 
             </button>
@@ -243,7 +329,9 @@
               <div class="dropdown-panel management-panel">
 
                 <div class="dropdown-heading">
+
                   ADMIN MANAGEMENT
+
                 </div>
 
                 <!-- Admin Dashboard -->
@@ -255,6 +343,7 @@
                   (click)="closeNavigation()">
 
                   <span class="menu-icon">▦</span>
+
                   Admin Dashboard
 
                 </a>
@@ -262,7 +351,9 @@
                 <div class="dropdown-divider"></div>
 
                 <div class="dropdown-section-label">
+
                   PRODUCT MANAGEMENT
+
                 </div>
 
                 <!-- Manage Products -->
@@ -274,6 +365,7 @@
                   (click)="closeNavigation()">
 
                   <span class="menu-icon">📦</span>
+
                   Manage Products
 
                 </a>
@@ -286,6 +378,7 @@
                   (click)="closeNavigation()">
 
                   <span class="menu-icon">＋</span>
+
                   Add Product
 
                 </a>
@@ -300,6 +393,7 @@
                     (click)="closeNavigation()">
 
                     <span class="menu-icon">✓</span>
+
                     Product Approvals
 
                   </a>
@@ -309,7 +403,9 @@
                   <div class="disabled-menu-item">
 
                     <span class="menu-icon">✓</span>
+
                     <span>Product Approvals</span>
+
                     <small>Coming soon</small>
 
                   </div>
@@ -319,7 +415,9 @@
                 <div class="dropdown-divider"></div>
 
                 <div class="dropdown-section-label">
+
                   MARKETPLACE
+
                 </div>
 
                 <!-- Manage Orders -->
@@ -330,6 +428,7 @@
                   (click)="closeNavigation()">
 
                   <span class="menu-icon">🛍</span>
+
                   Manage Orders
 
                 </a>
@@ -342,6 +441,7 @@
                   (click)="closeNavigation()">
 
                   <span class="menu-icon">🏪</span>
+
                   Manage Sellers
 
                 </a>
@@ -354,6 +454,7 @@
                   (click)="closeNavigation()">
 
                   <span class="menu-icon">♙</span>
+
                   User Management
 
                 </a>
@@ -366,9 +467,9 @@
 
         }
 
-        <!-- ========================================= -->
+        <!-- ================================= -->
         <!-- SELLER MENU -->
-        <!-- ========================================= -->
+        <!-- ================================= -->
 
         @if (isSeller()) {
 
@@ -386,7 +487,9 @@
               <span
                 class="dropdown-arrow"
                 [class.rotated]="isMenuOpen('seller')">
+
                 ▾
+
               </span>
 
             </button>
@@ -396,7 +499,9 @@
               <div class="dropdown-panel management-panel">
 
                 <div class="dropdown-heading">
+
                   SELLER CENTER
+
                 </div>
 
                 <!-- Seller Dashboard -->
@@ -407,6 +512,7 @@
                   (click)="closeNavigation()">
 
                   <span class="menu-icon">▦</span>
+
                   Seller Dashboard
 
                 </a>
@@ -414,14 +520,14 @@
                 <div class="dropdown-divider"></div>
 
                 <div class="dropdown-section-label">
+
                   MY INVENTORY
+
                 </div>
 
-                <!-- Seller Product Management -->
+                <!-- Seller Products -->
 
                 @if (sellerProductsEnabled()) {
-
-                  <!-- My Products -->
 
                   <a
                     routerLink="/seller/products"
@@ -430,11 +536,10 @@
                     (click)="closeNavigation()">
 
                     <span class="menu-icon">📦</span>
+
                     My Products
 
                   </a>
-
-                  <!-- Add Product -->
 
                   <a
                     routerLink="/seller/products/new"
@@ -442,6 +547,7 @@
                     (click)="closeNavigation()">
 
                     <span class="menu-icon">＋</span>
+
                     Add Product
 
                   </a>
@@ -451,7 +557,9 @@
                   <div class="disabled-menu-item">
 
                     <span class="menu-icon">📦</span>
+
                     <span>My Products</span>
+
                     <small>Coming soon</small>
 
                   </div>
@@ -459,7 +567,9 @@
                   <div class="disabled-menu-item">
 
                     <span class="menu-icon">＋</span>
+
                     <span>Add Product</span>
+
                     <small>Coming soon</small>
 
                   </div>
@@ -469,7 +579,9 @@
                 <div class="dropdown-divider"></div>
 
                 <div class="dropdown-section-label">
+
                   BUSINESS
+
                 </div>
 
                 <!-- Seller Orders -->
@@ -481,6 +593,7 @@
                     (click)="closeNavigation()">
 
                     <span class="menu-icon">🛍</span>
+
                     My Sales
 
                   </a>
@@ -490,7 +603,9 @@
                   <div class="disabled-menu-item">
 
                     <span class="menu-icon">🛍</span>
+
                     <span>My Sales</span>
+
                     <small>Coming soon</small>
 
                   </div>
@@ -506,7 +621,8 @@
                     (click)="closeNavigation()">
 
                     <span class="menu-icon">$</span>
-                    Earnings & Payouts
+
+                    Earnings &amp; Payouts
 
                   </a>
 
@@ -515,21 +631,46 @@
                   <div class="disabled-menu-item">
 
                     <span class="menu-icon">$</span>
-                    <span>Earnings & Payouts</span>
+
+                    <span>Earnings &amp; Payouts</span>
+
                     <small>Coming soon</small>
 
                   </div>
 
                 }
 
+                <div class="dropdown-divider"></div>
+
+                <div class="dropdown-section-label">
+
+                  PERSONAL ACCOUNT
+
+                </div>
+
                 <!-- Seller Profile -->
 
                 <a
                   routerLink="/profile"
+                  routerLinkActive="dropdown-active"
                   (click)="closeNavigation()">
 
                   <span class="menu-icon">♙</span>
+
                   My Profile
+
+                </a>
+
+                <!-- Seller Personal Purchases -->
+
+                <a
+                  routerLink="/orders"
+                  routerLinkActive="dropdown-active"
+                  (click)="closeNavigation()">
+
+                  <span class="menu-icon">🛍</span>
+
+                  My Orders
 
                 </a>
 
@@ -541,9 +682,9 @@
 
         }
 
-        <!-- ========================================= -->
+        <!-- ================================= -->
         <!-- CUSTOMER MENU -->
-        <!-- ========================================= -->
+        <!-- ================================= -->
 
         @if (isCustomer()) {
 
@@ -561,7 +702,9 @@
               <span
                 class="dropdown-arrow"
                 [class.rotated]="isMenuOpen('customer')">
+
                 ▾
+
               </span>
 
             </button>
@@ -571,7 +714,9 @@
               <div class="dropdown-panel">
 
                 <div class="dropdown-heading">
+
                   MY ACCOUNT
+
                 </div>
 
                 <!-- Customer Profile -->
@@ -582,6 +727,7 @@
                   (click)="closeNavigation()">
 
                   <span class="menu-icon">♙</span>
+
                   My Profile
 
                 </a>
@@ -594,6 +740,7 @@
                   (click)="closeNavigation()">
 
                   <span class="menu-icon">🛍</span>
+
                   My Orders
 
                 </a>
@@ -606,6 +753,7 @@
                   (click)="closeNavigation()">
 
                   <span class="menu-icon">🛒</span>
+
                   Shopping Cart
 
                 </a>
@@ -614,15 +762,20 @@
 
                 <!-- Become a Seller -->
 
-                <a
-                  routerLink="/seller/apply"
-                  routerLinkActive="dropdown-active"
-                  (click)="closeNavigation()">
+                @if (canBecomeSeller()) {
 
-                  <span class="menu-icon">🏪</span>
-                  Become a Seller
+                  <a
+                    routerLink="/seller/apply"
+                    routerLinkActive="dropdown-active"
+                    (click)="closeNavigation()">
 
-                </a>
+                    <span class="menu-icon">🏪</span>
+
+                    Become a Seller
+
+                  </a>
+
+                }
 
               </div>
 
@@ -632,17 +785,215 @@
 
         }
 
-        <!-- ========================================= -->
-        <!-- GUEST ACCOUNT MENU -->
-        <!-- ========================================= -->
+        <!-- ================================= -->
+        <!-- ACTIVE GUEST ACCOUNT MENU -->
+        <!-- ================================= -->
 
-        @if (!authService.isAuthenticated()) {
+        @if (isGuest()) {
+
+          <div class="nav-dropdown">
+
+            <button
+              type="button"
+              class="dropdown-trigger role-trigger guest-trigger"
+              [class.menu-active]="isMenuOpen('guest')"
+              [attr.aria-expanded]="isMenuOpen('guest')"
+              (click)="toggleMenu('guest')">
+
+              <span>Guest</span>
+
+              <span
+                class="dropdown-arrow"
+                [class.rotated]="isMenuOpen('guest')">
+
+                ▾
+
+              </span>
+
+            </button>
+
+            @if (isMenuOpen('guest')) {
+
+              <div class="dropdown-panel guest-panel">
+
+                <!-- Guest Identity -->
+
+                <div class="guest-menu-header">
+
+                  <span class="guest-menu-avatar">
+
+                    G
+
+                  </span>
+
+                  <div class="guest-menu-identity">
+
+                    <strong>Guest Account</strong>
+
+                    <small>Temporary shopping session</small>
+
+                  </div>
+
+                </div>
+
+                <div class="dropdown-divider"></div>
+
+                <div class="dropdown-section-label">
+
+                  MY SHOPPING
+
+                </div>
+
+                <!-- Guest Order History -->
+
+                <a
+                  routerLink="/guest/orders"
+                  routerLinkActive="dropdown-active"
+                  (click)="closeNavigation()">
+
+                  <span class="menu-icon">🛍</span>
+
+                  My Guest Orders
+
+                </a>
+
+                <!-- Public Order Tracking -->
+
+                <a
+                  routerLink="/guest/track-order"
+                  routerLinkActive="dropdown-active"
+                  (click)="closeNavigation()">
+
+                  <span class="menu-icon">📦</span>
+
+                  Track Order
+
+                </a>
+
+                <!-- Shopping Cart -->
+
+                <a
+                  routerLink="/cart"
+                  routerLinkActive="dropdown-active"
+                  (click)="closeNavigation()">
+
+                  <span class="menu-icon">🛒</span>
+
+                  Shopping Cart
+
+                </a>
+
+                <!-- Checkout -->
+
+                @if (cartService.itemCount() > 0) {
+
+                  <a
+                    routerLink="/checkout"
+                    routerLinkActive="dropdown-active"
+                    (click)="closeNavigation()">
+
+                    <span class="menu-icon">💳</span>
+
+                    Checkout
+
+                  </a>
+
+                }
+
+                <div class="dropdown-divider"></div>
+
+                <div class="dropdown-section-label">
+
+                  ACCOUNT OPTIONS
+
+                </div>
+
+                <!-- Create Registered Account -->
+
+                <button
+                  type="button"
+                  class="dropdown-action"
+                  [disabled]="isAuthBusy()"
+                  (click)="createAccount()">
+
+                  <span class="menu-icon">＋</span>
+
+                  Create Account
+
+                </button>
+
+                <!-- Sign In -->
+
+                <button
+                  type="button"
+                  class="dropdown-action"
+                  [disabled]="isAuthBusy()"
+                  (click)="signIn()">
+
+                  <span class="menu-icon">♙</span>
+
+                  Sign In
+
+                </button>
+
+                <!-- Guest Session Information -->
+
+                <div class="guest-menu-notice">
+
+                  <strong>Shopping as a guest</strong>
+
+                  <p>
+                    Save your order number and private
+                    tracking token to track orders after
+                    your guest session ends.
+                  </p>
+
+                </div>
+
+                <div class="dropdown-divider"></div>
+
+                <!-- End Guest Session -->
+
+                <button
+                  type="button"
+                  class="dropdown-action guest-logout-action"
+                  [disabled]="isAuthBusy()"
+                  (click)="endGuestSession()">
+
+                  <span class="menu-icon">↪</span>
+
+                  @if (isLoggingOut()) {
+
+                    Ending Session...
+
+                  } @else {
+
+                    End Guest Session
+
+                  }
+
+                </button>
+
+              </div>
+
+            }
+
+          </div>
+
+        }
+
+        <!-- ================================= -->
+        <!-- ANONYMOUS VISITOR MENU -->
+        <!-- ================================= -->
+
+        @if (isVisitor()) {
 
           <div class="nav-dropdown">
 
             <button
               type="button"
               class="dropdown-trigger"
+              [class.menu-active]="isMenuOpen('account')"
               [attr.aria-expanded]="isMenuOpen('account')"
               (click)="toggleMenu('account')">
 
@@ -651,34 +1002,101 @@
               <span
                 class="dropdown-arrow"
                 [class.rotated]="isMenuOpen('account')">
+
                 ▾
+
               </span>
 
             </button>
 
             @if (isMenuOpen('account')) {
 
-              <div class="dropdown-panel">
+              <div class="dropdown-panel visitor-panel">
 
                 <div class="dropdown-heading">
+
                   WELCOME TO SHOPSPHERE
+
                 </div>
 
-                <a
-                  routerLink="/login"
-                  (click)="closeNavigation()">
+                <!-- Sign In -->
+
+                <button
+                  type="button"
+                  class="dropdown-action"
+                  [disabled]="isAuthBusy()"
+                  (click)="signIn()">
 
                   <span class="menu-icon">♙</span>
+
                   Sign In
 
-                </a>
+                </button>
 
-                <a
-                  routerLink="/register"
-                  (click)="closeNavigation()">
+                <!-- Register -->
+
+                <button
+                  type="button"
+                  class="dropdown-action"
+                  [disabled]="isAuthBusy()"
+                  (click)="createAccount()">
 
                   <span class="menu-icon">＋</span>
+
                   Create Account
+
+                </button>
+
+                <div class="dropdown-divider"></div>
+
+                <!-- Continue as Guest -->
+
+                <button
+                  type="button"
+                  class="dropdown-action continue-guest-action"
+                  [disabled]="isAuthBusy()"
+                  (click)="continueAsGuest()">
+
+                  @if (guestLoading()) {
+
+                    <span class="account-spinner"></span>
+
+                    Starting Guest Session...
+
+                  } @else {
+
+                    <span class="menu-icon">♙</span>
+
+                    Continue as Guest
+
+                  }
+
+                </button>
+
+                <div class="guest-menu-notice">
+
+                  <strong>No account required</strong>
+
+                  <p>
+                    Shop, place orders and make secure
+                    payments using a temporary guest
+                    account.
+                  </p>
+
+                </div>
+
+                <div class="dropdown-divider"></div>
+
+                <!-- Public Order Tracking -->
+
+                <a
+                  routerLink="/guest/track-order"
+                  routerLinkActive="dropdown-active"
+                  (click)="closeNavigation()">
+
+                  <span class="menu-icon">📦</span>
+
+                  Track Existing Order
 
                 </a>
 
@@ -690,19 +1108,38 @@
 
         }
 
-        <!-- Support -->
+        <!-- ================================= -->
+        <!-- PUBLIC ORDER TRACKING -->
+        <!-- Available to every account type -->
+        <!-- ================================= -->
+
+        <a
+          routerLink="/guest/track-order"
+          routerLinkActive="active"
+          class="track-order-link"
+          (click)="closeNavigation()">
+
+          Track Order
+
+        </a>
+
+        <!-- ================================= -->
+        <!-- SUPPORT -->
+        <!-- ================================= -->
 
         <a
           routerLink="/help-support"
-          routerLinkActive="active">
+          routerLinkActive="active"
+          (click)="closeNavigation()">
 
-          Help & Support
+          Help &amp; Support
 
         </a>
 
         <a
           routerLink="/contact-us"
-          routerLinkActive="active">
+          routerLinkActive="active"
+          (click)="closeNavigation()">
 
           Contact Us
 
@@ -710,26 +1147,110 @@
 
       </div>
 
-      <!-- Account Actions -->
+      <!-- =================================== -->
+      <!-- RIGHT NAVIGATION ACCOUNT ACTIONS -->
+      <!-- =================================== -->
 
       <div class="nav-account">
 
-        @if (authService.isAuthenticated()) {
+        <!-- Restoring Session -->
+
+        @if (isRestoring()) {
+
+          <span class="session-loading-label">
+
+            <span class="account-spinner"></span>
+
+            Restoring Session...
+
+          </span>
+
+        }
+
+        <!-- Guest Account -->
+
+        @else if (isGuest()) {
+
+          <span class="guest-session-badge">
+
+            <span class="guest-status-dot"></span>
+
+            Guest Session
+
+          </span>
+
+          <button
+            type="button"
+            class="logout-button guest-logout-button"
+            [disabled]="isAuthBusy()"
+            (click)="endGuestSession()">
+
+            @if (isLoggingOut()) {
+
+              Ending Session...
+
+            } @else {
+
+              End Session
+
+            }
+
+          </button>
+
+        }
+
+        <!-- Registered Account -->
+
+        @else if (isRegisteredUser()) {
 
           <button
             type="button"
             class="logout-button"
+            [disabled]="isAuthBusy()"
             (click)="logout()">
 
-            Logout
+            @if (isLoggingOut()) {
+
+              Signing Out...
+
+            } @else {
+
+              Logout
+
+            }
 
           </button>
 
-        } @else {
+        }
+
+        <!-- Anonymous Visitor -->
+
+        @else {
+
+          <button
+            type="button"
+            class="guest-start-button"
+            [disabled]="isAuthBusy()"
+            (click)="continueAsGuest()">
+
+            @if (guestLoading()) {
+
+              <span class="account-spinner"></span>
+
+              Please Wait...
+
+            } @else {
+
+              Continue as Guest
+
+            }
+
+          </button>
 
           <a
             routerLink="/register"
-            class="register-link">
+            class="register-link"
+            (click)="closeNavigation()">
 
             Create Account →
 
@@ -743,6 +1264,60 @@
 
   </nav>
 
+  <!-- ======================================= -->
+  <!-- GUEST SESSION ERROR -->
+  <!-- ======================================= -->
+
+  @if (guestErrorMessage()) {
+
+    <div
+      class="guest-error-banner"
+      role="alert">
+
+      <div class="guest-error-content">
+
+        <span class="guest-error-icon">!</span>
+
+        <span>{{ guestErrorMessage() }}</span>
+
+      </div>
+
+      <button
+        type="button"
+        class="dismiss-error-button"
+        aria-label="Dismiss guest session error"
+        (click)="dismissGuestError()">
+
+        ✕
+
+      </button>
+
+    </div>
+
+  }
+
+  <!-- ======================================= -->
+  <!-- AUTHENTICATION SERVICE ERROR -->
+  <!-- ======================================= -->
+
+  @if (authService.authError(); as authError) {
+
+    <div
+      class="guest-error-banner"
+      role="alert">
+
+      <div class="guest-error-content">
+
+        <span class="guest-error-icon">!</span>
+
+        <span>{{ authError }}</span>
+
+      </div>
+
+    </div>
+
+  }
+
 </header>
 
 <!-- ========================================= -->
@@ -751,6 +1326,8 @@
 
 <main class="app-main">
 
+  <!-- System Health -->
+
   <div class="system-status">
 
     <span class="status-item">
@@ -758,6 +1335,7 @@
       <span
         class="status-dot"
         [class.status-good]="apiStatus() === 'Healthy'">
+
       </span>
 
       API: {{ apiStatus() }}
@@ -771,6 +1349,7 @@
       <span
         class="status-dot"
         [class.status-good]="databaseStatus() === 'Connected'">
+
       </span>
 
       Database: {{ databaseStatus() }}
@@ -778,6 +1357,67 @@
     </span>
 
   </div>
+
+  <!-- ======================================= -->
+  <!-- ACTIVE GUEST SESSION INFORMATION -->
+  <!-- ======================================= -->
+
+  @if (isGuest()) {
+
+    <div class="guest-session-strip">
+
+      <div class="guest-strip-inner">
+
+        <div class="guest-strip-content">
+
+          <span class="guest-strip-icon">♙</span>
+
+          <div class="guest-strip-message">
+
+            <strong>You are shopping as a guest.</strong>
+
+            <span>
+              No registration required.
+              Save your tracking credentials
+              to access your orders later.
+            </span>
+
+          </div>
+
+        </div>
+
+        <div class="guest-strip-actions">
+
+          <a routerLink="/guest/orders">
+
+            My Guest Orders
+
+          </a>
+
+          <a routerLink="/guest/track-order">
+
+            Track Order
+
+          </a>
+
+          <button
+            type="button"
+            [disabled]="isAuthBusy()"
+            (click)="createAccount()">
+
+            Create Account
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+  <!-- Angular Route Content -->
 
   <router-outlet></router-outlet>
 
@@ -791,7 +1431,9 @@
 
   <div class="footer-main">
 
-    <!-- Brand Column -->
+    <!-- ===================================== -->
+    <!-- BRAND COLUMN -->
+    <!-- ===================================== -->
 
     <div class="footer-brand-column">
 
@@ -800,8 +1442,11 @@
         <span class="brand-icon">S</span>
 
         <span class="brand-name">
+
           Shop<span>Sphere</span>
+
           <small>YOUR MARKETPLACE</small>
+
         </span>
 
       </a>
@@ -817,35 +1462,54 @@
           href="https://www.instagram.com/"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Instagram">ig</a>
+          aria-label="Instagram">
+
+          ig
+
+        </a>
 
         <a
           href="https://www.facebook.com/"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Facebook">f</a>
+          aria-label="Facebook">
+
+          f
+
+        </a>
 
         <a
           href="https://www.linkedin.com/"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="LinkedIn">in</a>
+          aria-label="LinkedIn">
+
+          in
+
+        </a>
 
       </div>
 
     </div>
 
-    <!-- Shop -->
+    <!-- ===================================== -->
+    <!-- SHOP COLUMN -->
+    <!-- ===================================== -->
 
     <div class="footer-column">
 
       <h3>Shop</h3>
 
       <a routerLink="/products">
+
         All Products
+
       </a>
 
-      @for (category of categories; track category.value) {
+      @for (
+        category of categories;
+        track category.value
+      ) {
 
         <a
           routerLink="/products"
@@ -859,127 +1523,285 @@
 
     </div>
 
-    <!-- ========================================= -->
+    <!-- ===================================== -->
     <!-- ROLE-BASED ACCOUNT FOOTER -->
-    <!-- ========================================= -->
+    <!-- ===================================== -->
 
     <div class="footer-column">
 
-      <h3>Your Account</h3>
+      <h3>
 
-      @if (authService.isAuthenticated()) {
+        {{ isGuest() ? 'Guest Account' : 'Your Account' }}
 
-        <a routerLink="/profile">
-          My Profile
+      </h3>
+
+      <!-- Restoring Session -->
+
+      @if (isRestoring()) {
+
+        <span class="footer-session-status">
+
+          Restoring Session...
+
+        </span>
+
+      }
+
+      <!-- Guest Footer -->
+
+      @else if (isGuest()) {
+
+        <a routerLink="/guest/orders">
+
+          My Guest Orders
+
         </a>
 
-        <!-- Admin Footer Links -->
+        <a routerLink="/guest/track-order">
+
+          Track Order
+
+        </a>
+
+        <a routerLink="/register">
+
+          Create Account
+
+        </a>
+
+        <a routerLink="/login">
+
+          Sign In
+
+        </a>
+
+        <button
+          type="button"
+          class="footer-action-button"
+          [disabled]="isAuthBusy()"
+          (click)="endGuestSession()">
+
+          @if (isLoggingOut()) {
+
+            Ending Session...
+
+          } @else {
+
+            End Guest Session
+
+          }
+
+        </button>
+
+      }
+
+      <!-- Registered Account Footer -->
+
+      @else if (isRegisteredUser()) {
+
+        <a routerLink="/profile">
+
+          My Profile
+
+        </a>
+
+        <!-- Admin Footer -->
 
         @if (isAdmin()) {
 
           <a routerLink="/admin">
+
             Admin Dashboard
+
+          </a>
+
+          <a routerLink="/admin/products">
+
+            Manage Products
+
+          </a>
+
+          <a routerLink="/admin/orders">
+
+            Manage Orders
+
           </a>
 
           <a routerLink="/admin/sellers">
+
             Manage Sellers
+
           </a>
 
           <a routerLink="/admin/users">
+
             Manage Users
+
           </a>
 
           @if (productApprovalsEnabled()) {
 
             <a routerLink="/admin/product-approvals">
+
               Product Approvals
+
             </a>
 
           }
 
-        <!-- Seller Footer Links -->
+        }
 
-        } @else if (isSeller()) {
+        <!-- Seller Footer -->
+
+        @else if (isSeller()) {
 
           <a routerLink="/seller/dashboard">
+
             Seller Dashboard
+
           </a>
 
           @if (sellerProductsEnabled()) {
 
             <a routerLink="/seller/products">
+
               My Products
+
             </a>
 
             <a routerLink="/seller/products/new">
+
               Add Product
+
             </a>
 
           }
 
-        <!-- Customer Footer Links -->
-
-        } @else if (isCustomer()) {
-
           <a routerLink="/orders">
-            My Orders
-          </a>
 
-          <a routerLink="/seller/apply">
-            Become a Seller
+            My Orders
+
           </a>
 
         }
 
-      } @else {
+        <!-- Customer Footer -->
 
-        <a routerLink="/login">
-          Sign In
-        </a>
+        @else if (isCustomer()) {
 
-        <a routerLink="/register">
-          Create Account
-        </a>
+          <a routerLink="/orders">
+
+            My Orders
+
+          </a>
+
+          <a routerLink="/seller/apply">
+
+            Become a Seller
+
+          </a>
+
+        }
 
       }
 
+      <!-- Anonymous Visitor Footer -->
+
+      @else {
+
+        <a routerLink="/login">
+
+          Sign In
+
+        </a>
+
+        <a routerLink="/register">
+
+          Create Account
+
+        </a>
+
+        <button
+          type="button"
+          class="footer-action-button"
+          [disabled]="isAuthBusy()"
+          (click)="continueAsGuest()">
+
+          @if (guestLoading()) {
+
+            Starting Session...
+
+          } @else {
+
+            Continue as Guest
+
+          }
+
+        </button>
+
+      }
+
+      <!-- Shopping Cart -->
+
       <a routerLink="/cart">
+
         Shopping Cart
+
       </a>
 
     </div>
 
-    <!-- Customer Support -->
+    <!-- ===================================== -->
+    <!-- CUSTOMER SUPPORT -->
+    <!-- ===================================== -->
 
     <div class="footer-column">
 
       <h3>Customer Care</h3>
 
       <a routerLink="/help-support">
-        Help & Support
+
+        Help &amp; Support
+
       </a>
 
       <a routerLink="/contact-us">
+
         Contact Us
+
+      </a>
+
+      <a routerLink="/guest/track-order">
+
+        Track Your Order
+
       </a>
 
       <a routerLink="/help-support">
+
         Shipping Information
+
       </a>
 
       <a routerLink="/help-support">
-        Returns & Refunds
+
+        Returns &amp; Refunds
+
       </a>
 
       <a routerLink="/help-support">
+
         Frequently Asked Questions
+
       </a>
 
     </div>
 
   </div>
 
-  <!-- Footer Bottom -->
+  <!-- ======================================= -->
+  <!-- FOOTER BOTTOM -->
+  <!-- ======================================= -->
 
   <div class="footer-bottom">
 
@@ -991,12 +1813,14 @@
 
       <span>Privacy Policy</span>
 
-      <span>Terms & Conditions</span>
+      <span>Terms &amp; Conditions</span>
 
     </div>
 
     <span class="payment-note">
+
       Secure shopping · Protected checkout
+
     </span>
 
   </div>

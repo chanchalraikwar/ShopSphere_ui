@@ -170,6 +170,11 @@
   &:hover {
     color: #4778b2;
   }
+
+  &:focus-visible {
+    outline: 2px solid #507daf;
+    outline-offset: 3px;
+  }
 }
 
 .action-icon,
@@ -211,6 +216,38 @@
   color: #fff;
   font-size: 0.65rem;
   font-weight: 800;
+}
+
+/* ========================================
+   GUEST ACCOUNT AVATAR
+======================================== */
+
+.guest-avatar,
+.guest-menu-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #eaf1fa;
+  color: #244e7d;
+  font-weight: 800;
+}
+
+.guest-account-action {
+  .action-copy {
+    strong {
+      max-width: 150px;
+    }
+  }
+}
+
+.action-copy {
+  .guest-account-label {
+    color: #244e7d;
+    font-weight: 700;
+  }
 }
 
 /* ========================================
@@ -283,13 +320,14 @@
       border-radius: 3px;
     }
   }
+
+  > .track-order-link {
+    color: #244e7d;
+  }
 }
 
 /* ========================================
    UNIFIED DROPDOWN NAVIGATION
-
-   Categories, Admin, Seller and Customer
-   share the same appearance.
 ======================================== */
 
 .nav-dropdown {
@@ -302,7 +340,8 @@
 .role-trigger,
 .admin-trigger,
 .seller-trigger,
-.customer-trigger {
+.customer-trigger,
+.guest-trigger {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -352,6 +391,10 @@
   }
 }
 
+.guest-trigger {
+  color: #244e7d;
+}
+
 /* ========================================
    DROPDOWN ARROW
 ======================================== */
@@ -391,7 +434,6 @@
 
   padding: 9px;
   box-sizing: border-box;
-
   overflow-y: auto;
 
   border: 1px solid #e6ebf2;
@@ -446,6 +488,11 @@
   min-width: 290px;
 }
 
+.guest-panel,
+.visitor-panel {
+  min-width: 285px;
+}
+
 /* ========================================
    DROPDOWN HEADINGS
 ======================================== */
@@ -483,6 +530,125 @@
   flex-shrink: 0;
   color: #647b98;
   font-size: 1rem;
+}
+
+/* ========================================
+   DROPDOWN BUTTON ACTIONS
+======================================== */
+
+.dropdown-action {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 13px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #40536c;
+  font: inherit;
+  font-size: 0.81rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+
+  &:hover:not(:disabled) {
+    background: #f0f5fb;
+    color: #244e7d;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #507daf;
+    outline-offset: -2px;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.continue-guest-action {
+  color: #244e7d;
+  background: #eaf1fa;
+  font-weight: 700;
+
+  &:hover:not(:disabled) {
+    background: #dce8f6;
+  }
+}
+
+.guest-logout-action {
+  color: #b33b3b;
+
+  .menu-icon {
+    color: #b33b3b;
+  }
+
+  &:hover:not(:disabled) {
+    background: #fff5f5;
+    color: #b33b3b;
+  }
+}
+
+/* ========================================
+   GUEST DROPDOWN IDENTITY
+======================================== */
+
+.guest-menu-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+}
+
+.guest-menu-avatar {
+  width: 44px;
+  height: 44px;
+  font-size: 1.1rem;
+}
+
+.guest-menu-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+
+  strong {
+    font-size: 0.85rem;
+    color: #172943;
+  }
+
+  small {
+    font-size: 0.7rem;
+    color: #647b98;
+    line-height: 1.5;
+  }
+}
+
+.guest-menu-notice {
+  margin: 8px 5px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #f0f5fb;
+  color: #40536c;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  white-space: normal;
+
+  strong {
+    color: #244e7d;
+  }
+
+  p {
+    margin: 5px 0 0;
+  }
 }
 
 /* ========================================
@@ -545,6 +711,7 @@
   display: flex;
   align-items: center;
   flex-shrink: 0;
+  gap: 10px;
 }
 
 .register-link {
@@ -575,7 +742,7 @@
     border-color 0.2s,
     color 0.2s;
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: #fff5f5;
     border-color: #efcccc;
     color: #b33b3b;
@@ -584,6 +751,105 @@
   &:focus-visible {
     outline: 2px solid #507daf;
     outline-offset: 3px;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+/* ========================================
+   CONTINUE AS GUEST BUTTON
+======================================== */
+
+.guest-start-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 13px;
+  border: 1px solid #315d91;
+  border-radius: 7px;
+  background: #1b385e;
+  color: #fff;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+
+  &:hover:not(:disabled) {
+    background: #315d91;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #507daf;
+    outline-offset: 3px;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+/* ========================================
+   GUEST SESSION BADGE
+======================================== */
+
+.guest-session-badge,
+.session-loading-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.72rem;
+  font-weight: 650;
+  white-space: nowrap;
+  color: #40536c;
+}
+
+.guest-session-badge {
+  padding: 7px 9px;
+  border-radius: 20px;
+  background: #eaf1fa;
+  color: #244e7d;
+}
+
+.guest-status-dot {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #37a16a;
+}
+
+.guest-logout-button {
+  white-space: nowrap;
+}
+
+/* ========================================
+   SESSION LOADING SPINNER
+======================================== */
+
+.account-spinner {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: guest-spin 0.8s linear infinite;
+}
+
+@keyframes guest-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
@@ -620,6 +886,61 @@
   &:focus-visible {
     outline: 2px solid #507daf;
     outline-offset: 3px;
+  }
+}
+
+/* ========================================
+   GUEST ERROR BANNER
+======================================== */
+
+.guest-error-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 4%;
+  background: #fff5f5;
+  color: #a12d2d;
+  border-bottom: 1px solid #efcccc;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.guest-error-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.guest-error-icon {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-weight: 800;
+}
+
+.dismiss-error-button {
+  flex-shrink: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 5px;
+
+  &:hover {
+    background: #fee2e2;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #b33b3b;
+    outline-offset: 2px;
   }
 }
 
@@ -671,6 +992,109 @@
   width: 1px;
   height: 13px;
   background: #e0e6ed;
+}
+
+/* ========================================
+   GUEST SESSION INFORMATION STRIP
+======================================== */
+
+.guest-session-strip {
+  margin: 8px 0 18px;
+  border: 1px solid #d3deeb;
+  border-radius: 10px;
+  background: #f0f5fb;
+}
+
+.guest-strip-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 14px 18px;
+}
+
+.guest-strip-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
+.guest-strip-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #dce8f6;
+  color: #244e7d;
+  font-size: 1.3rem;
+}
+
+.guest-strip-message {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: #53657d;
+
+  strong {
+    color: #244e7d;
+    font-size: 0.85rem;
+  }
+}
+
+.guest-strip-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  a,
+  button {
+    font: inherit;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #244e7d;
+    text-decoration: none;
+  }
+
+  a {
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #507daf;
+      outline-offset: 3px;
+    }
+  }
+
+  button {
+    padding: 8px 12px;
+    border: 1px solid #c7d6e8;
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: #eaf1fa;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #507daf;
+      outline-offset: 3px;
+    }
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+  }
 }
 
 /* ========================================
@@ -782,6 +1206,42 @@
 }
 
 /* ========================================
+   FOOTER GUEST ACCOUNT ACTIONS
+======================================== */
+
+.footer-action-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #aab8ca;
+  font: inherit;
+  font-size: 0.78rem;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.2s;
+
+  &:hover:not(:disabled) {
+    color: #fff;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #9fc5f2;
+    outline-offset: 4px;
+    border-radius: 3px;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.footer-session-status {
+  color: #aab8ca;
+  font-size: 0.78rem;
+}
+
+/* ========================================
    FOOTER BOTTOM
 ======================================== */
 
@@ -826,85 +1286,40 @@
 }
 
 /* ========================================
-   RESPONSIVE - TABLET
+   RESPONSIVE - SMALL DESKTOP
 ======================================== */
 
-@media (max-width: 1050px) {
-
-  .header-main {
-    grid-template-columns: 180px minmax(180px, 1fr) auto;
-    gap: 17px;
-  }
-
-  .header-actions {
-    gap: 13px;
-  }
+@media (min-width: 1101px) and (max-width: 1350px) {
 
   .nav-links {
-    gap: 18px;
-
-    > a {
-      font-size: 0.77rem;
-    }
+    gap: 15px;
   }
 
-  .dropdown-trigger,
-  .role-trigger,
-  .admin-trigger,
-  .seller-trigger,
-  .customer-trigger {
-    font-size: 0.77rem;
+  .navigation-inner {
+    gap: 12px;
+    padding-inline: 2%;
   }
 
-  .footer-main {
-    grid-template-columns: 1.4fr 1fr 1fr;
-    gap: 30px;
+  .nav-account {
+    gap: 8px;
   }
 
-  .footer-brand-column {
-    grid-row: span 2;
+  .guest-session-badge {
+    display: none;
   }
 }
 
 /* ========================================
-   RESPONSIVE - MOBILE
+   RESPONSIVE - NAVIGATION
 ======================================== */
 
-@media (max-width: 760px) {
-
-  .header-main {
-    grid-template-columns: 1fr auto;
-    gap: 13px;
-    padding: 13px 4%;
-  }
-
-  .brand-icon {
-    width: 38px;
-    height: 38px;
-  }
-
-  .brand-name {
-    font-size: 1.1rem;
-  }
-
-  .header-search {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-
-  .header-actions {
-    justify-content: flex-end;
-  }
-
-  .account-action .action-copy {
-    display: none;
-  }
+@media (max-width: 1100px) {
 
   .navigation-inner {
     position: relative;
     min-height: auto;
     flex-wrap: wrap;
-    padding: 8px 4%;
+    padding-block: 8px;
     gap: 10px;
   }
 
@@ -920,7 +1335,7 @@
     align-items: stretch;
     gap: 4px;
     padding: 10px 0;
-    max-height: 55vh;
+    max-height: 50vh;
     overflow-y: auto;
     box-sizing: border-box;
 
@@ -957,7 +1372,8 @@
   .role-trigger,
   .admin-trigger,
   .seller-trigger,
-  .customer-trigger {
+  .customer-trigger,
+  .guest-trigger {
     width: 100%;
     min-height: 44px;
     justify-content: space-between;
@@ -996,7 +1412,9 @@
     }
   }
 
-  .management-panel {
+  .management-panel,
+  .guest-panel,
+  .visitor-panel {
     min-width: 0;
   }
 
@@ -1004,13 +1422,109 @@
     display: flex;
     margin-left: auto;
   }
+}
+
+/* ========================================
+   RESPONSIVE - TABLET
+======================================== */
+
+@media (max-width: 1050px) {
+
+  .header-main {
+    grid-template-columns:
+      180px minmax(180px, 1fr) auto;
+
+    gap: 17px;
+  }
+
+  .header-actions {
+    gap: 13px;
+  }
+
+  .footer-main {
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 30px;
+  }
+
+  .footer-brand-column {
+    grid-row: span 2;
+  }
+
+  .guest-strip-inner {
+    gap: 12px;
+  }
+
+  .guest-strip-actions {
+    flex-wrap: wrap;
+  }
+}
+
+/* ========================================
+   RESPONSIVE - MOBILE
+======================================== */
+
+@media (max-width: 760px) {
+
+  .header-main {
+    grid-template-columns: 1fr auto;
+    gap: 13px;
+    padding: 13px 4%;
+  }
+
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .brand-name {
+    font-size: 1.1rem;
+  }
+
+  .header-search {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .header-actions {
+    justify-content: flex-end;
+  }
+
+  .account-action .action-copy {
+    display: none;
+  }
+
+  .navigation-inner {
+    padding: 8px 4%;
+  }
+
+  .nav-links {
+    max-height: 50vh;
+  }
+
+  .nav-account {
+    gap: 8px;
+  }
 
   .app-main {
     padding: 0 3%;
   }
 
+  .guest-strip-inner {
+    align-items: flex-start;
+  }
+
+  .guest-strip-content {
+    flex-basis: 100%;
+  }
+
+  .guest-strip-actions {
+    width: 100%;
+  }
+
   .footer-main {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
     gap: 32px 22px;
   }
 
@@ -1059,6 +1573,11 @@
     display: none;
   }
 
+  .guest-avatar {
+    width: 32px;
+    height: 32px;
+  }
+
   .header-search {
     height: 42px;
 
@@ -1079,7 +1598,8 @@
   .role-trigger,
   .admin-trigger,
   .seller-trigger,
-  .customer-trigger {
+  .customer-trigger,
+  .guest-trigger {
     font-size: 0.76rem;
   }
 
@@ -1091,6 +1611,47 @@
       padding: 3px 5px;
       font-size: 0.53rem;
     }
+  }
+
+  .guest-session-badge,
+  .nav-account .register-link {
+    display: none;
+  }
+
+  .guest-start-button,
+  .guest-logout-button {
+    font-size: 0.72rem;
+    padding: 8px 10px;
+  }
+
+  .guest-strip-inner {
+    padding: 12px;
+  }
+
+  .guest-strip-content {
+    flex-basis: 100%;
+  }
+
+  .guest-strip-message {
+    font-size: 0.73rem;
+
+    strong {
+      font-size: 0.8rem;
+    }
+  }
+
+  .guest-strip-actions {
+    gap: 10px;
+
+    a,
+    button {
+      font-size: 0.72rem;
+    }
+  }
+
+  .guest-error-banner {
+    padding: 10px 12px;
+    font-size: 0.75rem;
   }
 
   .system-status {
@@ -1105,8 +1666,11 @@
     gap: 30px 17px;
   }
 
-  .footer-column a {
-    font-size: 0.74rem;
+  .footer-column {
+    a,
+    .footer-action-button {
+      font-size: 0.74rem;
+    }
   }
 
   .footer-legal {
@@ -1116,12 +1680,81 @@
 }
 
 /* ========================================
+   RESPONSIVE - EXTRA SMALL MOBILE
+======================================== */
+
+@media (max-width: 360px) {
+
+  .header-main {
+    gap: 10px;
+  }
+
+  .header-actions {
+    gap: 9px;
+  }
+
+  .brand {
+    gap: 7px;
+  }
+
+  .brand-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 1.3rem;
+  }
+
+  .brand-name {
+    font-size: 1rem;
+
+    small {
+      font-size: 0.46rem;
+      letter-spacing: 1.3px;
+    }
+  }
+
+  .mobile-menu-button {
+    padding: 8px 10px;
+    font-size: 0.72rem;
+  }
+
+  .guest-start-button,
+  .guest-logout-button {
+    padding: 8px;
+    font-size: 0.68rem;
+  }
+
+  .guest-strip-actions {
+    gap: 8px;
+  }
+
+  .guest-strip-icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .guest-menu-avatar {
+    width: 38px;
+    height: 38px;
+  }
+
+  .system-status {
+    gap: 7px;
+    font-size: 0.61rem;
+  }
+
+  .footer-main {
+    gap: 25px 12px;
+  }
+}
+
+/* ========================================
    ACCESSIBILITY - REDUCED MOTION
 ======================================== */
 
 @media (prefers-reduced-motion: reduce) {
 
-  .dropdown-panel {
+  .dropdown-panel,
+  .account-spinner {
     animation: none;
   }
 
@@ -1131,7 +1764,11 @@
   .nav-links > a::after,
   .dropdown-trigger::after,
   .dropdown-panel > a,
-  .logout-button {
+  .dropdown-action,
+  .logout-button,
+  .guest-start-button,
+  .footer-action-button,
+  .header-action {
     transition: none;
   }
 }
