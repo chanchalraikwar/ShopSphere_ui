@@ -1,0 +1,45 @@
+ShopSphere Horizon — implementation and validation
+
+Scope: full Angular frontend source, including existing customer, guest, seller and admin routes. Backend, database, Stripe and authentication service code were not changed. Existing product photos reused for the hero and category artwork; local SVG placeholder added. Other pages receive a shared color refresh, not a complete structural redesign. No new search suggestions, wishlist or carousel implementation.
+
+Validation: TypeScript application type check PASS; Angular ngc template compilation PASS; Dart Sass compilation of 31 stylesheets PASS. Production build and Angular unit tests BLOCKED: environment Node 22.16.0, project Angular CLI requires 22.22.3 / 24.15.0 / 26+. Uploaded node_modules also contains macOS native binaries, not Linux binaries. No live backend or browser end-to-end validation performed. Run npm ci, npm run build, npm test -- --watch=false on supported Node locally.
+
+Installation: back up existing frontend, extract ZIP at project parent (contains ShopSphere/frontend/shopsphere-ui), merge/replace frontend source and public files, retain local environment settings as appropriate. No node_modules, backend secrets, database dumps or build caches included.
+
+Changed files:
+src/styles.scss
+src/app/app.scss
+src/app/features/help-support/help-support.scss
+src/app/features/contact-us/contact-us.scss
+src/app/features/products/pages/product-list/product-list.scss
+src/app/features/products/pages/product-detail/product-detail.ts
+src/app/features/products/pages/product-detail/product-detail.scss
+src/app/features/products/components/product-card/product-card.ts
+src/app/features/products/components/product-card/product-card.scss
+src/app/features/checkout/pages/checkout/checkout.scss
+src/app/features/cart/pages/cart-page/cart-page.scss
+src/app/features/account/pages/profile/profile.scss
+src/app/features/orders/pages/order-confirmation/order-confirmation.scss
+src/app/features/orders/pages/order-detail/order-detail.scss
+src/app/features/orders/pages/order-history/order-history.scss
+src/app/features/guest/pages/guest-order-tracking/guest-order-tracking.scss
+src/app/features/guest/pages/guest-order-history/guest-order-history.scss
+src/app/features/home/pages/home/home.html
+src/app/features/home/pages/home/home.ts
+src/app/features/home/pages/home/home.scss
+src/app/features/admin/pages/admin-product-approvals/admin-product-approvals.scss
+src/app/features/admin/pages/manage-products/manage-products.scss
+src/app/features/admin/pages/admin-order-detail/admin-order-detail.scss
+src/app/features/admin/pages/admin-sellers/admin-sellers.css
+src/app/features/admin/pages/admin-orders/admin-orders.scss
+src/app/features/admin/pages/manage-users/manage-users.scss
+src/app/features/admin/pages/admin-dashboard/admin-products/admin-products.scss
+src/app/features/admin/pages/admin-dashboard/admin-dashboard/admin-dashboard.scss
+src/app/features/admin/pages/admin-dashboard/admin-product-form/admin-product-form.scss
+src/app/features/seller/pages/seller-product-form/seller-product-form.scss
+src/app/features/seller/pages/seller-application/seller-application.css
+src/app/features/seller/pages/seller-products/seller-products.scss
+src/app/features/seller/pages/seller-dashboard/seller-dashboard.css
+src/app/features/auth/pages/register/register.scss
+src/app/features/auth/pages/login/login.scss
+public/images/horizon-placeholder.svg

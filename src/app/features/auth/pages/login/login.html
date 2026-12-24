@@ -1,0 +1,497 @@
+
+<section class="auth-container">
+
+  <div class="auth-card"
+       [attr.aria-busy]="isBusy()">
+
+    <!-- ===================================== -->
+    <!-- AUTHENTICATION HEADING                -->
+    <!-- ===================================== -->
+
+    <div class="auth-heading">
+
+      <div class="auth-logo">S</div>
+
+      @if (isCheckout()) {
+
+        <span class="checkout-badge">
+          Secure Checkout
+        </span>
+
+        <h1>Continue to Checkout</h1>
+
+        <p>
+          Sign in to your account or continue
+          shopping as a guest.
+        </p>
+
+      } @else {
+
+        <h1>Welcome Back</h1>
+
+        <p>
+          Sign in to your ShopSphere account
+        </p>
+
+      }
+
+    </div>
+
+    <!-- ===================================== -->
+    <!-- ERROR MESSAGE                         -->
+    <!-- ===================================== -->
+
+    @if (errorMessage()) {
+
+      <div class="error-message"
+           role="alert">
+
+        {{ errorMessage() }}
+
+      </div>
+
+    }
+
+    <!-- ===================================== -->
+    <!-- SUCCESS MESSAGE                       -->
+    <!-- ===================================== -->
+
+    @if (successMessage()) {
+
+      <div class="success-message"
+           role="status">
+
+        {{ successMessage() }}
+
+      </div>
+
+    }
+
+    <!-- ===================================== -->
+    <!-- EXISTING GUEST SESSION                -->
+    <!-- ===================================== -->
+
+    @if (isGuest()) {
+
+      <div class="guest-session-notice">
+
+        <span class="guest-session-icon">
+          &#10003;
+        </span>
+
+        <div>
+
+          <strong>
+            Guest session active
+          </strong>
+
+          <p>
+            Continue shopping as a guest or
+            sign in to your registered account.
+          </p>
+
+        </div>
+
+      </div>
+
+    }
+
+    <!-- ===================================== -->
+    <!-- REGISTERED USER LOGIN FORM            -->
+    <!-- ===================================== -->
+
+    <form
+      [formGroup]="loginForm"
+      (ngSubmit)="onSubmit()"
+      novalidate>
+
+      <!-- EMAIL ADDRESS -->
+
+      <div class="form-group">
+
+        <label for="email">
+          Email Address
+        </label>
+
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="Enter your email"
+          autocomplete="email"
+          [readOnly]="isBusy()"
+          [attr.aria-invalid]="
+            email.touched && email.invalid
+          "
+          [attr.aria-describedby]="
+            email.touched && email.invalid
+              ? 'email-error'
+              : null
+          "
+        />
+
+        @if (email.touched && email.invalid) {
+
+          <small id="email-error">
+
+            @if (email.hasError('required')) {
+
+              Email is required.
+
+            } @else if (email.hasError('email')) {
+
+              Enter a valid email address.
+
+            }
+
+          </small>
+
+        }
+
+      </div>
+
+      <!-- PASSWORD -->
+
+      <div class="form-group">
+
+        <label for="password">
+          Password
+        </label>
+
+        <div class="password-wrapper">
+
+          <input
+            id="password"
+            [type]="
+              showPassword()
+                ? 'text'
+                : 'password'
+            "
+            formControlName="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            [readOnly]="isBusy()"
+            [attr.aria-invalid]="
+              password.touched && password.invalid
+            "
+            [attr.aria-describedby]="
+              password.touched && password.invalid
+                ? 'password-error'
+                : null
+            "
+          />
+
+          <button
+            type="button"
+            class="password-toggle"
+            (click)="togglePassword()"
+            [disabled]="isBusy()"
+            [attr.aria-label]="
+              showPassword()
+                ? 'Hide password'
+                : 'Show password'
+            "
+            [attr.aria-pressed]="showPassword()">
+
+            @if (showPassword()) {
+
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true">
+
+                <path
+                  d="M3 3l18 18">
+                </path>
+
+                <path
+                  d="M10.6 10.7a2 2 0 0 0 2.7 2.7">
+                </path>
+
+                <path
+                  d="M9.9 5.2A10.9 10.9 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-2.1 2.9">
+                </path>
+
+                <path
+                  d="M6.2 6.2C3.5 8.1 2 12 2 12s4 7 10 7a10 10 0 0 0 5.8-1.8">
+                </path>
+
+              </svg>
+
+            } @else {
+
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true">
+
+                <path
+                  d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z">
+                </path>
+
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="3">
+                </circle>
+
+              </svg>
+
+            }
+
+          </button>
+
+        </div>
+
+        @if (
+          password.touched &&
+          password.hasError('required')
+        ) {
+
+          <small id="password-error">
+
+            Password is required.
+
+          </small>
+
+        }
+
+      </div>
+
+      <!-- SIGN IN BUTTON -->
+
+      <button
+        type="submit"
+        class="submit-button"
+        [disabled]="isBusy()">
+
+        @if (loading()) {
+
+          <span
+            class="button-spinner"
+            aria-hidden="true">
+          </span>
+
+          Signing in...
+
+        } @else {
+
+          Sign In
+
+        }
+
+      </button>
+
+    </form>
+
+    <!-- ===================================== -->
+    <!-- GUEST AUTHENTICATION                  -->
+    <!-- ===================================== -->
+
+    @if (!isRegisteredUser()) {
+
+      <div class="auth-divider">
+
+        <span></span>
+
+        <p>OR</p>
+
+        <span></span>
+
+      </div>
+
+      <div class="guest-section">
+
+        <button
+          type="button"
+          class="guest-button"
+          (click)="continueAsGuest()"
+          [disabled]="isBusy()">
+
+          @if (guestLoading()) {
+
+            <span
+              class="button-spinner guest-spinner"
+              aria-hidden="true">
+            </span>
+
+            Preparing guest session...
+
+          } @else {
+
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true">
+
+              <circle
+                cx="12"
+                cy="8"
+                r="4">
+              </circle>
+
+              <path
+                d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2">
+              </path>
+
+            </svg>
+
+            @if (isGuest()) {
+
+              Continue Shopping as Guest
+
+            } @else {
+
+              Continue as Guest
+
+            }
+
+            <span
+              class="guest-arrow"
+              aria-hidden="true">
+
+              &#8594;
+
+            </span>
+
+          }
+
+        </button>
+
+        <p class="guest-description">
+
+          Shop and checkout without creating
+          an account.
+
+        </p>
+
+        <!-- GUEST ACCOUNT BENEFITS -->
+
+        <div class="guest-benefits">
+
+          <div class="guest-benefit">
+
+            <span aria-hidden="true">
+              &#10003;
+            </span>
+
+            No registration required
+
+          </div>
+
+          <div class="guest-benefit">
+
+            <span aria-hidden="true">
+              &#10003;
+            </span>
+
+            Secure Stripe payments
+
+          </div>
+
+          <div class="guest-benefit">
+
+            <span aria-hidden="true">
+              &#10003;
+            </span>
+
+            Guest order tracking
+
+          </div>
+
+        </div>
+
+      </div>
+
+    }
+
+    <!-- ===================================== -->
+    <!-- CREATE REGISTERED ACCOUNT             -->
+    <!-- ===================================== -->
+
+    <div class="auth-footer">
+
+      Don't have an account?
+
+      <a
+        routerLink="/register"
+        [queryParams]="{
+          returnUrl: returnUrl()
+        }">
+
+        Create Account
+
+      </a>
+
+    </div>
+
+    <!-- ===================================== -->
+    <!-- BACK TO SHOPPING                      -->
+    <!-- ===================================== -->
+
+    <div class="back-to-shopping">
+
+      <a routerLink="/products">
+
+        &#8592; Back to Shopping
+
+      </a>
+
+    </div>
+
+    <!-- ===================================== -->
+    <!-- SECURITY INFORMATION                  -->
+    <!-- ===================================== -->
+
+    <div class="security-notice">
+
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="17"
+        height="17"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true">
+
+        <path
+          d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z">
+        </path>
+
+        <path
+          d="M9 12l2 2 4-4">
+        </path>
+
+      </svg>
+
+      Secure authentication and checkout
+
+    </div>
+
+  </div>
+
+</section>

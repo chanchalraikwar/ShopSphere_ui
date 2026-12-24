@@ -1,0 +1,249 @@
+
+<div class="admin-sellers-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">SHOPSPHERE MANAGEMENT</span>
+      <h1>Seller Applications</h1>
+      <p>Review, approve and manage marketplace sellers.</p>
+    </div>
+
+    <button
+      class="refresh-button"
+      type="button"
+      (click)="loadApplications()"
+      [disabled]="loading || processing">
+      ↻ Refresh
+    </button>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-card">
+    <div>
+      <span>Total applications</span>
+      <strong>{{ totalCount }}</strong>
+    </div>
+
+    <div>
+      <span>Current filter</span>
+      <strong>{{ selectedStatus }}</strong>
+    </div>
+  </div>
+
+  <!-- Filter -->
+  <div class="filter-section">
+    <div>
+      <label for="statusFilter">Filter applications</label>
+
+     <select
+  id="statusFilter"
+  [value]="selectedStatus"
+  [disabled]="loading || processing"
+  (change)="onStatusChange($any($event.target).value)">
+
+        <option *ngFor="let status of statuses" [value]="status">
+          {{ status }}
+        </option>
+
+      </select>
+    </div>
+  </div>
+
+  <!-- Messages -->
+  <div *ngIf="successMessage" class="alert success-alert">
+    {{ successMessage }}
+  </div>
+
+  <div *ngIf="errorMessage" class="alert error-alert">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-state">
+    Loading seller applications...
+  </div>
+
+  <!-- Empty State -->
+  <div
+    *ngIf="!loading && applications.length === 0"
+    class="empty-state">
+
+    <h3>No seller applications found</h3>
+    <p>There are no applications matching this filter.</p>
+
+  </div>
+
+  <!-- Applications -->
+  <div
+    class="applications-list"
+    *ngIf="!loading && applications.length > 0">
+
+    <article
+      class="seller-card"
+      *ngFor="let seller of applications">
+
+      <!-- Seller Header -->
+      <div class="seller-card-header">
+
+        <div class="seller-info">
+          <div class="seller-avatar">
+        {{ (seller.businessName || 'S').charAt(0).toUpperCase() }}
+          </div>
+
+          <div>
+            <h2>{{ seller.businessName }}</h2>
+            <p>{{ seller.businessEmail }}</p>
+          </div>
+        </div>
+
+        <span
+          class="status-badge"
+          [ngClass]="getStatusClass(seller.status)">
+          {{ seller.status }}
+        </span>
+
+      </div>
+
+      <!-- Seller Details -->
+      <div class="seller-details">
+
+        <div>
+          <span>Phone</span>
+          <strong>{{ seller.phoneNumber }}</strong>
+        </div>
+
+        <div>
+          <span>City</span>
+          <strong>{{ seller.city }}</strong>
+        </div>
+
+        <div>
+          <span>Province</span>
+          <strong>{{ seller.province }}</strong>
+        </div>
+
+        <div>
+          <span>Country</span>
+          <strong>{{ seller.country }}</strong>
+        </div>
+
+        <div class="full-width">
+          <span>Business address</span>
+          <strong>
+            {{ seller.address }},
+            {{ seller.city }},
+            {{ seller.province }},
+            {{ seller.postalCode }},
+            {{ seller.country }}
+          </strong>
+        </div>
+
+        <div>
+          <span>Application date</span>
+          <strong>
+            {{ seller.createdAtUtc | date:'mediumDate' }}
+          </strong>
+        </div>
+
+      </div>
+
+      <!-- Rejection Information -->
+      <div
+        *ngIf="seller.rejectionReason"
+        class="rejection-info">
+
+        <strong>Rejection reason:</strong>
+        {{ seller.rejectionReason }}
+
+      </div>
+
+      <!-- Actions -->
+      <div
+        class="seller-actions"
+        *ngIf="(seller.status || '').toLowerCase() === 'pending'">
+
+        <button
+          type="button"
+          class="approve-button"
+          (click)="approveSeller(seller)"
+          [disabled]="processing">
+          Approve Seller
+        </button>
+
+        <button
+          type="button"
+          class="reject-button"
+          (click)="startReject(seller)"
+          [disabled]="processing">
+          Reject Application
+        </button>
+
+      </div>
+
+      <!-- Reject Form -->
+      <div
+        *ngIf="rejectingSellerId === seller.id"
+        class="reject-panel">
+
+        <label [for]="'reason-' + seller.id">
+          Reason for rejection
+        </label>
+
+        <textarea
+          [id]="'reason-' + seller.id"
+          rows="3"
+          maxlength="500"
+          placeholder="Explain why this application is being rejected..."
+          [value]="rejectionReason"
+          (input)="rejectionReason = $any($event.target).value">
+        </textarea>
+
+        <div class="reject-actions">
+
+          <button
+            type="button"
+            class="cancel-button"
+            (click)="cancelReject()"
+            [disabled]="processing">
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            class="reject-button"
+            (click)="confirmReject(seller)"
+            [disabled]="processing">
+            {{ processing ? 'Processing...' : 'Confirm Rejection' }}
+          </button>
+
+        </div>
+
+      </div>
+
+    </article>
+
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination" *ngIf="totalCount > 0">
+
+    <button
+      type="button"
+      (click)="previousPage()"
+      [disabled]="page <= 1 || loading">
+      Previous
+    </button>
+
+    <span>Page {{ page }} of {{ totalPages }}</span>
+
+    <button
+      type="button"
+      (click)="nextPage()"
+      [disabled]="page >= totalPages || loading">
+      Next
+    </button>
+
+  </div>
+
+</div>

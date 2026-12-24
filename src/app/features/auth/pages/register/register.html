@@ -1,0 +1,128 @@
+
+<section class="auth-container">
+  <div class="auth-card">
+
+    <div class="auth-heading">
+      <div class="auth-logo">S</div>
+      <h1>Create Account</h1>
+      <p>Join ShopSphere and start shopping</p>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="error-message">
+        {{ errorMessage() }}
+      </div>
+    }
+
+    @if (successMessage()) {
+      <div class="success-message">
+        {{ successMessage() }}
+      </div>
+    }
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+
+      <div class="form-group">
+        <label for="displayName">Full Name</label>
+
+        <input
+          id="displayName"
+          type="text"
+          formControlName="displayName"
+          placeholder="Enter your full name"
+          autocomplete="name"
+        />
+
+        @if (registerForm.controls.displayName.touched &&
+             registerForm.controls.displayName.hasError('required')) {
+          <small>Full name is required.</small>
+        }
+
+        @if (registerForm.controls.displayName.touched &&
+             registerForm.controls.displayName.hasError('minlength')) {
+          <small>Name must contain at least 2 characters.</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="Enter your email"
+          autocomplete="email"
+        />
+
+        @if (registerForm.controls.email.touched &&
+             registerForm.controls.email.invalid) {
+          <small>Enter a valid email address.</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          placeholder="Minimum 8 characters"
+          autocomplete="new-password"
+        />
+
+        @if (registerForm.controls.password.touched &&
+             registerForm.controls.password.hasError('required')) {
+          <small>Password is required.</small>
+        }
+
+        @if (registerForm.controls.password.touched &&
+             registerForm.controls.password.hasError('minlength')) {
+          <small>Password must contain at least 8 characters.</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">Confirm Password</label>
+
+        <input
+          id="confirmPassword"
+          type="password"
+          formControlName="confirmPassword"
+          placeholder="Confirm your password"
+          autocomplete="new-password"
+        />
+
+        @if (registerForm.controls.confirmPassword.touched &&
+             registerForm.controls.confirmPassword.hasError('required')) {
+          <small>Please confirm your password.</small>
+        }
+
+        @if (registerForm.controls.confirmPassword.touched &&
+             registerForm.hasError('passwordMismatch')) {
+          <small>Passwords do not match.</small>
+        }
+      </div>
+
+      <button
+        type="submit"
+        class="submit-button"
+        [disabled]="loading()">
+
+        @if (loading()) {
+          Creating Account...
+        } @else {
+          Create Account
+        }
+      </button>
+
+    </form>
+
+    <div class="auth-footer">
+      Already have an account?
+      <a routerLink="/login">Sign In</a>
+    </div>
+
+  </div>
+</section>

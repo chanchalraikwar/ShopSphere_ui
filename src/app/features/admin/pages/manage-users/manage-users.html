@@ -1,0 +1,296 @@
+
+<section class="users-page">
+
+  <header class="page-heading">
+
+    <div>
+      <span class="eyebrow">
+        SHOPSPHERE MANAGEMENT
+      </span>
+
+      <h1>User Management</h1>
+
+      <p>
+        Manage registered users and their access permissions.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="secondary-button"
+      [disabled]="loading() || !!savingUserId()"
+      (click)="loadUsers()">
+      ↻ Refresh
+    </button>
+
+  </header>
+
+  <section class="summary-card">
+
+    <span>Total matching users</span>
+
+    <strong>{{ totalCount() }}</strong>
+
+  </section>
+
+  <section class="filter-panel">
+
+    <div class="filter-field">
+
+      <label for="search">Search users</label>
+
+      <input
+        id="search"
+        type="search"
+        placeholder="Search by name or email"
+        [(ngModel)]="search"
+        (keyup.enter)="applyFilters()"
+      />
+
+    </div>
+
+    <div class="filter-field">
+
+      <label for="role">Filter by role</label>
+
+      <select
+        id="role"
+        [(ngModel)]="selectedRole"
+        (ngModelChange)="applyFilters()">
+
+        <option value="All">All roles</option>
+        <option value="Customer">Customer</option>
+        <option value="Seller">Seller</option>
+        <option value="Admin">Admin</option>
+
+      </select>
+
+    </div>
+
+    <button
+      type="button"
+      class="primary-button"
+      [disabled]="loading() || !!savingUserId()"
+      (click)="applyFilters()">
+
+      Search
+
+    </button>
+
+  </section>
+
+  @if (errorMessage()) {
+
+    <div class="error-message" role="alert">
+      {{ errorMessage() }}
+    </div>
+
+  }
+
+  @if (successMessage()) {
+
+    <div class="success-message" role="status">
+      {{ successMessage() }}
+    </div>
+
+  }
+
+  @if (loading()) {
+
+    <div class="state-card">
+      Loading users...
+    </div>
+
+  } @else if (users().length === 0) {
+
+    <div class="state-card">
+      No users found.
+    </div>
+
+  } @else {
+
+    <section class="table-card">
+
+      <div class="table-wrapper">
+
+        <table>
+
+          <thead>
+
+            <tr>
+              <th>User</th>
+              <th>Current Role</th>
+              <th>Status</th>
+              <th>Registered</th>
+              <th>Change Role</th>
+              <th>Action</th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            @for (user of users(); track user.id) {
+
+              <tr>
+
+                <td>
+
+                  <div class="user-info">
+
+                    <div class="avatar">
+                      {{ getInitial(user.displayName) }}
+                    </div>
+
+                    <div>
+                      <strong>
+                        {{ user.displayName }}
+                      </strong>
+
+                      <span class="user-email">
+                        {{ user.email }}
+                      </span>
+                    </div>
+
+                  </div>
+
+                </td>
+
+                <td>
+
+                  <span
+                    class="role-badge"
+                    [class.admin-role]="user.role === 'Admin'"
+                    [class.seller-role]="user.role === 'Seller'"
+                    [class.customer-role]="user.role === 'Customer'">
+
+                    {{ user.role }}
+
+                  </span>
+
+                </td>
+
+                <td>
+
+                  <span
+                    class="status-badge"
+                    [class.active]="user.isActive"
+                    [class.inactive]="!user.isActive">
+
+                    {{ user.isActive ? 'Active' : 'Inactive' }}
+
+                  </span>
+
+                </td>
+
+                <td>
+                  {{ user.createdAtUtc | date:'mediumDate' }}
+                </td>
+
+                <td>
+
+                  <select
+                    [attr.aria-label]="'Role for ' + user.email"
+                    [ngModel]="selectedRoles()[user.id]"
+                    (ngModelChange)="changeRole(user.id, $event)"
+                    [disabled]="isRoleProtected(user) || !!savingUserId()">
+
+                    @for (role of roles; track role) {
+
+                      <option [value]="role">
+                        {{ role }}
+                      </option>
+
+                    }
+
+                  </select>
+
+                </td>
+
+                <td>
+
+                  @if (isRoleProtected(user)) {
+
+                    <span class="protected-label">
+                      Protected
+                    </span>
+
+                  } @else {
+
+                    <button
+                      type="button"
+                      class="save-button"
+                      [disabled]="
+                        !!savingUserId() ||
+                        selectedRoles()[user.id] === user.role
+                      "
+                      (click)="saveRole(user)">
+
+                      {{
+                        savingUserId() === user.id
+                          ? 'Saving...'
+                          : 'Save Role'
+                      }}
+
+                    </button>
+
+                  }
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <footer class="pagination">
+
+        <button
+          type="button"
+          class="secondary-button"
+          [disabled]="page() === 1 || !!savingUserId()"
+          (click)="previousPage()">
+
+          Previous
+
+        </button>
+
+        <span>
+          Page {{ page() }} of {{ totalPages() }}
+        </span>
+
+        <button
+          type="button"
+          class="secondary-button"
+          [disabled]="page() >= totalPages() || !!savingUserId()"
+          (click)="nextPage()">
+
+          Next
+
+        </button>
+
+      </footer>
+
+    </section>
+
+  }
+
+  <aside class="security-note">
+
+    <strong>Role management policy</strong>
+
+    <p>
+      Administrator accounts are protected.
+      Seller accounts are managed through Seller Applications.
+      Users must sign in again after a role change
+      to receive an updated access token.
+    </p>
+
+  </aside>
+
+</section>

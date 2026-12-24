@@ -1,0 +1,209 @@
+<div class="cart-page">
+  <div class="cart-breadcrumb">
+    <a routerLink="/">Home</a>
+    <span>/</span>
+    <span>Shopping Cart</span>
+  </div>
+
+  <header class="cart-header">
+    <div>
+      <p class="eyebrow">YOUR SHOPPING BAG</p>
+      <h1>Shopping Cart</h1>
+      <p class="header-subtitle">
+        Review your items before proceeding to checkout.
+      </p>
+    </div>
+
+    <div class="cart-count">
+      <span class="count-number">{{ cartService.itemCount() }}</span>
+      <span>{{ cartService.itemCount() === 1 ? 'item' : 'items' }}</span>
+    </div>
+  </header>
+
+  @if (cartService.items().length === 0) {
+    <section class="empty-cart">
+      <div class="empty-cart-icon">🛍️</div>
+      <h2>Your cart is waiting for something special</h2>
+      <p>
+        You haven't added any products yet. Explore our collection
+        and find something you'll love.
+      </p>
+      <a routerLink="/products" class="primary-button">
+        Explore Products
+        <span aria-hidden="true">→</span>
+      </a>
+    </section>
+  } @else {
+    <div class="cart-layout">
+      <section class="cart-items-section">
+        <div class="section-heading">
+          <div>
+            <h2>Your Items</h2>
+            <p>Products selected for your order</p>
+          </div>
+
+          <button
+            type="button"
+            class="clear-cart"
+            (click)="clearCart()">
+            Clear cart
+          </button>
+        </div>
+
+        <div class="cart-items">
+          @for (item of cartService.items(); track item.product.id) {
+            <article class="cart-item">
+              <a
+                class="product-image"
+                [routerLink]="['/products', item.product.id]">
+                <img
+                  [src]="item.product.imageUrl || 'https://placehold.co/240x240/f3f4f6/6b7280?text=ShopSphere'"
+                  [alt]="item.product.name"
+                  (error)="onImageError($event)" />
+              </a>
+
+              <div class="item-details">
+                <span class="item-category">
+                  {{ item.product.category }}
+                </span>
+
+                <h3>
+                  <a [routerLink]="['/products', item.product.id]">
+                    {{ item.product.name }}
+                  </a>
+                </h3>
+
+                <p class="unit-price">
+                  {{ item.product.price | currency:'CAD' }} each
+                </p>
+
+                @if (!item.product.isActive || item.product.stockQuantity === 0) {
+                  <span class="stock-warning">
+                    This product is currently unavailable.
+                  </span>
+                } @else if (item.quantity > item.product.stockQuantity) {
+                  <span class="stock-warning">
+                    Only {{ item.product.stockQuantity }} available.
+                    Please adjust your quantity.
+                  </span>
+                } @else if (item.product.stockQuantity <= 5) {
+                  <span class="stock-low">
+                    Only {{ item.product.stockQuantity }} left in stock
+                  </span>
+                }
+
+                <div class="item-actions">
+                  <div class="quantity-control" aria-label="Product quantity">
+                    <button
+                      type="button"
+                      aria-label="Decrease quantity"
+                      [disabled]="item.quantity <= 1"
+                      (click)="decreaseQuantity(item.product.id, item.quantity)">
+                      −
+                    </button>
+
+                    <span>{{ item.quantity }}</span>
+
+                    <button
+                      type="button"
+                      aria-label="Increase quantity"
+                      [disabled]="item.quantity >= item.product.stockQuantity || !item.product.isActive"
+                      (click)="increaseQuantity(
+                        item.product.id,
+                        item.quantity,
+                        item.product.stockQuantity
+                      )">
+                      +
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="remove-button"
+                    (click)="removeItem(item.product.id)">
+                    Remove
+                  </button>
+                </div>
+              </div>
+
+              <div class="item-total">
+                <span class="total-label">Total</span>
+                <strong>
+                  {{ item.product.price * item.quantity | currency:'CAD' }}
+                </strong>
+              </div>
+            </article>
+          }
+        </div>
+
+        <a routerLink="/products" class="back-to-shopping">
+          <span aria-hidden="true">←</span>
+          Continue shopping
+        </a>
+      </section>
+
+      <aside class="cart-summary">
+        <div class="summary-heading">
+          <h2>Order Summary</h2>
+          <span>{{ cartService.itemCount() }} items</span>
+        </div>
+
+        <div class="summary-details">
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <strong>{{ cartService.subtotal() | currency:'CAD' }}</strong>
+          </div>
+
+          <div class="summary-row">
+            <span>Shipping</span>
+            <span class="shipping-note">Calculated at checkout</span>
+          </div>
+
+          <div class="summary-row">
+            <span>Taxes</span>
+            <span class="shipping-note">Calculated at checkout</span>
+          </div>
+        </div>
+
+        <div class="summary-total">
+          <span>Estimated subtotal</span>
+          <strong>{{ cartService.subtotal() | currency:'CAD' }}</strong>
+        </div>
+
+        @if (canCheckout()) {
+          <a routerLink="/checkout" class="checkout-button">
+            Proceed to Checkout
+            <span aria-hidden="true">→</span>
+          </a>
+        } @else {
+          <button type="button" class="checkout-button checkout-disabled" disabled>
+            Checkout unavailable
+          </button>
+        }
+
+        @if (hasUnavailableItems()) {
+          <p class="checkout-warning">
+            Please update or remove unavailable items before checkout.
+          </p>
+        }
+
+        <div class="secure-checkout">
+          <span class="secure-icon">🔒</span>
+          <div>
+            <strong>Secure checkout</strong>
+            <p>Your payment information is protected.</p>
+          </div>
+        </div>
+
+        <div class="payment-methods">
+          <span>Accepted payment</span>
+          <div class="payment-labels">
+            <span>VISA</span>
+            <span>Mastercard</span>
+            <span>Stripe</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  }
+</div>

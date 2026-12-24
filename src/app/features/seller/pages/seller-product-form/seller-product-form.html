@@ -1,0 +1,1258 @@
+
+<div class="seller-product-form-page">
+
+  <!-- PAGE HEADER -->
+
+  <header class="page-header">
+
+    <div>
+
+      <span class="eyebrow">
+        SHOPSPHERE SELLER CENTER
+      </span>
+
+      <h1>{{ pageTitle() }}</h1>
+
+      <p>
+        {{ isEditMode()
+          ? 'Update your product information and resubmit for approval.'
+          : 'Create a new product listing for the ShopSphere marketplace.' }}
+      </p>
+
+    </div>
+
+    <button
+      type="button"
+      class="secondary-button"
+      [disabled]="isBusy()"
+      (click)="backToProducts()">
+
+      ← Back to Products
+
+    </button>
+
+  </header>
+
+  <!-- SUCCESS MESSAGE -->
+
+  @if (successMessage()) {
+
+    <div class="success-card" role="status">
+
+      <div class="message-content">
+
+        <span class="message-icon">✓</span>
+
+        <span>{{ successMessage() }}</span>
+
+      </div>
+
+      <button
+        type="button"
+        class="dismiss-button"
+        aria-label="Dismiss success message"
+        (click)="dismissSuccess()">
+
+        ×
+
+      </button>
+
+    </div>
+
+  }
+
+  <!-- ERROR MESSAGE -->
+
+  @if (errorMessage()) {
+
+    <div class="error-card" role="alert">
+
+      <div class="message-content">
+
+        <span class="message-icon">!</span>
+
+        <span>{{ errorMessage() }}</span>
+
+      </div>
+
+      <button
+        type="button"
+        class="dismiss-button"
+        aria-label="Dismiss error message"
+        (click)="dismissError()">
+
+        ×
+
+      </button>
+
+    </div>
+
+  }
+
+  <!-- LOADING STATE -->
+
+  @if (loading()) {
+
+    <section class="loading-card" role="status">
+
+      <div class="spinner"></div>
+
+      <div>
+
+        <strong>Loading product information...</strong>
+
+        <p>Please wait while we retrieve your product.</p>
+
+      </div>
+
+    </section>
+
+  }
+
+  <!-- LOAD FAILED -->
+
+  @if (loadFailed() && !loading()) {
+
+    <section class="empty-card">
+
+      <div class="empty-icon">⚠</div>
+
+      <h2>Unable to Load Product</h2>
+
+      <p>
+        The requested product could not be loaded.
+        Please try again.
+      </p>
+
+      <div class="empty-actions">
+
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="backToProducts()">
+
+          Back to Products
+
+        </button>
+
+        <button
+          type="button"
+          class="primary-button"
+          (click)="loadProduct()">
+
+          Try Again
+
+        </button>
+
+      </div>
+
+    </section>
+
+  }
+
+  @if (!loading() && !loadFailed()) {
+
+    <!-- EXISTING PRODUCT STATUS -->
+
+    @if (isEditMode() && existingProduct()) {
+
+      <section class="product-status-card">
+
+        <div>
+
+          <span class="status-label">
+            Current Approval Status
+          </span>
+
+          <span
+            class="status-badge"
+            [ngClass]="getStatusClass(currentStatus())">
+
+            {{ currentStatus() }}
+
+          </span>
+
+        </div>
+
+        <div class="product-status-details">
+
+          <span>
+
+            Created:
+            {{ existingProduct()?.createdAt
+              | date:'mediumDate' }}
+
+          </span>
+
+          @if (existingProduct()?.updatedAt) {
+
+            <span>
+
+              Updated:
+              {{ existingProduct()?.updatedAt
+                | date:'mediumDate' }}
+
+            </span>
+
+          }
+
+        </div>
+
+      </section>
+
+    }
+
+    <!-- REJECTED PRODUCT WARNING -->
+
+    @if (isRejected()) {
+
+      <section class="rejection-card">
+
+        <div class="alert-icon">!</div>
+
+        <div>
+
+          <h3>Product Rejected</h3>
+
+          <p>
+            Your product was not approved by the
+            marketplace administrator.
+          </p>
+
+          @if (rejectionReason()) {
+
+            <div class="rejection-reason">
+
+              <strong>Rejection Reason</strong>
+
+              <p>{{ rejectionReason() }}</p>
+
+            </div>
+
+          }
+
+          <p>
+            Correct the product information below
+            and resubmit it for approval.
+          </p>
+
+        </div>
+
+      </section>
+
+    }
+
+    <!-- APPROVED PRODUCT WARNING -->
+
+    @if (isApproved()) {
+
+      <section class="warning-card">
+
+        <div class="alert-icon">⚠</div>
+
+        <div>
+
+          <h3>Product Requires Reapproval</h3>
+
+          <p>
+            Saving changes to an approved product
+            will change its status to Pending.
+            The product will remain hidden from
+            customers until it is approved again.
+          </p>
+
+        </div>
+
+      </section>
+
+    }
+
+    <!-- RESTRICTED PRODUCT -->
+
+    @if (!canEdit()) {
+
+      <section class="restricted-card">
+
+        <div class="empty-icon">🔒</div>
+
+        <h2>Product Editing Restricted</h2>
+
+        <p>
+
+          Products with
+          <strong>{{ currentStatus() }}</strong>
+          status cannot be edited.
+
+        </p>
+
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="backToProducts()">
+
+          Back to Products
+
+        </button>
+
+      </section>
+
+    } @else {
+
+      <!-- PRODUCT FORM -->
+
+      <form
+        [formGroup]="productForm"
+        (ngSubmit)="submitProduct()"
+        novalidate>
+
+        <div class="form-layout">
+
+          <!-- MAIN FORM COLUMN -->
+
+          <div class="main-column">
+
+            <!-- BASIC INFORMATION -->
+
+            <section class="form-card">
+
+              <div class="section-heading">
+
+                <div class="section-icon blue">
+                  📦
+                </div>
+
+                <div>
+
+                  <h2>Basic Information</h2>
+
+                  <p>
+                    Provide your product name,
+                    description and category.
+                  </p>
+
+                </div>
+
+              </div>
+
+              <!-- PRODUCT NAME -->
+
+              <div class="form-field">
+
+                <label for="productName">
+
+                  Product Name
+                  <span class="required">*</span>
+
+                </label>
+
+                <input
+                  id="productName"
+                  type="text"
+                  formControlName="name"
+                  placeholder="Enter product name"
+                  maxlength="150"
+                  autocomplete="off"
+                  [class.invalid]="isFieldInvalid('name')"
+                  [attr.aria-invalid]="isFieldInvalid('name')"
+                  aria-describedby="nameHelp">
+
+                <div class="field-footer" id="nameHelp">
+
+                  @if (isFieldInvalid('name')) {
+
+                    <span class="field-error">
+
+                      {{ getFieldError('name') }}
+
+                    </span>
+
+                  } @else {
+
+                    <span class="field-hint">
+                      Use a clear and descriptive name.
+                    </span>
+
+                  }
+
+                  <span class="character-count">
+
+                    {{ nameLength }}/150
+
+                  </span>
+
+                </div>
+
+              </div>
+
+              <!-- PRODUCT DESCRIPTION -->
+
+              <div class="form-field">
+
+                <label for="productDescription">
+
+                  Product Description
+                  <span class="required">*</span>
+
+                </label>
+
+                <textarea
+                  id="productDescription"
+                  formControlName="description"
+                  rows="7"
+                  maxlength="5000"
+                  placeholder="Describe your product, features, materials, specifications and benefits..."
+                  [class.invalid]="isFieldInvalid('description')"
+                  [attr.aria-invalid]="isFieldInvalid('description')"
+                  aria-describedby="descriptionHelp">
+                </textarea>
+
+                <div
+                  class="field-footer"
+                  id="descriptionHelp">
+
+                  @if (isFieldInvalid('description')) {
+
+                    <span class="field-error">
+
+                      {{ getFieldError('description') }}
+
+                    </span>
+
+                  } @else {
+
+                    <span class="field-hint">
+                      Provide accurate product information.
+                    </span>
+
+                  }
+
+                  <span class="character-count">
+
+                    {{ descriptionLength }}/5000
+
+                  </span>
+
+                </div>
+
+              </div>
+
+              <!-- PRODUCT CATEGORY -->
+
+              <div class="form-field">
+
+                <label for="productCategory">
+
+                  Product Category
+                  <span class="required">*</span>
+
+                </label>
+
+                <select
+                  id="productCategory"
+                  formControlName="category"
+                  [class.invalid]="isFieldInvalid('category')"
+                  [attr.aria-invalid]="isFieldInvalid('category')"
+                  aria-describedby="categoryHelp">
+
+                  <option value="">
+                    Select a category
+                  </option>
+
+                  @for (
+                    category of availableCategories();
+                    track category
+                  ) {
+
+                    <option [value]="category">
+
+                      {{ category }}
+
+                    </option>
+
+                  }
+
+                </select>
+
+                <div id="categoryHelp">
+
+                  @if (isFieldInvalid('category')) {
+
+                    <span class="field-error">
+
+                      {{ getFieldError('category') }}
+
+                    </span>
+
+                  } @else {
+
+                    <span class="field-hint">
+                      Select the most relevant category.
+                    </span>
+
+                  }
+
+                </div>
+
+              </div>
+
+            </section>
+
+            <!-- PRICING AND INVENTORY -->
+
+            <section class="form-card">
+
+              <div class="section-heading">
+
+                <div class="section-icon green">
+                  $
+                </div>
+
+                <div>
+
+                  <h2>Pricing & Inventory</h2>
+
+                  <p>
+                    Set your selling price and
+                    available stock quantity.
+                  </p>
+
+                </div>
+
+              </div>
+
+              <div class="form-grid">
+
+                <!-- PRICE -->
+
+                <div class="form-field">
+
+                  <label for="productPrice">
+
+                    Selling Price (CAD)
+                    <span class="required">*</span>
+
+                  </label>
+
+                  <div class="input-group">
+
+                    <span class="input-prefix">
+                      CA$
+                    </span>
+
+                    <input
+                      id="productPrice"
+                      type="number"
+                      formControlName="price"
+                      placeholder="0.00"
+                      min="0.01"
+                      max="999999.99"
+                      step="0.01"
+                      inputmode="decimal"
+                      [class.invalid]="isFieldInvalid('price')"
+                      [attr.aria-invalid]="isFieldInvalid('price')"
+                      aria-describedby="priceHelp">
+
+                  </div>
+
+                  <div id="priceHelp">
+
+                    @if (isFieldInvalid('price')) {
+
+                      <span class="field-error">
+
+                        {{ getFieldError('price') }}
+
+                      </span>
+
+                    } @else {
+
+                      <span class="field-hint">
+                        Enter the selling price in Canadian dollars.
+                      </span>
+
+                    }
+
+                  </div>
+
+                </div>
+
+                <!-- STOCK QUANTITY -->
+
+                <div class="form-field">
+
+                  <label for="stockQuantity">
+
+                    Stock Quantity
+                    <span class="required">*</span>
+
+                  </label>
+
+                  <input
+                    id="stockQuantity"
+                    type="number"
+                    formControlName="stockQuantity"
+                    placeholder="0"
+                    min="0"
+                    max="2147483647"
+                    step="1"
+                    inputmode="numeric"
+                    [class.invalid]="isFieldInvalid('stockQuantity')"
+                    [attr.aria-invalid]="isFieldInvalid('stockQuantity')"
+                    aria-describedby="stockHelp">
+
+                  <div id="stockHelp">
+
+                    @if (isFieldInvalid('stockQuantity')) {
+
+                      <span class="field-error">
+
+                        {{ getFieldError('stockQuantity') }}
+
+                      </span>
+
+                    } @else {
+
+                      <span class="field-hint">
+                        Number of units available for sale.
+                      </span>
+
+                    }
+
+                  </div>
+
+                </div>
+
+              </div>
+
+              <!-- INVENTORY INDICATOR -->
+
+              @if (
+                productForm.controls.stockQuantity.valid
+              ) {
+
+                <div class="inventory-preview">
+
+                  <span>Inventory Status</span>
+
+                  @if (
+                    productForm.controls.stockQuantity.value === 0
+                  ) {
+
+                    <span class="stock-badge stock-out">
+
+                      Out of Stock
+
+                    </span>
+
+                  } @else if (
+                    productForm.controls.stockQuantity.value <= 5
+                  ) {
+
+                    <span class="stock-badge stock-low">
+
+                      Low Stock
+
+                    </span>
+
+                  } @else {
+
+                    <span class="stock-badge stock-available">
+
+                      In Stock
+
+                    </span>
+
+                  }
+
+                </div>
+
+              }
+
+            </section>
+
+            <!-- PRODUCT IMAGE -->
+
+            <section class="form-card">
+
+              <div class="section-heading">
+
+                <div class="section-icon purple">
+                  🖼
+                </div>
+
+                <div>
+
+                  <h2>Product Image</h2>
+
+                  <p>
+                    Provide a clear image of your product.
+                  </p>
+
+                </div>
+
+              </div>
+
+              <!-- IMAGE PREVIEW -->
+
+              <div class="image-preview-container">
+
+                @if (imagePreview() && !imageLoadError()) {
+
+                  <div class="image-preview">
+
+                    <img
+                      [src]="imagePreview()"
+                      alt="Product image preview"
+                      (error)="onImageError()"
+                      (load)="onImageLoaded()">
+
+                    <button
+                      type="button"
+                      class="remove-image-button"
+                      [disabled]="isBusy()"
+                      (click)="removeImage()">
+
+                      × Remove Image
+
+                    </button>
+
+                  </div>
+
+                } @else {
+
+                  <div class="image-placeholder">
+
+                    <div class="placeholder-icon">
+                      🖼
+                    </div>
+
+                    @if (imageLoadError()) {
+
+                      <strong>Image Could Not Be Loaded</strong>
+
+                      <p>
+                        Please check the image URL
+                        and try another image.
+                      </p>
+
+                    } @else {
+
+                      <strong>Product Image Preview</strong>
+
+                      <p>
+                        Enter an image URL below
+                        to preview your product.
+                      </p>
+
+                    }
+
+                  </div>
+
+                }
+
+              </div>
+
+              <!-- IMAGE URL -->
+
+              <div class="form-field">
+
+                <div class="local-image-browser">
+                  <label for="sellerImageFile">Browse product images (up to 8)</label>
+                  <input id="sellerImageFile" type="file" multiple accept="image/jpeg,image/png,image/webp"
+                    [disabled]="isBusy() || !canEdit()" (change)="browseImage($event)">
+                  <small>JPG, PNG or WebP · up to 5 MB each</small>
+                  @if (uploadingImage()) { <p role="status">Uploading image…</p> }
+                  @if (uploadError()) { <p role="alert" class="field-error">{{ uploadError() }}</p> }
+                </div>
+                <div class="gallery-grid">
+                  @for (url of gallery(); track $index) {
+                    <div class="gallery-tile">
+                      <img [src]="url" alt="Product photo">
+                      <button type="button" [disabled]="isBusy() || !canEdit()" (click)="setPrimary(url)">{{ productForm.controls.imageUrl.value === url ? 'Main image' : 'Make main' }}</button>
+                      <button type="button" [disabled]="isBusy() || !canEdit()" (click)="removeGalleryImage(url)">Remove</button>
+                    </div>
+                  }
+                </div>
+                <label for="productSizes">Available sizes (comma separated)</label>
+                <input id="productSizes" maxlength="250" placeholder="S, M, L, XL" [value]="sizes()" [disabled]="isBusy() || !canEdit()" (input)="sizes.set($any($event.target).value); productForm.markAsDirty()">
+                <label for="productColors">Available colors (comma separated)</label>
+                <input id="productColors" maxlength="250" placeholder="Red, Blue, Green" [value]="colors()" [disabled]="isBusy() || !canEdit()" (input)="colors.set($any($event.target).value); productForm.markAsDirty()">
+                <label for="productImageUrl">
+                  Image URL
+                </label>
+
+                <input
+                  id="productImageUrl"
+                  type="text"
+                  inputmode="url"
+                  formControlName="imageUrl"
+                  placeholder="https://example.com/product.jpg"
+                  maxlength="2048"
+                  autocomplete="off"
+                  [class.invalid]="isFieldInvalid('imageUrl')"
+                  [attr.aria-invalid]="isFieldInvalid('imageUrl')"
+                  aria-describedby="imageHelp">
+
+                <div id="imageHelp">
+
+                  @if (isFieldInvalid('imageUrl')) {
+
+                    <span class="field-error">
+
+                      {{ getFieldError('imageUrl') }}
+
+                    </span>
+
+                  } @else {
+
+                    <span class="field-hint">
+                      Browse your computer above or enter a publicly accessible image URL.
+                    </span>
+
+                  }
+
+                </div>
+
+              </div>
+
+              @if (imageLoadError()) {
+
+                <div class="image-error" role="status">
+
+                  The image could not be displayed.
+                  Verify that the URL is correct
+                  and publicly accessible.
+
+                </div>
+
+              }
+
+              <div class="image-guidelines">
+
+                <h4>Image Guidelines</h4>
+
+                <ul>
+
+                  <li>
+                    Use a clear, high-quality product image.
+                  </li>
+
+                  <li>
+                    Use a clean or neutral background.
+                  </li>
+
+                  <li>
+                    Ensure the image accurately represents
+                    your product.
+                  </li>
+
+                  <li>
+                    Only use images you have permission
+                    to publish.
+                  </li>
+
+                </ul>
+
+              </div>
+
+            </section>
+
+          </div>
+
+          <!-- SIDEBAR COLUMN -->
+
+          <aside class="sidebar-column">
+
+            <!-- LIVE PRODUCT PREVIEW -->
+
+            <section class="preview-card">
+
+              <div class="preview-heading">
+
+                <h2>Product Preview</h2>
+
+                <p>
+                  Preview your marketplace listing.
+                </p>
+
+              </div>
+
+              <div class="preview-product-image">
+
+                @if (
+                  imagePreview() &&
+                  !imageLoadError()
+                ) {
+
+                  <img
+                    [src]="imagePreview()"
+                    alt="Marketplace product preview"
+                    (error)="onImageError()">
+
+                } @else {
+
+                  <div class="preview-placeholder">
+                    📦
+                  </div>
+
+                }
+
+              </div>
+
+              <div class="preview-product-content">
+
+                <span class="preview-category">
+
+                  {{ productForm.controls.category.value
+                    || 'Product Category' }}
+
+                </span>
+
+                <h3>
+
+                  {{ productForm.controls.name.value
+                    || 'Your Product Name' }}
+
+                </h3>
+
+                <p class="preview-description">
+
+                  {{ productForm.controls.description.value
+                    || 'Your product description will appear here.' }}
+
+                </p>
+
+                <strong class="preview-price">
+
+                  {{ (productForm.controls.price.value || 0)
+                    | currency:'CAD':'symbol':'1.2-2' }}
+
+                </strong>
+
+                <div class="preview-stock">
+
+                  <span>Available Stock</span>
+
+                  <strong>
+
+                    {{ productForm.controls.stockQuantity.value
+                      || 0 }} units
+
+                  </strong>
+
+                </div>
+
+                <div class="preview-status">
+
+                  <span class="status-badge status-pending">
+
+                    Pending Approval
+
+                  </span>
+
+                </div>
+
+              </div>
+
+            </section>
+
+            <!-- APPROVAL INFORMATION -->
+
+            <section class="approval-card">
+
+              <div class="section-heading">
+
+                <div class="section-icon orange">
+                  📋
+                </div>
+
+                <div>
+
+                  <h2>Approval Process</h2>
+
+                  <p>
+                    Marketplace review requirements
+                  </p>
+
+                </div>
+
+              </div>
+
+              <div class="approval-steps">
+
+                <div class="approval-step">
+
+                  <div class="step-number">1</div>
+
+                  <div>
+
+                    <strong>Submit Product</strong>
+
+                    <p>
+                      Complete your product information
+                      and submit it.
+                    </p>
+
+                  </div>
+
+                </div>
+
+                <div class="approval-step">
+
+                  <div class="step-number">2</div>
+
+                  <div>
+
+                    <strong>Pending Review</strong>
+
+                    <p>
+                      Your product is reviewed by
+                      the marketplace administrator.
+                    </p>
+
+                  </div>
+
+                </div>
+
+                <div class="approval-step">
+
+                  <div class="step-number">3</div>
+
+                  <div>
+
+                    <strong>Approval Decision</strong>
+
+                    <p>
+                      Your product will be approved
+                      or rejected with feedback.
+                    </p>
+
+                  </div>
+
+                </div>
+
+                <div class="approval-step">
+
+                  <div class="step-number">4</div>
+
+                  <div>
+
+                    <strong>Start Selling</strong>
+
+                    <p>
+                      Approved and active products
+                      become eligible for marketplace sales.
+                    </p>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+            </section>
+
+            <!-- PRODUCT CHECKLIST -->
+
+            <section class="checklist-card">
+
+              <h2>Product Checklist</h2>
+
+              <p>
+                Complete all required information.
+              </p>
+
+              <div class="checklist-items">
+
+                <div
+                  class="checklist-item"
+                  [class.completed]="productForm.controls.name.valid">
+
+                  <span class="check-icon">
+
+                    {{ productForm.controls.name.valid
+                      ? '✓' : '○' }}
+
+                  </span>
+
+                  Product name
+
+                </div>
+
+                <div
+                  class="checklist-item"
+                  [class.completed]="productForm.controls.description.valid">
+
+                  <span class="check-icon">
+
+                    {{ productForm.controls.description.valid
+                      ? '✓' : '○' }}
+
+                  </span>
+
+                  Product description
+
+                </div>
+
+                <div
+                  class="checklist-item"
+                  [class.completed]="productForm.controls.category.valid">
+
+                  <span class="check-icon">
+
+                    {{ productForm.controls.category.valid
+                      ? '✓' : '○' }}
+
+                  </span>
+
+                  Product category
+
+                </div>
+
+                <div
+                  class="checklist-item"
+                  [class.completed]="productForm.controls.price.valid">
+
+                  <span class="check-icon">
+
+                    {{ productForm.controls.price.valid
+                      ? '✓' : '○' }}
+
+                  </span>
+
+                  Valid selling price
+
+                </div>
+
+                <div
+                  class="checklist-item"
+                  [class.completed]="productForm.controls.stockQuantity.valid">
+
+                  <span class="check-icon">
+
+                    {{ productForm.controls.stockQuantity.valid
+                      ? '✓' : '○' }}
+
+                  </span>
+
+                  Stock quantity
+
+                </div>
+
+                <div
+                  class="checklist-item"
+                  [class.completed]="
+                    !!imagePreview() && !imageLoadError()
+                  ">
+
+                  <span class="check-icon">
+
+                    {{ imagePreview() && !imageLoadError()
+                      ? '✓' : '○' }}
+
+                  </span>
+
+                  Product image (optional)
+
+                </div>
+
+              </div>
+
+            </section>
+
+          </aside>
+
+        </div>
+
+        <!-- APPROVAL NOTICE -->
+
+        <section class="information-card">
+
+          <div class="information-icon">
+            ℹ
+          </div>
+
+          <div>
+
+            <h3>Administrator Approval Required</h3>
+
+            <p>
+              By submitting this product, you confirm
+              that the provided information is accurate.
+              Your product will not become an active
+              marketplace listing until it has been approved.
+            </p>
+
+          </div>
+
+        </section>
+
+        <!-- FORM ACTIONS -->
+
+        <footer class="form-actions">
+
+          <div class="form-action-info">
+
+            <span class="required">*</span>
+            Required fields
+
+            @if (productForm.dirty) {
+
+              <span class="unsaved-indicator">
+
+                ● Unsaved changes
+
+              </span>
+
+            }
+
+          </div>
+
+          <div class="action-buttons">
+
+            <button
+              type="button"
+              class="secondary-button"
+              [disabled]="isBusy()"
+              (click)="cancel()">
+
+              Cancel
+
+            </button>
+
+            <button
+              type="button"
+              class="secondary-button"
+              [disabled]="isBusy()"
+              (click)="resetForm()">
+
+              Reset Form
+
+            </button>
+
+            <button
+              type="submit"
+              class="primary-button"
+              [disabled]="isBusy() || !canEdit()">
+
+              @if (submitting()) {
+
+                <span class="button-spinner"></span>
+
+              }
+
+              {{ submitButtonText() }}
+
+            </button>
+
+          </div>
+
+        </footer>
+
+      </form>
+
+    }
+
+  }
+
+</div>

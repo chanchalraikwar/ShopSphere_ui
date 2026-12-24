@@ -1,0 +1,238 @@
+<main class="contact-page">
+
+  <!-- Hero -->
+  <section class="contact-hero">
+    <div class="hero-content">
+
+      <span class="hero-label">
+        SHOPSPHERE CUSTOMER CARE
+      </span>
+
+      <h1>Get in touch with us</h1>
+
+      <p>
+        Have a question or need assistance?
+        Send us a message. We're here to help.
+      </p>
+
+    </div>
+  </section>
+
+  <!-- Main content -->
+  <section class="contact-container">
+
+    <div class="contact-grid">
+
+      <!-- Left information panel -->
+      <aside class="contact-info">
+
+        <span class="eyebrow">CONTACT SUPPORT</span>
+
+        <h2>Let's talk.</h2>
+
+        <p class="info-description">
+          Whether you have a question about an order,
+          payment or product, send us a message.
+        </p>
+
+        <div class="info-item">
+          <span class="info-icon">📦</span>
+          <div>
+            <strong>Order assistance</strong>
+            <p>Questions about your purchases.</p>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <span class="info-icon">💳</span>
+          <div>
+            <strong>Payment support</strong>
+            <p>Help with checkout and payments.</p>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <span class="info-icon">👤</span>
+          <div>
+            <strong>Account assistance</strong>
+            <p>Questions about your account.</p>
+          </div>
+        </div>
+
+        <div class="support-note">
+          <strong>We're listening.</strong>
+          <p>
+            Please include your order number
+            when contacting us about an existing order.
+          </p>
+        </div>
+
+      </aside>
+
+      <!-- Contact form -->
+      <section class="contact-form-panel">
+
+        <div class="form-heading">
+          <span class="eyebrow">SEND A MESSAGE</span>
+          <h2>How can we help?</h2>
+          <p>Complete the form and send your message to our team.</p>
+        </div>
+
+        <form
+          #contactForm="ngForm"
+          (ngSubmit)="submit(contactForm)"
+          novalidate>
+
+          <!-- Name -->
+          <div class="form-group">
+
+            <label for="name">Full name</label>
+
+            <input
+              id="name"
+              name="name"
+              type="text"
+              [(ngModel)]="form.name"
+              #name="ngModel"
+              placeholder="Enter your full name"
+              required
+              minlength="2"
+              maxlength="100"
+            />
+
+            <small class="field-error"
+              *ngIf="name.invalid && (name.touched || contactForm.submitted)">
+              Please enter your name (at least 2 characters).
+            </small>
+
+          </div>
+
+          <!-- Email -->
+          <div class="form-group">
+
+            <label for="email">Email address</label>
+
+            <input
+              id="email"
+              name="email"
+              type="email"
+              [(ngModel)]="form.email"
+              #email="ngModel"
+              placeholder="you@example.com"
+              required
+              email
+              maxlength="254"
+            />
+
+            <small class="field-error"
+              *ngIf="email.invalid && (email.touched || contactForm.submitted)">
+              Please enter a valid email address.
+            </small>
+
+          </div>
+
+          <!-- Subject -->
+          <div class="form-group">
+
+            <label for="subject">Subject</label>
+
+            <input
+              id="subject"
+              name="subject"
+              type="text"
+              [(ngModel)]="form.subject"
+              #subject="ngModel"
+              placeholder="What is your question about?"
+              required
+              minlength="3"
+              maxlength="120"
+            />
+
+            <small class="field-error"
+              *ngIf="subject.invalid && (subject.touched || contactForm.submitted)">
+              Please enter a subject.
+            </small>
+
+          </div>
+
+          <!-- Message -->
+          <div class="form-group">
+
+            <label for="message">Your message</label>
+
+            <textarea
+              id="message"
+              name="message"
+              [(ngModel)]="form.message"
+              #message="ngModel"
+              placeholder="Write your message here..."
+              rows="6"
+              required
+              minlength="10"
+              maxlength="5000">
+            </textarea>
+
+            <div class="message-footer">
+              <small class="field-error"
+                *ngIf="message.invalid && (message.touched || contactForm.submitted)">
+                Please enter at least 10 characters.
+              </small>
+
+              <small class="character-count">
+                {{ form.message.length }} / 5000
+              </small>
+            </div>
+
+          </div>
+
+          <!-- Success -->
+          <div
+            class="alert success-alert"
+            *ngIf="successMessage"
+            role="status">
+
+            <span>✓</span>
+            {{ successMessage }}
+
+          </div>
+
+          <!-- Error -->
+          <div
+            class="alert error-alert"
+            *ngIf="errorMessage"
+            role="alert">
+
+            <span>!</span>
+            {{ errorMessage }}
+
+          </div>
+
+          <!-- Submit -->
+          <button
+            type="submit"
+            class="submit-button"
+            [disabled]="isSubmitting">
+
+            <span *ngIf="!isSubmitting">
+              Send Message →
+            </span>
+
+            <span *ngIf="isSubmitting">
+              Sending message...
+            </span>
+
+          </button>
+
+          <p class="privacy-note">
+            Your information will be used to respond to your enquiry.
+          </p>
+
+        </form>
+
+      </section>
+
+    </div>
+
+  </section>
+
+</main>

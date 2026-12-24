@@ -1,0 +1,25 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: #f6f4f3;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+/* Horizon design tokens */
+:root { --horizon-ink:#202124; --horizon-orange:#f45d32; --horizon-action:#b83c1d; --horizon-peach:#fbe7db; --horizon-surface:#f1f2f4; }
+body { background:#fff; color:var(--horizon-ink); font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+:focus-visible { outline:2px solid var(--horizon-action); outline-offset:3px; }
+@media(prefers-reduced-motion:reduce){ *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important; } }
+

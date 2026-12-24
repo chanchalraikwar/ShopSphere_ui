@@ -1,0 +1,345 @@
+
+<div class="admin-order-detail-page">
+
+  <a routerLink="/admin/orders" class="back-link">
+    ← Back to Order Management
+  </a>
+
+  <div class="page-header">
+    <div>
+      <h2>Order Details</h2>
+      <p>Review customer order, payment and fulfillment information.</p>
+    </div>
+  </div>
+
+  @if (loading) {
+    <div class="message">
+      Loading order details...
+    </div>
+  }
+
+  @if (!loading && errorMessage) {
+    <div class="error-message" role="alert">
+      {{ errorMessage }}
+
+      <button type="button" (click)="retryLoadOrder()">
+        Retry
+      </button>
+    </div>
+  }
+
+  @if (!loading && order; as currentOrder) {
+
+    <section class="order-card">
+
+      <!-- Order Header -->
+      <div class="order-header">
+
+        <div>
+          <span class="label">Order Number</span>
+
+          <h3>#{{ currentOrder.id }}</h3>
+
+          <p>
+            Placed on
+            {{ currentOrder.createdAtUtc | date:'medium' }}
+          </p>
+        </div>
+
+        <div class="status-group">
+
+          <div>
+            <span class="label">Order Status</span>
+
+            <span
+              class="status-badge"
+              [ngClass]="getStatusClass(currentOrder.status)">
+              {{ currentOrder.status }}
+            </span>
+          </div>
+
+          <div>
+            <span class="label">Payment Status</span>
+
+            <span
+              class="status-badge"
+              [ngClass]="getStatusClass(currentOrder.paymentStatus)">
+              {{ currentOrder.paymentStatus }}
+            </span>
+          </div>
+
+        </div>
+
+      </div>
+
+      <hr>
+
+      <!-- Order Tracking -->
+      <section class="detail-section">
+
+        <h3>Order Tracking</h3>
+
+        @if (isCancelled()) {
+
+          <p class="cancelled-message">
+            This order has been cancelled.
+          </p>
+
+        } @else if (isCancellationPending()) {
+
+          <p class="pending-message">
+            Cancellation is being processed. The refund has not yet been confirmed.
+          </p>
+
+        } @else {
+
+          <div class="status-timeline">
+
+            @for (
+              status of orderStatuses;
+              track status;
+              let i = $index
+            ) {
+
+              <div
+                class="timeline-step"
+                [class.completed]="isStatusCompleted(i)"
+                [class.current]="isStatusCurrent(i)">
+
+                <div class="timeline-marker">
+
+                  @if (isStatusCompleted(i)) {
+                    ✓
+                  } @else {
+                    {{ i + 1 }}
+                  }
+
+                </div>
+
+                <span>{{ status }}</span>
+
+              </div>
+
+            }
+
+          </div>
+
+          @if (!isPaymentConfirmed()) {
+            <p class="pending-message">
+              Payment has not been confirmed.
+              Order processing has not started.
+            </p>
+          }
+
+        }
+
+      </section>
+
+      <hr>
+
+      <!-- Customer Information -->
+      <section class="detail-section">
+
+        <h3>Customer Information</h3>
+
+        <div class="info-grid">
+
+          <div>
+            <span class="label">Customer Name</span>
+            <strong>{{ currentOrder.customerName }}</strong>
+          </div>
+
+          <div>
+            <span class="label">Email Address</span>
+            <strong>{{ currentOrder.email }}</strong>
+          </div>
+
+          @if (currentOrder.userId) {
+            <div>
+              <span class="label">Customer ID</span>
+              <strong>{{ currentOrder.userId }}</strong>
+            </div>
+          }
+
+        </div>
+
+      </section>
+
+      <hr>
+
+      <!-- Products -->
+      <section class="detail-section">
+
+        <h3>Products ({{ currentOrder.items.length }})</h3>
+
+        @for (item of currentOrder.items; track item.productId) {
+
+          <div class="product-row">
+
+            <div>
+              <strong>{{ item.productName }}</strong>
+
+              <p>
+                {{ item.unitPrice | currency:'CAD' }}
+                × {{ item.quantity }}
+              </p>
+            </div>
+
+            <strong>
+              {{ item.lineTotal | currency:'CAD' }}
+            </strong>
+
+          </div>
+
+        }
+
+      </section>
+
+      <hr>
+
+      <!-- Shipping Address -->
+      <section class="detail-section">
+
+        <h3>Shipping Address</h3>
+
+        <div class="shipping-address">
+
+          <strong>
+            {{ currentOrder.shippingAddress.fullName }}
+          </strong>
+
+          <p>{{ currentOrder.shippingAddress.address }}</p>
+
+          <p>
+            {{ currentOrder.shippingAddress.city }},
+            {{ currentOrder.shippingAddress.province }}
+          </p>
+
+          <p>
+            {{ currentOrder.shippingAddress.postalCode }},
+            {{ currentOrder.shippingAddress.country }}
+          </p>
+
+          <p>
+            Phone: {{ currentOrder.shippingAddress.phone }}
+          </p>
+
+          <p>
+            Email: {{ currentOrder.email }}
+          </p>
+
+        </div>
+
+      </section>
+
+      <hr>
+
+      <!-- Payment Summary -->
+      <section class="detail-section">
+
+        <h3>Payment Summary</h3>
+
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span>{{ currentOrder.subtotal | currency:'CAD' }}</span>
+        </div>
+
+        <div class="summary-row">
+          <span>Shipping</span>
+          <span>{{ currentOrder.shippingCost | currency:'CAD' }}</span>
+        </div>
+
+        <div class="summary-row">
+          <span>Tax</span>
+          <span>{{ currentOrder.tax | currency:'CAD' }}</span>
+        </div>
+
+        <div class="summary-row total">
+          <strong>Grand Total</strong>
+
+          <strong>
+            {{ currentOrder.total | currency:'CAD' }}
+          </strong>
+        </div>
+
+        @if (currentOrder.paidAtUtc) {
+          <div class="summary-row">
+            <span>Paid At</span>
+
+            <span>
+              {{ currentOrder.paidAtUtc | date:'medium' }}
+            </span>
+          </div>
+        }
+
+      </section>
+
+      <!-- Cancellation and Refund -->
+      @if (
+        currentOrder.cancellationReason ||
+        currentOrder.stripeRefundId ||
+        currentOrder.refundedAtUtc ||
+        currentOrder.cancellationStartedAtUtc
+      ) {
+
+        <hr>
+
+        <section class="detail-section cancellation-section">
+
+          <h3>Cancellation & Refund Information</h3>
+
+          @if (currentOrder.cancellationReason) {
+            <div class="info-row">
+              <span>Cancellation Reason</span>
+              <strong>{{ currentOrder.cancellationReason }}</strong>
+            </div>
+          }
+
+          @if (currentOrder.cancellationStartedAtUtc) {
+            <div class="info-row">
+              <span>Cancellation Started</span>
+
+              <strong>
+                {{ currentOrder.cancellationStartedAtUtc | date:'medium' }}
+              </strong>
+            </div>
+          }
+
+          @if (currentOrder.stripeRefundId) {
+            <div class="info-row">
+              <span>Stripe Refund ID</span>
+              <strong>{{ currentOrder.stripeRefundId }}</strong>
+            </div>
+          }
+
+          @if (currentOrder.refundedAtUtc) {
+            <div class="info-row">
+              <span>Refund Completed</span>
+
+              <strong>
+                {{ currentOrder.refundedAtUtc | date:'medium' }}
+              </strong>
+            </div>
+          }
+
+          @if (isCancellationPending()) {
+            <p class="pending-message">
+              Refund processing is pending.
+            </p>
+          }
+
+        </section>
+
+      }
+
+    </section>
+
+    <div class="bottom-actions">
+      <a routerLink="/admin/orders" class="back-button">
+        Back to Order Management
+      </a>
+    </div>
+
+  }
+
+</div>

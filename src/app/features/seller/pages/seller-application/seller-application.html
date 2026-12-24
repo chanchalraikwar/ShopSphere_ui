@@ -1,0 +1,669 @@
+<div class="seller-page">
+
+  <div class="seller-container">
+
+    <!-- PAGE HEADING -->
+
+    <div class="page-heading">
+
+      <span class="eyebrow">
+        SHOPSPHERE MARKETPLACE
+      </span>
+
+      <h1>Become a Seller</h1>
+
+      @if (isAdmin()) {
+        <p>
+          Register existing customers as marketplace sellers
+          and grow your seller network.
+        </p>
+      } @else {
+        <p>
+          Grow your business and reach more customers
+          with ShopSphere.
+        </p>
+      }
+
+    </div>
+
+    <!-- LOADING -->
+
+    @if (loading) {
+
+      <div class="message-card">
+
+        <div class="loading-spinner"></div>
+
+        <p>
+          {{
+            isAdmin()
+              ? 'Loading eligible customers...'
+              : 'Loading your seller application...'
+          }}
+        </p>
+
+      </div>
+
+    }
+
+    <!-- ERROR MESSAGE -->
+
+    @if (errorMessage) {
+
+      <div class="alert error">
+        {{ errorMessage }}
+      </div>
+
+    }
+
+    <!-- SUCCESS MESSAGE -->
+
+    @if (successMessage) {
+
+      <div class="alert success">
+        {{ successMessage }}
+      </div>
+
+    }
+
+    <!-- LOAD FAILURE -->
+
+    @if (!loading && loadFailed) {
+
+      <div class="message-card">
+
+        <h3>Unable to load information</h3>
+
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="initializePage()">
+
+          Try Again
+
+        </button>
+
+      </div>
+
+    }
+
+    @if (!loading && !loadFailed) {
+
+      <!-- EXISTING APPLICATION -->
+
+      @if (application; as app) {
+
+        <section class="status-card">
+
+          <div class="status-heading">
+
+            <div>
+
+              <span class="eyebrow">
+
+                {{
+                  isAdmin()
+                    ? 'SELLER APPLICATION'
+                    : 'YOUR APPLICATION'
+                }}
+
+              </span>
+
+              <h2>{{ app.businessName }}</h2>
+
+              <p>{{ app.businessEmail }}</p>
+
+            </div>
+
+            <span
+              class="status-badge"
+              [ngClass]="statusClass">
+
+              {{ app.status }}
+
+            </span>
+
+          </div>
+
+          <div class="status-details">
+
+            <div class="details-grid">
+
+              <div class="detail-item">
+                <span>Business name</span>
+                <strong>{{ app.businessName }}</strong>
+              </div>
+
+              <div class="detail-item">
+                <span>Business email</span>
+                <strong>{{ app.businessEmail }}</strong>
+              </div>
+
+              <div class="detail-item">
+                <span>Phone number</span>
+                <strong>{{ app.phoneNumber }}</strong>
+              </div>
+
+              <div class="detail-item">
+                <span>City</span>
+                <strong>{{ app.city }}</strong>
+              </div>
+
+              <div class="detail-item">
+                <span>Province</span>
+                <strong>{{ app.province }}</strong>
+              </div>
+
+              <div class="detail-item">
+                <span>Country</span>
+                <strong>{{ app.country }}</strong>
+              </div>
+
+              <div class="detail-item full-width">
+
+                <span>Business address</span>
+
+                <strong>
+                  {{ app.address }},
+                  {{ app.city }},
+                  {{ app.province }},
+                  {{ app.postalCode }},
+                  {{ app.country }}
+                </strong>
+
+              </div>
+
+              <div class="detail-item">
+
+                <span>Submitted</span>
+
+                <strong>
+                  {{ app.createdAtUtc | date:'mediumDate' }}
+                </strong>
+
+              </div>
+
+              @if (app.reviewedAtUtc) {
+
+                <div class="detail-item">
+
+                  <span>Reviewed</span>
+
+                  <strong>
+                    {{ app.reviewedAtUtc | date:'mediumDate' }}
+                  </strong>
+
+                </div>
+
+              }
+
+            </div>
+
+            @if (app.rejectionReason) {
+
+              <div class="rejection-note">
+
+                <strong>Rejection reason:</strong>
+
+                {{ app.rejectionReason }}
+
+              </div>
+
+            }
+
+          </div>
+
+          @if (app.status === 'Pending') {
+
+            <div class="status-message pending-message">
+
+              {{
+                isAdmin()
+                  ? 'The seller application has been created and is waiting for approval.'
+                  : 'Your application is waiting for administrator review.'
+              }}
+
+            </div>
+
+          }
+
+          @if (app.status === 'Approved') {
+
+            <div class="status-message approved-message">
+
+              @if (isAdmin()) {
+
+                This seller application has been approved.
+
+              } @else {
+
+                Congratulations! Your seller application
+                has been approved.
+
+                Please log in again to refresh your
+                account permissions.
+
+              }
+
+            </div>
+
+          }
+
+          @if (app.status === 'Rejected') {
+
+            <div class="status-message rejected-message">
+
+              This seller application was not approved.
+              Please contact ShopSphere support
+              if assistance is required.
+
+            </div>
+
+          }
+
+          @if (app.status === 'Suspended') {
+
+            <div class="status-message rejected-message">
+
+              This seller account is currently suspended.
+
+            </div>
+
+          }
+
+          @if (isAdmin()) {
+
+            <div class="application-actions">
+
+              <a
+                href="/admin/sellers"
+                class="secondary-button">
+
+                Manage Sellers
+
+              </a>
+
+              <button
+                type="button"
+                class="primary-button"
+                (click)="createAnotherApplication()">
+
+                + Register Another Seller
+
+              </button>
+
+            </div>
+
+          }
+
+        </section>
+
+      } @else {
+
+        <!-- APPLICATION FORM -->
+
+        @if (isAdmin() || isCustomer()) {
+
+          <section class="form-card">
+
+            <div class="form-heading">
+
+              <h2>Seller Registration</h2>
+
+              <p>
+
+                {{
+                  isAdmin()
+                    ? 'Select a customer and provide their business information.'
+                    : 'Enter your business details to apply for a seller account.'
+                }}
+
+              </p>
+
+            </div>
+
+            <form
+              #sellerForm="ngForm"
+              (ngSubmit)="submitApplication()">
+
+              <!-- ADMIN CUSTOMER SELECTION -->
+
+              @if (isAdmin()) {
+
+                <div class="admin-panel">
+
+                  <div class="admin-panel-heading">
+
+                    <div class="admin-icon">A</div>
+
+                    <div>
+
+                      <h3>Administrator Registration</h3>
+
+                      <p>
+                        Register a seller on behalf of an
+                        existing customer.
+                      </p>
+
+                    </div>
+
+                  </div>
+
+                  <div class="form-field">
+
+                    <label for="customerId">
+                      Select Existing Customer *
+                    </label>
+
+                    <select
+                      id="customerId"
+                      name="customerId"
+                      [ngModel]="selectedCustomerId"
+                      (ngModelChange)="onCustomerChange($event)"
+                      [disabled]="submitting"
+                      required>
+
+                      <option value="">
+                        -- Select a customer --
+                      </option>
+
+                      @for (
+                        customer of customers;
+                        track customer.id
+                      ) {
+
+                        <option [value]="customer.id">
+
+                          {{ customer.displayName }}
+                          — {{ customer.email }}
+
+                        </option>
+
+                      }
+
+                    </select>
+
+                    <small class="field-hint">
+
+                      {{ customers.length }}
+                      eligible customer(s) available.
+
+                    </small>
+
+                  </div>
+
+                  @if (customers.length === 0) {
+
+                    <div class="empty-customers">
+
+                      No eligible customers found.
+
+                      Customers must have an active
+                      Customer account and must not
+                      already have a seller application.
+
+                    </div>
+
+                  }
+
+                  @if (selectedCustomer; as customer) {
+
+                    <div class="selected-customer">
+
+                      <div class="customer-avatar">
+
+                        {{
+                          customer.displayName
+                            .charAt(0)
+                            .toUpperCase()
+                        }}
+
+                      </div>
+
+                      <div class="customer-information">
+
+                        <strong>
+                          {{ customer.displayName }}
+                        </strong>
+
+                        <span>
+                          {{ customer.email }}
+                        </span>
+
+                      </div>
+
+                      <span class="customer-role">
+                        Customer
+                      </span>
+
+                    </div>
+
+                  }
+
+                </div>
+
+              }
+
+              <!-- BUSINESS INFORMATION -->
+
+              <fieldset
+                class="business-fieldset"
+                [disabled]="submitting ||
+                  (isAdmin() && !selectedCustomerId)">
+
+                <div class="section-heading">
+
+                  <h3>Business Information</h3>
+
+                  <p>
+                    Provide the details of the seller's business.
+                  </p>
+
+                </div>
+
+                <div class="form-grid">
+
+                  <div class="form-field">
+
+                    <label for="businessName">
+                      Business name *
+                    </label>
+
+                    <input
+                      id="businessName"
+                      name="businessName"
+                      [(ngModel)]="form.businessName"
+                      required
+                      maxlength="150"
+                      placeholder="Enter business name">
+
+                  </div>
+
+                  <div class="form-field">
+
+                    <label for="businessEmail">
+                      Business email *
+                    </label>
+
+                    <input
+                      id="businessEmail"
+                      name="businessEmail"
+                      type="email"
+                      [(ngModel)]="form.businessEmail"
+                      required
+                      email
+                      placeholder="business@example.com">
+
+                  </div>
+
+                  <div class="form-field">
+
+                    <label for="phoneNumber">
+                      Phone number *
+                    </label>
+
+                    <input
+                      id="phoneNumber"
+                      name="phoneNumber"
+                      type="tel"
+                      [(ngModel)]="form.phoneNumber"
+                      required
+                      placeholder="4161234567">
+
+                  </div>
+
+                  <div class="form-field">
+
+                    <label for="country">
+                      Country *
+                    </label>
+
+                    <select
+                      id="country"
+                      name="country"
+                      [(ngModel)]="form.country"
+                      required>
+
+                      <option value="Canada">
+                        Canada
+                      </option>
+
+                      <option value="United States">
+                        United States
+                      </option>
+
+                    </select>
+
+                  </div>
+
+                  <div class="form-field full-width">
+
+                    <label for="address">
+                      Business address *
+                    </label>
+
+                    <input
+                      id="address"
+                      name="address"
+                      [(ngModel)]="form.address"
+                      required
+                      placeholder="Street address">
+
+                  </div>
+
+                  <div class="form-field">
+
+                    <label for="city">
+                      City *
+                    </label>
+
+                    <input
+                      id="city"
+                      name="city"
+                      [(ngModel)]="form.city"
+                      required
+                      placeholder="Mississauga">
+
+                  </div>
+
+                  <div class="form-field">
+
+                    <label for="province">
+                      Province / State *
+                    </label>
+
+                    <input
+                      id="province"
+                      name="province"
+                      [(ngModel)]="form.province"
+                      required
+                      placeholder="Ontario">
+
+                  </div>
+
+                  <div class="form-field">
+
+                    <label for="postalCode">
+                      Postal / ZIP code *
+                    </label>
+
+                    <input
+                      id="postalCode"
+                      name="postalCode"
+                      [(ngModel)]="form.postalCode"
+                      required
+                      placeholder="L5B 1M1">
+
+                  </div>
+
+                </div>
+
+              </fieldset>
+
+              <!-- FORM FOOTER -->
+
+              <div class="form-footer">
+
+                <p>
+
+                  {{
+                    isAdmin()
+                      ? 'The application will be created with Pending status and can be approved from Manage Sellers.'
+                      : 'Your application will be reviewed by a ShopSphere administrator.'
+                  }}
+
+                </p>
+
+                <button
+                  type="submit"
+                  class="primary-button"
+                  [disabled]="
+                    submitting ||
+                    sellerForm.invalid ||
+                    (isAdmin() && !selectedCustomerId)
+                  ">
+
+                  @if (submitting) {
+
+                    Submitting...
+
+                  } @else {
+
+                    {{
+                      isAdmin()
+                        ? 'Register Customer as Seller'
+                        : 'Submit Application'
+                    }}
+
+                  }
+
+                </button>
+
+              </div>
+
+            </form>
+
+          </section>
+
+        } @else {
+
+          <div class="message-card">
+
+            <h3>Seller Registration Unavailable</h3>
+
+            <p>
+              Your current account is not eligible
+              to submit a new seller application.
+            </p>
+
+          </div>
+
+        }
+
+      }
+
+    }
+
+  </div>
+
+</div>

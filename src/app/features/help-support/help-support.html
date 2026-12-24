@@ -1,0 +1,243 @@
+
+<main class="help-page">
+
+  <!-- Hero Section -->
+  <section class="help-hero">
+
+    <div class="hero-content">
+
+      <span class="hero-label">
+        SHOPSPHERE CUSTOMER CARE
+      </span>
+
+      <h1>How can we help you?</h1>
+
+      <p>
+        Find answers to your questions about orders,
+        payments, shipping and your account.
+      </p>
+
+      <div class="search-box">
+
+        <span class="search-icon">⌕</span>
+
+        <input
+          type="search"
+          [(ngModel)]="searchTerm"
+          placeholder="Search for help..."
+          aria-label="Search help articles"
+        />
+
+        <button
+          *ngIf="searchTerm"
+          type="button"
+          class="clear-search"
+          (click)="clearSearch()"
+          aria-label="Clear search">
+          ✕
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- Support Categories -->
+  <section class="help-container">
+
+    <div class="section-heading">
+      <span class="eyebrow">CUSTOMER SUPPORT</span>
+      <h2>What do you need help with?</h2>
+      <p>Choose a topic to find the information you need.</p>
+    </div>
+
+    <div class="category-grid">
+
+      <button
+        type="button"
+        class="category-card"
+        [class.active]="selectedCategory === 'Orders'"
+        (click)="selectCategory('Orders')">
+
+        <span class="category-icon">📦</span>
+        <strong>Orders</strong>
+        <span>Order status and cancellations</span>
+
+      </button>
+
+      <button
+        type="button"
+        class="category-card"
+        [class.active]="selectedCategory === 'Payments'"
+        (click)="selectCategory('Payments')">
+
+        <span class="category-icon">💳</span>
+        <strong>Payments</strong>
+        <span>Checkout and payment questions</span>
+
+      </button>
+
+      <button
+        type="button"
+        class="category-card"
+        [class.active]="selectedCategory === 'Shipping'"
+        (click)="selectCategory('Shipping')">
+
+        <span class="category-icon">🚚</span>
+        <strong>Shipping</strong>
+        <span>Delivery and tracking information</span>
+
+      </button>
+
+      <button
+        type="button"
+        class="category-card"
+        [class.active]="selectedCategory === 'Returns'"
+        (click)="selectCategory('Returns')">
+
+        <span class="category-icon">↩️</span>
+        <strong>Returns</strong>
+        <span>Returns and refund questions</span>
+
+      </button>
+
+      <button
+        type="button"
+        class="category-card"
+        [class.active]="selectedCategory === 'Account'"
+        (click)="selectCategory('Account')">
+
+        <span class="category-icon">👤</span>
+        <strong>My Account</strong>
+        <span>Login and profile assistance</span>
+
+      </button>
+
+    </div>
+
+    <!-- FAQ Section -->
+    <section class="faq-section" id="faq">
+
+      <div class="faq-header">
+
+        <div>
+          <span class="eyebrow">HELP CENTER</span>
+          <h2>Frequently asked questions</h2>
+          <p>Find quick answers to common questions.</p>
+        </div>
+
+        <button
+          type="button"
+          class="view-all"
+          (click)="clearSearch()">
+          View all questions →
+        </button>
+
+      </div>
+
+      <!-- Category Filters -->
+      <div class="filter-list">
+
+        <button
+          *ngFor="let category of categories"
+          type="button"
+          [class.selected]="selectedCategory === category"
+          (click)="selectCategory(category)">
+
+          {{ category }}
+
+        </button>
+
+      </div>
+
+      <!-- FAQ Accordion -->
+      <div class="faq-list">
+
+        <div
+          class="faq-item"
+          *ngFor="let faq of filteredFaqs; trackBy: trackByQuestion">
+
+          <button
+            class="faq-question"
+            type="button"
+            [attr.aria-expanded]="expandedQuestion === faq.question"
+            (click)="toggleFaq(faq.question)">
+
+            <span class="faq-category">
+              {{ faq.category }}
+            </span>
+
+            <span class="question-text">
+              {{ faq.question }}
+            </span>
+
+            <span class="faq-toggle">
+              {{ expandedQuestion === faq.question ? '−' : '+' }}
+            </span>
+
+          </button>
+
+          <div
+            class="faq-answer"
+            *ngIf="expandedQuestion === faq.question">
+
+            {{ faq.answer }}
+
+          </div>
+
+        </div>
+
+        <div
+          class="empty-state"
+          *ngIf="filteredFaqs.length === 0">
+
+          <span>🔎</span>
+
+          <h3>No answers found</h3>
+
+          <p>
+            Try another search term or select a different category.
+          </p>
+
+          <button type="button" (click)="clearSearch()">
+            Clear filters
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- Contact Support -->
+    <section class="contact-section">
+
+      <div class="contact-content">
+
+        <span class="contact-icon">💬</span>
+
+        <div>
+          <h2>Still need help?</h2>
+
+          <p>
+            Our support team can help with questions about
+            your ShopSphere orders and account.
+          </p>
+        </div>
+
+      </div>
+
+      <div class="contact-note">
+        <strong>Contact channel configuration needed</strong>
+        <p>
+          Support contact details will be displayed here
+          once your support email address or ticket service is configured.
+        </p>
+      </div>
+
+    </section>
+
+  </section>
+
+</main>
